@@ -83,6 +83,24 @@ nav button ruby rt{font-size:.55em}
 .chip.two{text-align:center;line-height:1.3;padding:6px 12px}
 .chip.two i{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em}
 .chip.two.on i{color:var(--akane);opacity:.8}
+/* small English helpers (設定 → 英語ラベル turns them off): .en = second line, .ens = inline */
+.en{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em;font-weight:400;line-height:1.25;margin-top:1px}
+.ens{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.03em;margin-left:6px}
+.sec .ens{letter-spacing:.06em;text-transform:none;opacity:.85}
+.chip .en{text-align:center}
+.chip.on .en,.chip.on .ens{color:var(--akane);opacity:.8}
+.chip.warn.on .en,.chip.warn.on .ens{color:var(--kuchiba)}
+nav button .en{font-size:9.5px;margin-top:2px}
+nav button.on .en{color:var(--ai)}
+.go .ens,.fdone button.pri .ens{color:rgba(18,22,31,.62)}
+.go:disabled .ens{color:var(--line)}
+.fbtns button .en{color:rgba(18,22,31,.6);font-weight:500}
+.fbtns{align-items:stretch}
+body.noen .en,body.noen .ens{display:none}
+/* with English on, <select> labels get longer — give each control a full row */
+body:not(.noen) .row2,body:not(.noen) .gorow{flex-wrap:wrap}
+body:not(.noen) .row2>*,body:not(.noen) .gorow>*{flex:1 1 100%}
+body:not(.noen) .gorow select{padding:12px 13px}
 /* 口ドリル */
 .drillbox{background:var(--card);border:1px solid var(--line);border-radius:14px;
   padding:20px 17px;margin-top:14px;min-height:190px;position:relative}
@@ -104,7 +122,7 @@ nav button ruby rt{font-size:.55em}
 .pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--akane);
   margin-right:8px;animation:pu 1.2s infinite}
 @keyframes pu{0%,100%{opacity:1}50%{opacity:.25}}
-nav button{font-size:13px;padding:12px 2px}
+nav button{font-size:13px;padding:10px 2px 8px;line-height:1.2}
 .picked .warnx{color:var(--akane)}
 
 /* ---------- flashcard overlay ---------- */
@@ -129,6 +147,9 @@ nav button{font-size:13px;padding:12px 2px}
 .fex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;margin-top:18px}
 .fex .ej{font-family:'Shippori Mincho B1',serif;font-size:19px;line-height:1.7}
 .fex .ee{font-size:13px;color:var(--ai);margin-top:6px;line-height:1.6}
+.fex.xs{margin-top:9px;position:relative;padding-right:48px}
+.fex.xs .ej{font-size:17px}
+.fex.xs .xsay{position:absolute;top:11px;right:10px}
 .fnote{font-size:12.5px;color:var(--dim);line-height:1.8;margin-top:14px;border-left:2px solid var(--line);padding-left:12px}
 .ftap{text-align:center;color:var(--dim);font-size:12px;margin-top:26px;letter-spacing:.1em}
 .fbtns{display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:620px;margin:0 auto;width:100%}
@@ -153,11 +174,11 @@ nav button{font-size:13px;padding:12px 2px}
   </span>
 </header>
 <nav>
-  <button id="tab-vocab" class="on"><ruby>語彙<rt>ごい</rt></ruby></button>
-  <button id="tab-verb"><ruby>動詞<rt>どうし</rt></ruby></button>
-  <button id="tab-gram"><ruby>文法<rt>ぶんぽう</rt></ruby></button>
-  <button id="tab-drill"><ruby>口<rt>くち</rt></ruby>ドリル</button>
-  <button id="tab-set"><ruby>設定<rt>せってい</rt></ruby></button>
+  <button id="tab-vocab" class="on"><ruby>語彙<rt>ごい</rt></ruby><i class="en">words</i></button>
+  <button id="tab-verb"><ruby>動詞<rt>どうし</rt></ruby><i class="en">verbs</i></button>
+  <button id="tab-gram"><ruby>文法<rt>ぶんぽう</rt></ruby><i class="en">grammar</i></button>
+  <button id="tab-drill"><ruby>口<rt>くち</rt></ruby>ドリル<i class="en">speaking</i></button>
+  <button id="tab-set"><ruby>設定<rt>せってい</rt></ruby><i class="en">settings</i></button>
 </nav>
 <main id="main"></main>
 
@@ -2247,6 +2268,46 @@ const GRAM_CH=[
 {id:"GC31",lv:3,l:0,t:"文型",jp:"〜に関して / 〜について",en:"regarding ～ / about ～",ja:"その件について説明します。",kn:"そのけんについてせつめいします。",ee:"I'll explain about that matter.",n:"について is everyday; に関して is stiffer and broader. Both attach to nouns only — you'll need 〜ことについて for a clause."},
 {id:"GC32",lv:3,l:0,t:"文型",jp:"〜っぽい",en:"-ish / tends to be ～",ja:"最近、忘れっぽくなった。",kn:"さいきん、わすれっぽくなった。",ee:"I've become forgetful lately.",n:"Casual and usually critical. 子どもっぽい (childish) is an insult; 子どもらしい (childlike) is a compliment — the suffix carries the whole judgement."}
 ];
+/* 副詞 — adverbs in context (added 2026-11-23). Each card: main example + xs = [[ja,kana,en],…].
+   Built by adv/advbuild.py from adv/adv.txt — vocab & grammar audited ≤ the card's 課. */
+const GRAM_ADV=[
+{id:"GD01","lv":1,"l":7,"t":"副詞","jp":"もう〜ました ⇔ いいえ、まだです","en":"already did ～ / no, not yet","ja":"もう昼ごはんを食べましたか。","kn":"もうひるごはんをたべましたか。","ee":"Did you already eat lunch?","n":"The trap is the answer. \"No, I haven't eaten yet\" pulls English brains toward 食べませんでした — but that means \"I didn't eat (and that's a closed event)\". Not-yet is まだです, or from L14 on まだ食べていません. Never まだ + past negative.","xs":[["いいえ、まだです。","いいえ、まだです。","No, not yet."],["もう手紙を書きました。","もうてがみをかきました。","I already wrote the letter."]]},
+{id:"GD02","lv":1,"l":8,"t":"副詞","jp":"とても〜 ⇔ あまり〜ない","en":"very ～ / not very ～ — あまり needs a negative","ja":"この本はあまりおもしろくないです。","kn":"このほんはあまりおもしろくないです。","ee":"This book is not very interesting.","n":"あまり only means \"not very\" when the verb or adjective goes negative — あまりおもしろいです is simply broken. とても goes the other way: keep it with positives at this level (とても〜ない exists, but it means \"can't possibly\", a much later use).","xs":[["京都はとてもきれいな町です。","きょうとはとてもきれいなまちです。","Kyoto is a very pretty town."],["今日はあまり寒くないです。","きょうはあまりさむくないです。","Today, it is not very cold."]]},
+{id:"GD03","lv":1,"l":9,"t":"副詞","jp":"よく ／ だいたい ／ 少し ／ あまり〜ない ／ 全然〜ない","en":"how much — well / mostly / a little / not much / not at all","ja":"英語がよくわかります。","kn":"えいごがよくわかります。","ee":"English — I understand it well.","n":"The L9 ladder for わかります. The bottom two flip the verb negative: 全然わかります is wrong at textbook level. (Young people do say 全然大丈夫 = \"totally fine\" — street Japanese, not exam Japanese.)","xs":[["カタカナがだいたいわかります。","カタカナがだいたいわかります。","Katakana — I mostly understand it."],["漢字が全然わかりません。","かんじがぜんぜんわかりません。","Kanji — I don't understand it at all."]]},
+{id:"GD04","lv":1,"l":9,"t":"副詞","jp":"ちょっと…","en":"a little — and, trailing off, the polite \"no\"","ja":"日曜日はちょっと…。","kn":"にちようびはちょっと…。","ee":"Sunday is a little… (a polite no — the rest is left unsaid)","n":"Same amount as 少し, but casual — fine in speech, stiff in writing. Its most useful job isn't \"a little\" at all: an invitation answered with ちょっと… and the sentence left unfinished is a refusal. Finishing it (\"I can't go\") would be blunter.","xs":[["ちょっと休みませんか。","ちょっとやすみませんか。","Won't we rest a little?"],["日本語がちょっとわかります。","にほんごがちょっとわかります。","Japanese — I understand it a little."]]},
+{id:"GD05","lv":1,"l":18,"t":"副詞","jp":"なかなか〜ない","en":"not easily / just won't ～ (it's taking longer than it should)","ja":"バスがなかなか来ません。","kn":"バスがなかなかきません。","ee":"The bus just won't come.","n":"With a negative, it's effort or waiting that isn't paying off. With a positive it flips to praise: \"quite, better than I expected\" (なかなかいい). The textbook list gives only the negative; you'll hear both.","xs":[["漢字はなかなか覚えることができません。","かんじはなかなかおぼえることができません。","Kanji — remembering it is not easily something I can do."],["この料理はなかなかおいしいですね。","このりょうりはなかなかおいしいですね。","This dish is quite tasty, isn't it. (positive use: better than expected)"]]},
+{id:"GD06","lv":1,"l":18,"t":"副詞","jp":"ぜひ〜たいです ／ ぜひ〜てください","en":"by all means — only with wishes, requests, invitations","ja":"ぜひ北海道へ行きたいです。","kn":"ぜひほっかいどうへいきたいです。","ee":"By all means, I want to go to Hokkaido.","n":"ぜひ pushes a WISH, so it can't sit in a plain statement or a prediction (✗ぜひ雨が降ります), and it refuses negatives. For \"absolutely not\" you need 絶対に (L36).","xs":[["ぜひ遊びに来てください。","ぜひあそびにきてください。","By all means, please come to visit."],["ぜひいっしょに行きましょう。","ぜひいっしょにいきましょう。","By all means, let's go together."]]},
+{id:"GD07","lv":1,"l":19,"t":"副詞","jp":"一度も〜ない","en":"not even once ～","ja":"一度も富士山に登ったことがありません。","kn":"いちどもふじさんにのぼったことがありません。","ee":"I don't have the experience of climbing Mt. Fuji even once.","n":"Number + も + negative = \"not even one\". 一度 alone is just \"once\" and stays positive; add も and the verb must go negative. Same machine as 一人も and 一つも.","xs":[["一度もすしを食べたことがありません。","いちどもすしをたべたことがありません。","I don't have the experience of eating sushi even once."],["北海道へは一度行ったことがあります。","ほっかいどうへはいちどいったことがあります。","To Hokkaido, I have the experience of going once. (no も → stays positive)"]]},
+{id:"GD08","lv":1,"l":19,"t":"副詞","jp":"だんだん〜なります","en":"gradually ～ (a change happening step by step)","ja":"だんだん寒くなりました。","kn":"だんだんさむくなりました。","ee":"It gradually became cold.","n":"だんだん needs a verb of CHANGE — なります now, 〜てきます later. With a plain action it means nothing (✗だんだん食べます). Don't mix it up with もうすぐ (\"soon\"), which is about WHEN, not how.","xs":[["日本語がだんだんおもしろくなりました。","にほんごがだんだんおもしろくなりました。","Japanese gradually became interesting."],["テニスがだんだん上手になりました。","テニスがだんだんじょうずになりました。","At tennis, I gradually became skillful."]]},
+{id:"GD09","lv":1,"l":21,"t":"副詞","jp":"たぶん〜と思います ⇔ きっと〜","en":"probably (a hedge) / surely (I'm convinced)","ja":"たぶん雨が降ると思います。","kn":"たぶんあめがふるとおもいます。","ee":"I think that rain will probably fall.","n":"Both are guesses about things outside your control. たぶん hedges; きっと insists. For your own promise (\"I'll definitely come\"), 必ず (L36) is the textbook choice.","xs":[["山田さんはきっと来ると思います。","やまださんはきっとくるとおもいます。","I think that Mr. Yamada will surely come."],["ミラーさんはたぶん来ないと思います。","ミラーさんはたぶんこないとおもいます。","I think that Mr. Miller probably won't come."]]},
+{id:"GD10","lv":1,"l":21,"t":"副詞","jp":"そんなに〜ない","en":"not THAT ～ (not as much as you'd think)","ja":"そんなに高くないですよ。","kn":"そんなにたかくないですよ。","ee":"It's not that expensive, you know.","n":"Like あまり, it needs a negative. The difference: そんなに answers something already said or assumed — \"you say it's expensive? Not THAT expensive.\" あまり is a plain \"not very\".","xs":[["日本語はそんなに難しくないと思います。","にほんごはそんなにむずかしくないとおもいます。","I think that Japanese is not that difficult."],["今日はそんなに寒くないですね。","きょうはそんなにさむくないですね。","Today, it's not that cold, is it."]]},
+{id:"GD11","lv":1,"l":25,"t":"副詞","jp":"もし〜たら","en":"if (by any chance) ～ — もし just announces the \"if\"","ja":"もし雨が降ったら、行きません。","kn":"もしあめがふったら、いきません。","ee":"If, by any chance, rain falls, I won't go.","n":"もし does no grammar work — the たら does. It's a flag at the front saying \"conditional coming\", which helps a listener in a long sentence. Drop the たら and you have an error; drop the もし and you're fine. It doesn't pair with と (✗もし押すと).","xs":[["もし時間があったら、手伝ってください。","もしじかんがあったら、てつだってください。","If, by any chance, you have time, please help."],["もしお金がたくさんあったら、何をしますか。","もしおかねがたくさんあったら、なにをしますか。","If, by any chance, you had a lot of money, what would you do?"]]},
+{id:"GD12","lv":2,"l":28,"t":"副詞","jp":"いつも ＞ たいてい ＞ よく ＞ ときどき ＞ あまり〜ない ＞ 全然〜ない","en":"how often — always / usually / often / sometimes / not often / never","ja":"朝ごはんはたいていパンです。","kn":"あさごはんはたいていパンです。","ee":"Breakfast is usually bread.","n":"The frequency ladder, 100% down. The bottom two flip the verb negative. よく is also \"well\" (よくわかります) — with a habit verb it means \"often\". Rarer than ときどき but still positive: たまに (L49, \"once in a while\").","xs":[["週末はよく友達と映画を見ます。","しゅうまつはよくともだちとえいがをみます。","On weekends, I often watch movies with friends."],["わたしはあまりテレビを見ません。","わたしはあまりテレビをみません。","I don't watch TV much."]]},
+{id:"GD13","lv":2,"l":29,"t":"副詞","jp":"確か〜","en":"if I remember right ～ (a hedge on your own memory)","ja":"会議は確か3時からです。","kn":"かいぎはたしか3じからです。","ee":"The meeting is, if I remember right, from 3 o'clock.","n":"Not the same as 確かに (\"certainly, indeed\"), which agrees with someone. 確か hedges; 確かに confirms. One kana apart, opposite confidence.","xs":[["確か林さんは大阪に住んでいます。","たしかはやしさんはおおさかにすんでいます。","If I remember right, Ms. Hayashi lives in Osaka."],["その本は確か机の上に置きました。","そのほんはたしかつくえのうえにおきました。","That book — if I remember right, I put it on the desk."]]},
+{id:"GD14","lv":2,"l":31,"t":"副詞","jp":"ずっと（比較）／ ずっと（時間）","en":"by far (in comparisons) / the whole time, all along","ja":"電車のほうがバスよりずっと速いです。","kn":"でんしゃのほうがバスよりずっとはやいです。","ee":"The train is by far faster than the bus.","n":"Same word, two dials. Next to より or のほうが it measures the gap between two things; next to a stretch of time it means unbroken. (ずっと前 = long ago, too.)","xs":[["休みの間、ずっと家にいました。","やすみのあいだ、ずっといえにいました。","During the holiday, I was at home the whole time."],["子どものときから、ずっと日本へ行きたいと思っていました。","こどものときから、ずっとにほんへいきたいとおもっていました。","Since I was a child, I had been thinking \"I want to go to Japan\" all along."]]},
+{id:"GD15","lv":2,"l":33,"t":"副詞","jp":"もう ⇔ まだ（＋ 肯定・否定）","en":"もう + positive = already · もう + negative = no longer · まだ + positive = still · まだ + negative = not yet","ja":"まだ雨が降っています。","kn":"まだあめがふっています。","ee":"Rain is still falling.","n":"Four meanings from two words and the verb's polarity — draw the 2×2 grid once and it never moves. A fifth job: before a quantity, もう means \"more / another\" (もう一つ, もう少し).","xs":[["もう雨は降っていません。","もうあめはふっていません。","Rain is no longer falling."],["もう少し待ってください。","もうすこしまってください。","Please wait a little more."]]},
+{id:"GD16","lv":2,"l":33,"t":"副詞","jp":"もっと ⇔ もう少し","en":"more ～ (open-ended) / a little more ～ (softer)","ja":"もう少しゆっくり話してください。","kn":"もうすこしゆっくりはなしてください。","ee":"Please speak a little more slowly.","n":"Asking a stranger to slow down? もう少し. もっと can sound pushy. もっと also works as a plain comparative: もっと安いのはありますか = \"is there a cheaper one?\"","xs":[["もっと野菜を食べたほうがいいですよ。","もっとやさいをたべたほうがいいですよ。","Having eaten more vegetables would be better."],["もっと安いのはありませんか。","もっとやすいのはありませんか。","Isn't there a cheaper one?"]]},
+{id:"GD17","lv":2,"l":33,"t":"副詞","jp":"いくら〜ても","en":"no matter how much ～","ja":"いくら考えても、わかりません。","kn":"いくらかんがえても、わかりません。","ee":"No matter how much I think, I don't understand.","n":"The いくら from L3 (\"how much?\"), recycled. Here it needs ても after it — いくら alone at the start of a sentence is still asking a price. いくら just turns up the volume on 〜ても (\"even if\").","xs":[["いくら電話しても、だれも出ません。","いくらでんわしても、だれもでません。","No matter how much I phone, nobody answers."],["いくら練習しても、上手になりません。","いくられんしゅうしても、じょうずになりません。","No matter how much I practice, I don't become skillful."]]},
+{id:"GD18","lv":2,"l":36,"t":"副詞","jp":"ぜひ ／ きっと ／ 必ず ／ 絶対に","en":"ぜひ = I wish · きっと = I bet · 必ず = without fail · 絶対に = absolutely (and absolutely NOT)","ja":"約束は必ず守ります。","kn":"やくそくはかならずまもります。","ee":"A promise — I keep it without fail.","n":"The four-way that tests love. Only 絶対に takes a negative: ✗必ず行きません → 絶対に行きません. 必ず is about actions and rules you can count on; きっと is a confident guess about what you can't control; ぜひ is pure wanting.","xs":[["このことは絶対にだれにも言わないでください。","このことはぜったいにだれにもいわないでください。","This matter — please absolutely don't tell anyone."],["明日はきっといい天気でしょう。","あしたはきっといいてんきでしょう。","Tomorrow will surely be good weather, I'd bet."]]},
+{id:"GD19","lv":2,"l":36,"t":"副詞","jp":"ほとんど〜 ⇔ ほとんど〜ない","en":"almost all ～ / hardly ～ (flips with the verb)","ja":"宿題はほとんど終わりました。","kn":"しゅくだいはほとんどおわりました。","ee":"The homework — it almost all finished.","n":"One word, opposite readings — the verb's ending decides. ほとんど also works like a noun with の: ほとんどの人 = most people.","xs":[["お酒はほとんど飲みません。","おさけはほとんどのみません。","Alcohol — I hardly drink it."],["クラスのほとんどの人が来ました。","クラスのほとんどのひとがきました。","Almost all the people in the class came."]]},
+{id:"GD20","lv":2,"l":36,"t":"副詞","jp":"やっと〜ました","en":"finally (after waiting or struggling — with relief)","ja":"やっと仕事が終わりました。","kn":"やっとしごとがおわりました。","ee":"Finally, the work finished.","n":"Past tense and good news. The flip side of なかなか〜ない: the bus that なかなか来なかった is the one that やっと来た. A long wait that ends badly usually takes とうとう instead (a later word).","xs":[["一時間待って、やっとバスが来ました。","いちじかんまって、やっとバスがきました。","Having waited one hour, finally the bus came."],["やっと日本語の新聞が読めるようになりました。","やっとにほんごのしんぶんがよめるようになりました。","I finally came to be able to read Japanese newspapers."]]},
+{id:"GD21","lv":2,"l":36,"t":"副詞","jp":"できるだけ〜","en":"as much as possible / as ～ as I can","ja":"できるだけ早く来てください。","kn":"できるだけはやくきてください。","ee":"Please come as early as possible.","n":"Literally \"to the extent (I) can\". It promises effort, not results — softer than 必ず. Pairs constantly with ように, its lesson-mate.","xs":[["できるだけ毎日歩くようにしています。","できるだけまいにちあるくようにしています。","I am making it so that I walk every day, as much as possible."],["できるだけ日本語で話すようにしてください。","できるだけにほんごではなすようにしてください。","Please make it so that you speak in Japanese as much as possible."]]},
+{id:"GD22","lv":2,"l":43,"t":"副詞","jp":"今にも〜そうです","en":"looks like ～ is about to happen any second","ja":"今にも雨が降りそうです。","kn":"いまにもあめがふりそうです。","ee":"Rain looks like it's about to fall any second.","n":"今にも almost never appears without そうです (appearance) after it, and it only works for what you can SEE coming — a dark sky, a wobbling box, a face about to crumple.","xs":[["電車が今にも出そうです。","でんしゃがいまにもでそうです。","The train looks like it's about to leave any second."],["棚の上の箱が今にも落ちそうです。","たなのうえのはこがいまにもおちそうです。","The box on the shelf looks like it's about to fall any second."]]},
+{id:"GD23","lv":2,"l":46,"t":"副詞","jp":"ちょうど〜","en":"exactly / just (right at that moment)","ja":"今ちょうど12時です。","kn":"いまちょうど12じです。","ee":"Now it's exactly 12 o'clock.","n":"ちょうど sharpens a number or a moment: ちょうど千円 = a thousand yen on the nose. With たところ it means \"right as\" — you caught them at that exact instant. ちょうどいい = just right (L28).","xs":[["ちょうど今、家に着いたところです。","ちょうどいま、いえについたところです。","Right now, I have just arrived home."],["ちょうどいいところに来ましたね。","ちょうどいいところにきましたね。","You came at just the right moment, didn't you."]]},
+{id:"GD24","lv":2,"l":47,"t":"副詞","jp":"どうも〜ようです","en":"somehow it seems that ～ (I can't put my finger on why)","ja":"どうもかぜをひいたようです。","kn":"どうもかぜをひいたようです。","ee":"Somehow, it seems that I caught a cold.","n":"Not the どうも of ありがとう! Before ようです it means \"I can't say exactly why, but…\". The giveaway is what comes at the end of the sentence.","xs":[["隣の部屋にどうもだれかいるようです。","となりのへやにどうもだれかいるようです。","In the next room, somehow it seems that someone is there."],["どうも道を間違えたようです。","どうもみちをまちがえたようです。","Somehow, it seems that I mistook the road."]]},
+{id:"GD25","lv":2,"l":49,"t":"副詞","jp":"たまに ⇔ ときどき","en":"once in a while (rarer than ときどき)","ja":"たまに映画を見に行きます。","kn":"たまにえいがをみにいきます。","ee":"Once in a while, I go to see movies.","n":"Positive verb, rare event — where あまり〜ない says nearly the same amount by going negative. たまには, with は, = \"for a change\".","xs":[["たまには外で食べませんか。","たまにはそとでたべませんか。","For a change, won't we eat outside?"],["母にはたまに電話します。","ははにはたまにでんわします。","To my mother, I phone once in a while."]]},
+{id:"GD26","lv":3,"l":0,"t":"副詞","jp":"決して〜ない","en":"by no means / never (strong, formal)","ja":"ご恩は決して忘れません。","kn":"ごおんはけっしてわすれません。","ee":"Your kindness — I will by no means forget it.","n":"Always negative, and stiff — writing, speeches, solemn promises. In conversation 絶対に〜ない does the same job.","xs":[["彼は決して悪い人ではない。","かれはけっしてわるいひとではない。","He is by no means a bad person."],["この薬は決して子どもの手の届く所に置かないでください。","このくすりはけっしてこどものてのとどくところにおかないでください。","This medicine — by no means put it where a child's hand reaches."]]},
+{id:"GD27","lv":3,"l":0,"t":"副詞","jp":"めったに〜ない","en":"hardly ever, rarely","ja":"父はめったに怒らない。","kn":"ちちはめったにおこらない。","ee":"My father hardly ever gets angry.","n":"FREQUENCY, not amount — compare ほとんど〜ない (hardly any). Must be negative; for a positive \"rarely\", use たまに.","xs":[["この町ではめったに雪が降らない。","このまちではめったにゆきがふらない。","In this town, snow hardly ever falls."],["彼はめったに遅刻しない人だ。","かれはめったにちこくしないひとだ。","He is a person who hardly ever comes late."]]},
+{id:"GD28","lv":3,"l":0,"t":"副詞","jp":"少しも／ちっとも〜ない","en":"not in the least, not one bit","ja":"説明を聞いても、少しもわからなかった。","kn":"せつめいをきいても、すこしもわからなかった。","ee":"Even after listening to the explanation, I didn't understand one bit.","n":"Same strength as 全然〜ない. ちっとも is conversational and usually complaining; 少しも is neutral. Both demand a negative.","xs":[["この映画はちっともおもしろくない。","このえいがはちっともおもしろくない。","This movie isn't interesting in the least."],["彼は人の話をちっとも聞かない。","かれはひとのはなしをちっともきかない。","He doesn't listen to what people say one bit."]]},
+{id:"GD29","lv":3,"l":0,"t":"副詞","jp":"必ずしも〜とは限らない","en":"not necessarily ～","ja":"高い物が必ずしもいい物だとは限らない。","kn":"たかいものがかならずしもいいものだとはかぎらない。","ee":"Expensive things are not necessarily good things.","n":"Partial negation: 必ず = ALWAYS, 必ずしも〜ない = NOT ALWAYS. The ending is negative but the claim is mild. Often closes with 〜とは限らない or 〜わけではない.","xs":[["日本人が必ずしも敬語が上手なわけではない。","にほんじんがかならずしもけいごがじょうずなわけではない。","It's not that Japanese people are necessarily good at keigo."],["有名な店が必ずしもおいしいとは限らない。","ゆうめいなみせがかならずしもおいしいとはかぎらない。","Famous shops are not necessarily tasty."]]},
+{id:"GD30","lv":3,"l":0,"t":"副詞","jp":"せっかく〜","en":"having gone to the trouble / with this rare chance","ja":"せっかく作ったのに、だれも食べなかった。","kn":"せっかくつくったのに、だれもたべなかった。","ee":"Even though I went to the trouble of making it, nobody ate it.","n":"Two moods. Regret: せっかく〜のに = the effort was wasted. Seize-it: せっかく〜から = so let's make the most of it. Either way, effort or rarity is what makes the thing precious.","xs":[["せっかく京都に来たから、お寺を見に行こう。","せっかくきょうとにきたから、おてらをみにいこう。","Since we've come all the way to Kyoto, let's go see a temple."],["せっかくの休みなのに、雨だ。","せっかくのやすみなのに、あめだ。","Even though it's a precious day off, it's rain."]]},
+{id:"GD31","lv":3,"l":0,"t":"副詞","jp":"わざわざ〜","en":"go out of your way to ～","ja":"わざわざ駅まで迎えに来てくれた。","kn":"わざわざえきまでむかえにきてくれた。","ee":"He went out of his way to come to the station to meet me, for me.","n":"The effort itself, aimed at someone. Done for you = gratitude (わざわざありがとう). Stopping someone = \"don't bother\" (わざわざ来なくてもいい). Compare せっかく: わざわざ is the trouble taken; せっかく is the value it creates.","xs":[["わざわざ来なくてもいいですよ。","わざわざこなくてもいいですよ。","Not going out of your way to come is fine."],["わざわざ遠い店まで買いに行った。","わざわざとおいみせまでかいにいった。","I went out of my way to go buy it at a far shop."]]},
+{id:"GD32","lv":3,"l":0,"t":"副詞","jp":"つい〜てしまう ⇔ うっかり〜てしまう","en":"without meaning to (temptation) / carelessly (didn't notice)","ja":"甘い物をやめたのに、ついケーキを食べてしまった。","kn":"あまいものをやめたのに、ついケーキをたべてしまった。","ee":"Even though I quit sweets, I ended up eating cake without meaning to.","n":"つい = you knew better but habit or temptation won. うっかり = you simply didn't notice. Both love 〜てしまう (\"ended up ~ing\").","xs":[["うっかり傘を電車に忘れてしまった。","うっかりかさをでんしゃにわすれてしまった。","I carelessly ended up forgetting my umbrella on the train."],["お金がないのに、つい買い物をしてしまう。","おかねがないのに、ついかいものをしてしまう。","Even though I have no money, I end up shopping without meaning to."]]},
+{id:"GD33","lv":3,"l":0,"t":"副詞","jp":"どうせ〜","en":"anyway (the outcome is fixed, so…)","ja":"どうせ間に合わないから、ゆっくり行こう。","kn":"どうせまにあわないから、ゆっくりいこう。","ee":"We won't make it in time anyway, so let's go slowly.","n":"Resignation — the result is settled, so effort feels pointless. Can sound sulky about yourself (どうせ私なんか…). Flip side: どうせ〜なら = \"if we're doing it anyway, then\".","xs":[["どうせやるなら、楽しくやろう。","どうせやるなら、たのしくやろう。","If we're going to do it anyway, let's do it happily."],["どうせだめだと思って、何もしなかった。","どうせだめだとおもって、なにもしなかった。","Thinking it was no good anyway, I did nothing."]]},
+{id:"GD34","lv":3,"l":0,"t":"副詞","jp":"まさか〜","en":"surely not / no way!","ja":"まさか彼が来るとは思わなかった。","kn":"まさかかれがくるとはおもわなかった。","ee":"I never dreamed that he would come.","n":"Disbelief at something you'd ruled out. まさか〜ないだろう = \"surely not\". まさか〜とは思わなかった = \"I never dreamed that\". On its own, まさか！ = \"No way!\"","xs":[["まさか、そんなことはないだろう。","まさか、そんなことはないだろう。","Surely that's not the case."],["まさか一回で合格するとは。","まさかいっかいでごうかくするとは。","That I'd pass on the first try — no way."]]},
+{id:"GD35","lv":3,"l":0,"t":"副詞","jp":"さすが〜","en":"as expected of ～ (praise: they lived up to it)","ja":"さすがプロですね。料理がとてもおいしいです。","kn":"さすがプロですね。りょうりがとてもおいしいです。","ee":"As expected of a pro. The cooking is very tasty.","n":"さすが + who/what = it lived up to its reputation. さすがに is a different job: \"even so, this much is too much\" (さすがに三日続けては無理だ).","xs":[["さすが田中さん、何でも知っていますね。","さすがたなかさん、なんでもしっていますね。","As expected of Mr. Tanaka — you know everything, don't you."],["十時間も歩いたら、さすがに疲れた。","じゅうじかんもあるいたら、さすがにつかれた。","After walking for all of ten hours, even I got tired."]]},
+{id:"GD36","lv":3,"l":0,"t":"副詞","jp":"たとえ〜ても","en":"even if (hypothetically) ～","ja":"たとえ雨が降っても、試合は行われる。","kn":"たとえあめがふっても、しあいはおこなわれる。","ee":"Even if rain falls, the match will be held.","n":"たとえ is to ても what もし is to たら — a flag that adds nothing grammatical but warns the listener \"even-if coming\". Never たとえ without ても／でも.","xs":[["たとえ反対されても、留学するつもりだ。","たとえはんたいされても、りゅうがくするつもりだ。","Even if I'm opposed, I have the intention of studying abroad."],["たとえ小さくても、自分の店を持ちたい。","たとえちいさくても、じぶんのみせをもちたい。","Even if it's small, I want to have my own shop."]]}
+];
 /* =====================================================================
    口ドリル sentence bank — みんなの日本語 初級I (初級II follows DRILL_D)
    {l: lesson, t: pattern, ja: sentence, kn: kana for TTS, en: English cue}
@@ -2896,7 +2957,7 @@ function load(){ try{ const r = localStorage.getItem("shiken_v1"); return r ? JS
 function save(){ try{ localStorage.setItem("shiken_v1", JSON.stringify(S)); }catch(e){ canStore = false; } }
 const S = Object.assign({ cfg:{}, star:{} }, load());
 S.cfg = Object.assign({ jvURI:"", evURI:"", autoplay:true, shuffle:true,
-                        vdir:"ja", gdir:"jp" }, S.cfg||{});
+                        vdir:"ja", gdir:"jp", en:true }, S.cfg||{});
 S.star = S.star || {};
 const starred = k => !!S.star[k];
 function toggleStar(k){ if(S.star[k]) delete S.star[k]; else S.star[k]=1; save(); paintPill(); }
@@ -2913,7 +2974,9 @@ const BYREAD = {};
 VERBS.forEach(v => (BYREAD[v.r] ??= []).push(v));
 VERBS.forEach(v => { v.trap = BYREAD[v.r].length > 1; });
 
-const GRAM = [].concat(GRAM_S1, GRAM_S2, GRAM_CH);
+/* adverbs slot in by level + 課 (stable sort keeps every original card's order) */
+const GRAM = [].concat(GRAM_S1, GRAM_S2, GRAM_CH, GRAM_ADV)
+  .map((g,i)=>[g,i]).sort((a,b)=>a[0].lv-b[0].lv || a[0].l-b[0].l || a[1]-b[1]).map(x=>x[0]);
 const DRILL = [].concat(DRILL_A, DRILL_B, DRILL_C, DRILL_D, DRILL_E, DRILL_F);
 
 /* ================= conjugation ================= */
@@ -2998,11 +3061,19 @@ const GRP_SHORT = {1:"I類",2:"II類",3:"III類"};
 /* furigana. Japanese UI chrome gets ruby; card FRONTS never do (that would
    hand over the reading being tested). */
 const RB = (b,r) => `<ruby>${b}<rt>${r}</rt></ruby>`;
+/* small English beside the Japanese UI. E = its own line under a chip/button,
+   ES = inline after a heading, OE = suffix inside a <select> option (options
+   can't be styled, so that one reads the setting directly). */
+const E  = s => `<i class="en">${s}</i>`;
+const ES = s => `<i class="ens">${s}</i>`;
+const OE = s => S.cfg.en ? `　— ${s}` : "";
+function paintEn(){ document.body.classList.toggle("noen", !S.cfg.en); }
 const KEI = RB("形","けい");
 const GRP_RUBY = {
   1:`I${RB("類","るい")}（${RB("五段","ごだん")}）`,
   2:`II${RB("類","るい")}（${RB("一段","いちだん")}）`,
   3:`III${RB("類","るい")}（${RB("不規則","ふきそく")}）`};
+const GRP_EN = {1:"u-verbs", 2:"ru-verbs", 3:"irregular"};
 const FORM_RUBY = {
   group:"グループ", dict:RB("辞書形","じしょけい"), nai:"ない"+KEI, te:"て"+KEI,
   ta:"た"+KEI, nakatta:"なかった"+KEI, pot:RB("可能形","かのうけい"),
@@ -3177,32 +3248,32 @@ function vocabSel(){
 function renderVocab(){
   const m = $("#main");
   const SHO = RB("初級","しょきゅう");
-  const lv = [{labelH:SHO+"I（L1–25）",k:"s1"},{labelH:SHO+"II（L26–50）",k:"s2"}];
+  const lv = [{labelH:SHO+"I（L1–25）"+E("beginner I"),k:"s1"},{labelH:SHO+"II（L26–50）"+E("beginner II"),k:"s2"}];
   const ns = [5,4,3,2,1];
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Pick a slice of the word list, then flip through it. Nothing here is scheduled — it's a cram pile, not a queue.</p>
-  <div class="sec">みんなの${RB("日本語","にほんご")}</div>
+  <div class="sec">みんなの${RB("日本語","にほんご")}${ES("Minna textbook level")}</div>
   <div class="chips" id="v-lv">${lv.map(x=>`<button class="chip ${VF[x.k]?"on":""}" data-k="${x.k}">${x.labelH}</button>`).join("")}</div>
-  <div class="sec">JLPT</div>
+  <div class="sec">JLPT${ES("exam level")}</div>
   <div class="chips" id="v-n">${ns.map(n=>`<button class="chip ${VF.n.has(n)?"on":""}" data-n="${n}">N${n}</button>`).join("")}
-    <button class="chip warn ${VF.star?"on":""}" data-star="1">★ キープ</button></div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み</div>
+    <button class="chip warn ${VF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button></div>
+  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
   <div class="row2">
     <input type="text" id="v-lr" placeholder="課（か） e.g. 12-16, 20" value="${esc(VF.lrText||"")}">
     <select id="v-sort">
-      <option value="lesson">課（か）・レベル順（じゅん）</option>
-      <option value="kana">かな順（じゅん）</option>
-      <option value="jlpt">JLPT順（じゅん）</option>
-      <option value="random">ランダム</option>
+      <option value="lesson">課（か）・レベル順（じゅん）${OE("by lesson")}</option>
+      <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
+      <option value="jlpt">JLPT順（じゅん）${OE("by JLPT")}</option>
+      <option value="random">ランダム${OE("random")}</option>
     </select>
   </div>
   <input type="search" id="v-q" placeholder="検索 — 漢字・かな・English" value="${esc(VF.q)}" style="margin-top:8px">
   <div class="count" id="v-count"></div>
   <div class="gorow">
-    <button class="go" id="v-go">▶ めくる</button>
+    <button class="go" id="v-go">▶ めくる${ES("flip")}</button>
     <select id="v-dir" style="flex:1">
-      <option value="ja">日本語（にほんご） → 意味（いみ）</option>
-      <option value="en">意味（いみ） → 日本語（にほんご）</option>
+      <option value="ja">日本語（にほんご） → 意味（いみ）${OE("JP → EN")}</option>
+      <option value="en">意味（いみ） → 日本語（にほんご）${OE("EN → JP")}</option>
     </select>
   </div>
   <div class="list" id="v-list"></div>`;
@@ -3286,39 +3357,39 @@ function renderVerb(){
   const m = $("#main");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Pick verbs, pick forms, drill the cross-product. Group II verbs hiding behind an い-row stem are marked ⚠.</p>
-  <div class="sec">グループ</div>
+  <div class="sec">グループ${ES("verb group")}</div>
   <div class="chips" id="b-g">
-    ${[1,2,3].map(g=>`<button class="chip ${BF.g.has(g)?"on":""}" data-g="${g}">${GRP_RUBY[g]}</button>`).join("")}</div>
-  <div class="sec">レベル</div>
+    ${[1,2,3].map(g=>`<button class="chip ${BF.g.has(g)?"on":""}" data-g="${g}">${GRP_RUBY[g]}${E(GRP_EN[g])}</button>`).join("")}</div>
+  <div class="sec">レベル${ES("textbook level")}</div>
   <div class="chips" id="b-lv">
-    <button class="chip ${BF.s1?"on":""}" data-k="s1">${RB("初級","しょきゅう")}I（L1–25）</button>
-    <button class="chip ${BF.s2?"on":""}" data-k="s2">${RB("初級","しょきゅう")}II（L26–50）</button></div>
-  <div class="sec">${RB("特訓","とっくん")}</div>
+    <button class="chip ${BF.s1?"on":""}" data-k="s1">${RB("初級","しょきゅう")}I（L1–25）${E("beginner I")}</button>
+    <button class="chip ${BF.s2?"on":""}" data-k="s2">${RB("初級","しょきゅう")}II（L26–50）${E("beginner II")}</button></div>
+  <div class="sec">${RB("特訓","とっくん")}${ES("special drills")}</div>
   <div class="chips" id="b-sp">
-    <button class="chip warn ${BF.trap?"on":""}" data-k="trap">⚠ ${RB("同音","どうおん")}の${RB("罠","わな")}</button>
-    <button class="chip warn ${BF.pair?"on":""}" data-k="pair">${RB("自他","じた")}ペア</button>
-    <button class="chip warn ${BF.star?"on":""}" data-k="star">★ キープ</button></div>
-  <div class="sec">${RB("形","けい")}（${RB("複数選択可","ふくすうせんたくか")}）</div>
+    <button class="chip warn ${BF.trap?"on":""}" data-k="trap">⚠ ${RB("同音","どうおん")}の${RB("罠","わな")}${E("same-sound traps")}</button>
+    <button class="chip warn ${BF.pair?"on":""}" data-k="pair">${RB("自他","じた")}ペア${E("intransitive ⇔ transitive")}</button>
+    <button class="chip warn ${BF.star?"on":""}" data-k="star">★ キープ${E("starred")}</button></div>
+  <div class="sec">${RB("形","けい")}（${RB("複数選択可","ふくすうせんたくか")}）${ES("forms — pick any")}</div>
   <div class="chips" id="b-f">
-    ${FORMS.map(f=>`<button class="chip sm ${BF.forms.has(f[0])?"on":""}" data-f="${f[0]}">${FORM_RUBY[f[0]]}</button>`).join("")}</div>
+    ${FORMS.map(f=>`<button class="chip sm ${BF.forms.has(f[0])?"on":""}" data-f="${f[0]}">${FORM_RUBY[f[0]]}${E(f[2])}</button>`).join("")}</div>
   <div class="picked" id="b-picked"></div>
   <div class="chips" style="margin-top:8px">
-    <button class="chip sm" id="b-all">${RB("全部","ぜんぶ")}</button>
-    <button class="chip sm" id="b-none">${RB("全部","ぜんぶ")}はずす</button>
+    <button class="chip sm" id="b-all">${RB("全部","ぜんぶ")}${E("all forms")}</button>
+    <button class="chip sm" id="b-none">${RB("全部","ぜんぶ")}はずす${E("clear")}</button>
   </div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み</div>
+  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
   <div class="row2">
     <input type="text" id="b-lr" placeholder="課（か） e.g. 14-19" value="${esc(BF.lrText)}">
     <select id="b-sort">
-      <option value="lesson">課順（かじゅん）</option>
-      <option value="kana">かな順（じゅん）</option>
-      <option value="group">グループ順（じゅん）</option>
-      <option value="random">ランダム</option>
+      <option value="lesson">課順（かじゅん）${OE("by lesson")}</option>
+      <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
+      <option value="group">グループ順（じゅん）${OE("by group")}</option>
+      <option value="random">ランダム${OE("random")}</option>
     </select>
   </div>
   <input type="search" id="b-q" placeholder="検索 — 漢字・かな・English" value="${esc(BF.q)}" style="margin-top:8px">
   <div class="count" id="b-count"></div>
-  <button class="go" id="b-go">▶ めくる</button>
+  <button class="go" id="b-go">▶ めくる${ES("flip")}</button>
   <div class="list" id="b-list"></div>`;
   $("#b-sort").value = BF.sort;
   $("#b-g").querySelectorAll("button").forEach(b => b.onclick = ()=>{
@@ -3403,7 +3474,7 @@ const GTAGS_META = [
   ["文型","ぶんけい","sentence patterns"], ["対比","たいひ","easily-confused pairs"],
   ["条件","じょうけん","if / when"], ["授受","じゅじゅ","giving & receiving"],
   ["敬語","けいご","polite & humble"], ["自他","じた","transitive vs intransitive"],
-  ["伝聞","でんぶん","hearsay & appearance"]];
+  ["伝聞","でんぶん","hearsay & appearance"], ["副詞","ふくし","adverbs"]];
 const GTAGS = GTAGS_META.map(g => g[0]);
 const GF = { lv:new Set(), t:new Set(), lr:null, lrText:"", q:"", star:false, sort:"lesson" };
 function gramPass(g){
@@ -3418,33 +3489,34 @@ function gramSel(){
   if(GF.q){ const q = GF.q.toLowerCase();
     out = out.filter(g => g.jp.includes(GF.q) || g.ja.includes(GF.q) || g.kn.includes(GF.q)
                        || g.en.toLowerCase().includes(q) || g.ee.toLowerCase().includes(q)
-                       || (g.n||"").toLowerCase().includes(q)); }
+                       || (g.n||"").toLowerCase().includes(q)
+                       || (g.xs||[]).some(x => x[0].includes(GF.q) || x[1].includes(GF.q) || x[2].toLowerCase().includes(q))); }
   if(GF.sort==="random") out = shuffled(out);
   return out;
 }
 function renderGram(){
   const m = $("#main");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
-  <p class="hint">Patterns, and the contrasts that decide test questions. Every card carries one example and a note on what trips people up.</p>
-  <div class="sec">レベル</div>
+  <p class="hint">Patterns, and the contrasts that decide test questions. Every card carries an example and a note on what trips people up — 副詞 (adverb) cards carry three examples, because adverbs stick in context.</p>
+  <div class="sec">レベル${ES("textbook level")}</div>
   <div class="chips" id="g-lv">
-    <button class="chip ${GF.lv.has(1)?"on":""}" data-l="1">${RB("初級","しょきゅう")}I</button>
-    <button class="chip ${GF.lv.has(2)?"on":""}" data-l="2">${RB("初級","しょきゅう")}II</button>
-    <button class="chip ${GF.lv.has(3)?"on":""}" data-l="3">${RB("中級","ちゅうきゅう")}・JLPT</button>
-    <button class="chip warn ${GF.star?"on":""}" data-star="1">★ キープ</button></div>
-  <div class="sec">タイプ</div>
-  <div class="chips" id="g-t">${GTAGS_META.map(g=>`<button class="chip sm two ${GF.t.has(g[0])?"on":""}" data-t="${g[0]}">${RB(g[0],g[1])}<i>${g[2]}</i></button>`).join("")}</div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み</div>
+    <button class="chip ${GF.lv.has(1)?"on":""}" data-l="1">${RB("初級","しょきゅう")}I${E("beginner I")}</button>
+    <button class="chip ${GF.lv.has(2)?"on":""}" data-l="2">${RB("初級","しょきゅう")}II${E("beginner II")}</button>
+    <button class="chip ${GF.lv.has(3)?"on":""}" data-l="3">${RB("中級","ちゅうきゅう")}・JLPT${E("intermediate")}</button>
+    <button class="chip warn ${GF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button></div>
+  <div class="sec">タイプ${ES("type")}</div>
+  <div class="chips" id="g-t">${GTAGS_META.map(g=>`<button class="chip sm two ${GF.t.has(g[0])?"on":""}" data-t="${g[0]}">${RB(g[0],g[1])}${E(g[2])}</button>`).join("")}</div>
+  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
   <div class="row2">
     <input type="text" id="g-lr" placeholder="課（か） e.g. 26-30" value="${esc(GF.lrText)}">
-    <select id="g-sort"><option value="lesson">課順（かじゅん）</option><option value="random">ランダム</option></select>
+    <select id="g-sort"><option value="lesson">課順（かじゅん）${OE("by lesson")}</option><option value="random">ランダム${OE("random")}</option></select>
   </div>
   <input type="search" id="g-q" placeholder="検索 — 文型・例文・English" value="${esc(GF.q)}" style="margin-top:8px">
   <div class="count" id="g-count"></div>
-  <div class="gorow"><button class="go" id="g-go">▶ めくる</button>
+  <div class="gorow"><button class="go" id="g-go">▶ めくる${ES("flip")}</button>
     <select id="g-dir" style="flex:1">
-      <option value="jp">文型（ぶんけい） → 意味（いみ）</option>
-      <option value="en">意味（いみ） → 文型（ぶんけい）</option>
+      <option value="jp">文型（ぶんけい） → 意味（いみ）${OE("pattern → meaning")}</option>
+      <option value="en">意味（いみ） → 文型（ぶんけい）${OE("meaning → pattern")}</option>
     </select></div>
   <div class="list" id="g-list"></div>`;
   $("#g-sort").value = GF.sort; $("#g-dir").value = S.cfg.gdir;
@@ -3470,7 +3542,7 @@ function paintGram(){
   l.innerHTML = sel.map(g => {
     const k = "G:"+g.id;
     return `<div class="lrow"><div class="lft">
-      <div class="lj">${esc(g.jp)}<span class="tag">${esc(g.t)}</span></div>
+      <div class="lj">${esc(g.jp)}<span class="tag">${esc(g.t)}</span>${g.xs&&g.xs.length?`<span class="tag">${RB("例文","れいぶん")} ${g.xs.length+1}</span>`:""}</div>
       <div class="lm">${esc(g.en)}</div>
       <div class="lk" style="margin-top:5px;font-family:'Shippori Mincho B1',serif;font-size:14px;color:var(--dim)">${esc(g.ja)}</div></div>
       <div class="rgt"><div>${g.l?`<span class="tag">L${g.l}</span>`:`<span class="tag">中級</span>`}</div>
@@ -3484,9 +3556,9 @@ function gramCards(sel){
     const cueH = esc(g.t) + (g.l ? `　L${g.l}` : `　${RB("中級","ちゅうきゅう")}`);
     return dir==="jp"
       ? { key:"G:"+g.id, cueH, front:g.jp, frontEn:false, sub:"", ans:g.en, ansEn:true,
-          kana:"", sf:"", sb:g.kn, ex:{ja:g.ja, kn:g.kn, en:g.ee}, note:g.n }
+          kana:"", sf:"", sb:g.kn, ex:{ja:g.ja, kn:g.kn, en:g.ee}, xs:g.xs, note:g.n }
       : { key:"G:"+g.id, cueH, front:g.en, frontEn:true, sub:"", ans:g.jp, ansEn:false,
-          kana:"", sf:"", sb:g.kn, ex:{ja:g.ja, kn:g.kn, en:g.ee}, note:g.n };
+          kana:"", sf:"", sb:g.kn, ex:{ja:g.ja, kn:g.kn, en:g.ee}, xs:g.xs, note:g.n };
   });
 }
 
@@ -3540,12 +3612,12 @@ function drawCard(){
     <div class="ffront ${c.frontEn?"en":""}">${esc(c.front)}</div>
     ${c.sub ? `<div class="fsub">${esc(c.sub)}</div>` : ""}
     <div id="f-back"></div>
-    <div class="ftap" id="f-tap">タップして${RB("答","こた")}え</div>`;
+    <div class="ftap" id="f-tap">タップして${RB("答","こた")}え${ES("tap for the answer")}</div>`;
   $("#f-btns").innerHTML = `
     <button class="aud" id="f-aud">🔈</button>
     <button class="strb ${starred(c.key)?"on":""}" id="f-star">★</button>
-    <button class="fb-again" id="f-again">もう${RB("一度","いちど")}</button>
-    <button class="fb-ok" id="f-ok">できた</button>`;
+    <button class="fb-again" id="f-again">もう${RB("一度","いちど")}${E("again")}</button>
+    <button class="fb-ok" id="f-ok">できた${E("got it")}</button>`;
   FSHOWN = false;
   $("#f-wrap").onclick = flip;
   $("#f-aud").onclick   = e => { e.stopPropagation(); sayNow(); };
@@ -3571,9 +3643,12 @@ function flip(){
     ${c.kana ? `<div class="fkana">${esc(c.kana)}</div>` : ""}
     ${c.ex ? `<div class="fex"><div class="ej">${esc(c.ex.ja)}</div>
       <div class="ek">${esc(c.ex.kn)}</div><div class="ee">${esc(c.ex.en)}</div></div>` : ""}
+    ${(c.xs||[]).map(x => `<div class="fex xs"><button class="mini xsay" data-say="${esc(x[1])}">▶</button>
+      <div class="ej">${esc(x[0])}</div><div class="ek">${esc(x[1])}</div><div class="ee">${esc(x[2])}</div></div>`).join("")}
     ${c.note ? `<div class="fnote">${esc(c.note)}</div>` : ""}
-    <div class="ftap">タップして${RB("戻","もど")}る</div>
+    <div class="ftap">タップして${RB("戻","もど")}る${ES("tap to flip back")}</div>
   </div>`;
+  $("#f-back").querySelectorAll(".xsay").forEach(b => b.onclick = e => { e.stopPropagation(); speak(b.dataset.say); });
   autoSay();
 }
 function drawDone(){
@@ -3582,13 +3657,13 @@ function drawDone(){
   const pct = FTOTAL ? Math.round(FRIGHT/FTOTAL*100) : 0;
   $("#f-wrap").onclick = null;
   $("#f-wrap").innerHTML = `<div class="fdone">
-    <div class="big">${RB("糸","いと")}を${RB("通","とお")}しました。</div>
+    <div class="big">${RB("糸","いと")}を${RB("通","とお")}しました。${E("thread complete")}</div>
     <div class="sc">${pct}%</div>
     <div class="fsub">${FRIGHT} / ${FTOTAL} できた${FMISS.length?`　・　${FMISS.length} ${RB("枚","まい")}が${RB("残","のこ")}り`:""}</div>
     <div style="margin-top:26px">
-      ${FMISS.length?`<button class="pri" id="d-miss">${RB("間違","まちが")}えた ${FMISS.length} ${RB("枚","まい")}をもう${RB("一度","いちど")}</button>`:""}
-      <button id="d-all">${RB("全部","ぜんぶ")}もう${RB("一度","いちど")}</button>
-      <button id="d-end">${RB("終","お")}わる</button>
+      ${FMISS.length?`<button class="pri" id="d-miss">${RB("間違","まちが")}えた ${FMISS.length} ${RB("枚","まい")}をもう${RB("一度","いちど")}${ES("redo the misses")}</button>`:""}
+      <button id="d-all">${RB("全部","ぜんぶ")}もう${RB("一度","いちど")}${ES("all again")}</button>
+      <button id="d-end">${RB("終","お")}わる${ES("finish")}</button>
     </div></div>`;
   $("#f-btns").innerHTML = "";
   if(FMISS.length) $("#d-miss").onclick = () => startFlash(FMISS);
@@ -3632,29 +3707,29 @@ function renderDrill(){
   const tags = drillTags();
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Hands-free. You hear the English, then a gap — say it out loud in Japanese — then the answer, slowly and then at speed. Put the phone down and talk.</p>
-  <div class="sec">${RB("課","か")}をえらぶ</div>
+  <div class="sec">${RB("課","か")}をえらぶ${ES("choose lessons")}</div>
   <div class="chips" id="d-quick">
-    <button class="chip sm" data-r="1-25">${RB("初級","しょきゅう")}I ぜんぶ</button>
+    <button class="chip sm" data-r="1-25">${RB("初級","しょきゅう")}I ぜんぶ${E("all of beginner I")}</button>
     <button class="chip sm" data-r="1-10">L1–10</button>
     <button class="chip sm" data-r="11-15">L11–15</button>
     <button class="chip sm" data-r="16-20">L16–20</button>
     <button class="chip sm" data-r="21-25">L21–25</button>
   </div>
   <div class="chips" id="d-quick2" style="margin-top:7px">
-    <button class="chip sm" data-r="26-50">${RB("初級","しょきゅう")}II ぜんぶ</button>
+    <button class="chip sm" data-r="26-50">${RB("初級","しょきゅう")}II ぜんぶ${E("all of beginner II")}</button>
     <button class="chip sm" data-r="26-30">L26–30</button>
     <button class="chip sm" data-r="31-35">L31–35</button>
     <button class="chip sm" data-r="36-40">L36–40</button>
     <button class="chip sm" data-r="41-45">L41–45</button>
     <button class="chip sm" data-r="46-50">L46–50</button>
-    <button class="chip sm warn ${DF.star?"on":""}" data-star="1">★ キープだけ</button>
+    <button class="chip sm warn ${DF.star?"on":""}" data-star="1">★ キープだけ${E("starred only")}</button>
   </div>
   <input type="text" id="d-lr" placeholder="課（か） e.g. 16-20, 33" value="${esc(DF.lrText)}" style="margin-top:9px">
-  <div class="sec">${RB("文型","ぶんけい")}（${RB("選","えら")}ばなければ${RB("全部","ぜんぶ")}）</div>
+  <div class="sec">${RB("文型","ぶんけい")}（${RB("選","えら")}ばなければ${RB("全部","ぜんぶ")}）${ES("patterns — none picked = all")}</div>
   <div class="chips" id="d-t">${tags.map(t=>
     `<button class="chip sm ${DF.t.has(t)?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")
     || `<span class="hint">課をえらんでください。</span>`}</div>
-  <div class="sec">${RB("間","ま")}のとり${RB("方","かた")}</div>
+  <div class="sec">${RB("間","ま")}のとり${RB("方","かた")}${ES("pauses &amp; playback")}</div>
   <div class="row2">
     <select id="d-gap">
       <option value="1">ふつうの間（standard gap）</option>
@@ -3667,12 +3742,12 @@ function renderDrill(){
     </select>
   </div>
   <div class="chips" style="margin-top:9px">
-    <button class="chip sm ${DF.order==="random"?"on":""}" id="d-shuf">🔀 シャッフル</button>
-    <button class="chip sm ${DF.order!=="random"?"on":""}" id="d-inorder">${RB("課","か")}のじゅん</button>
+    <button class="chip sm ${DF.order==="random"?"on":""}" id="d-shuf">🔀 シャッフル${E("shuffle")}</button>
+    <button class="chip sm ${DF.order!=="random"?"on":""}" id="d-inorder">${RB("課","か")}のじゅん${E("lesson order")}</button>
   </div>
   <input type="search" id="d-q" placeholder="検索（けんさく） — 文型・例文・English" value="${esc(DF.q)}" style="margin-top:8px">
   <div class="count" id="d-count"></div>
-  <button class="go" id="d-go">▶ はじめる</button>
+  <button class="go" id="d-go">▶ はじめる${ES("start")}</button>
   <div class="transport">
     <button id="d-back"  title="まえの文にもどる">⏮</button>
     <button id="d-pause" title="一時停止">⏸</button>
@@ -3712,7 +3787,7 @@ function renderDrill(){
 function paintDrillButtons(){
   const go = $("#d-go"), pz = $("#d-pause");
   if(!go) return;
-  go.innerHTML = dPaused ? `▶ つづける` : `▶ はじめる`;
+  go.innerHTML = dPaused ? `▶ つづける${ES("resume")}` : `▶ はじめる${ES("start")}`;
   go.disabled = drilling || !drillSel().length;
   if(pz) pz.disabled = !drilling;
   const live = drilling || (dPaused && dList.length);
@@ -3852,32 +3927,36 @@ function renderSettings(){
   const vs = allVoices();
   const ja = vs.filter(v => v.lang.replace("_","-").startsWith("ja"));
   const en = vs.filter(v => v.lang.startsWith("en"));
-  const opts = (list, sel) => `<option value="">自動で選ぶ</option>` +
+  const opts = (list, sel) => `<option value="">自動で選ぶ${OE("auto-pick")}</option>` +
     list.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI===sel?"selected":""}>${esc(v.name)}${v.localService?"（端末内）":"（ネット）"}</option>`).join("");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + `
-  <div class="sec">${RB("音声設定","おんせいせってい")}</div>
+  <div class="sec">${RB("表示","ひょうじ")}${ES("display")}</div>
+  <div class="chips">
+    <button class="chip ${S.cfg.en?"on":""}" id="s-en">${RB("英語","えいご")}ラベル${E("small English under the buttons")}</button>
+  </div>
+  <div class="sec">${RB("音声設定","おんせいせってい")}${ES("voices")}</div>
   <div class="hint" style="margin-bottom:8px">Japanese is always spoken from kana, never kanji — so 行って can't come out as おこなって.</div>
   <select id="s-jv" style="margin-bottom:8px">${opts(ja, S.cfg.jvURI)}</select>
   <select id="s-ev">${opts(en, S.cfg.evURI)}</select>
   <div class="chips" style="margin-top:10px">
-    <button class="chip" id="s-test">▶ テスト</button>
-    <button class="chip" id="s-reset">${RB("音声","おんせい")}リセット</button>
+    <button class="chip" id="s-test">▶ テスト${E("test")}</button>
+    <button class="chip" id="s-reset">${RB("音声","おんせい")}リセット${E("reset voices")}</button>
   </div>
-  <div class="sec">めくり${RB("方","かた")}</div>
+  <div class="sec">めくり${RB("方","かた")}${ES("flashcards")}</div>
   <div class="chips">
-    <button class="chip ${S.cfg.autoplay?"on":""}" id="s-auto">${RB("自動","じどう")}で${RB("読","よ")}み${RB("上","あ")}げ</button>
-    <button class="chip ${S.cfg.shuffle?"on":""}" id="s-shuf">シャッフル</button>
+    <button class="chip ${S.cfg.autoplay?"on":""}" id="s-auto">${RB("自動","じどう")}で${RB("読","よ")}み${RB("上","あ")}げ${E("auto-play audio")}</button>
+    <button class="chip ${S.cfg.shuffle?"on":""}" id="s-shuf">シャッフル${E("shuffle")}</button>
   </div>
-  <div class="sec">キープ</div>
+  <div class="sec">キープ${ES("starred")}</div>
   <div class="hint">★ marks anything you want to come back to — words, verb forms, grammar points, drill sentences. Every tab has a ★ キープ filter that shows only those. The list is keyed to the item itself, not its position, so it survives updates.</div>
   <div class="chips" style="margin-top:10px">
-    <button class="chip" id="s-clear">★ ${RB("全部消","ぜんぶけ")}す（${Object.keys(S.star).length}）</button>
+    <button class="chip" id="s-clear">★ ${RB("全部消","ぜんぶけ")}す（${Object.keys(S.star).length}）${E("clear all ★")}</button>
   </div>
   <div class="sec">バックアップ BACKUP</div>
   <div class="chips">
-    <button class="chip" id="s-exp">★ ${RB("をコピー","")}</button>
-    <button class="chip" id="s-imp">★ ${RB("を貼","をは")}り${RB("付","つ")}け</button>
-    <button class="chip" id="s-help">❓ ${RB("端末間","たんまつかん")}の${RB("移動","いどう")}</button>
+    <button class="chip" id="s-exp">★ をコピー${E("copy")}</button>
+    <button class="chip" id="s-imp">★ ${RB("を貼","をは")}り${RB("付","つ")}け${E("paste")}</button>
+    <button class="chip" id="s-help">❓ ${RB("端末間","たんまつかん")}の${RB("移動","いどう")}${E("moving devices")}</button>
   </div>
   <div class="note" id="s-helpbox" style="display:none">
     <b>📲 Move your ★ list to another device — 30 seconds:</b><br>
@@ -3911,8 +3990,9 @@ function renderSettings(){
   $("#s-test").onclick = async () => { await speak("これはテストです。", true, 0.92); speak("This is a test.", false); };
   $("#s-reset").onclick = () => { try{ speechSynthesis.cancel(); }catch(e){}
     voicesSettled = false; unlocked = false; ensureVoices().then(()=>speak("リセットしました。")); };
-  $("#s-auto").onclick = e => { S.cfg.autoplay = !S.cfg.autoplay; save(); e.target.classList.toggle("on"); };
-  $("#s-shuf").onclick = e => { S.cfg.shuffle = !S.cfg.shuffle; save(); e.target.classList.toggle("on"); };
+  $("#s-auto").onclick = e => { S.cfg.autoplay = !S.cfg.autoplay; save(); e.currentTarget.classList.toggle("on"); };
+  $("#s-shuf").onclick = e => { S.cfg.shuffle = !S.cfg.shuffle; save(); e.currentTarget.classList.toggle("on"); };
+  $("#s-en").onclick = () => { S.cfg.en = !S.cfg.en; save(); paintEn(); renderSettings(); };
   $("#s-clear").onclick = () => { if(confirm("★ marks will be cleared. Continue?")){ S.star = {}; save(); renderSettings(); paintPill(); } };
   $("#s-help").onclick = () => { const h = $("#s-helpbox");
     h.style.display = h.style.display === "none" ? "block" : "none"; };
@@ -3955,6 +4035,7 @@ window.__ito = { WORDS, VERBS, GRAM, DRILL, conjugate, FORMS, S, SPOKEN, SAY_FIX
                  get FQ(){ return FQ; }, get FI(){ return FI; },
                  get shown(){ return FSHOWN; } };
 paintPill();
+paintEn();
 VF.s1 = true;
 renderVocab();
 ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
@@ -3973,7 +4054,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.11.13-1";
+(function(){var APPV="2026.11.23-1";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
