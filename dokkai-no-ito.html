@@ -160,6 +160,19 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .mini{background:none;border:1px solid var(--line);color:var(--dim);border-radius:8px;font-family:inherit;font-size:12px;padding:5px 9px}
 #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--thread);color:var(--ink);font-size:13px;font-weight:500;padding:8px 14px;border-radius:999px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
+/* English labels for beginners (2026-11-29, same idea as 試験の糸) — 設定 → 英語ラベル toggles */
+.lbl{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em;font-weight:400;line-height:1.25;margin-top:1px;text-transform:none}
+.lbls{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.03em;margin-left:6px;text-transform:none}
+.sec .lbls{letter-spacing:.06em;opacity:.85}
+nav button .lbl{font-size:9.5px;margin-top:2px}
+nav button.on .lbl{color:var(--ai)}
+.go .lbl,.go .lbls,.grades .lbl{color:rgba(18,22,31,.62)}
+.on .lbl,.onchip .lbl{color:inherit;opacity:.8}
+.tag .lbls{font-size:10px;margin-left:4px}
+.sh-btns .lbls{margin-left:4px}
+.sh-btns .pri .lbls{color:rgba(18,22,31,.62)}
+.resume .lbls{color:var(--kuchiba);opacity:.75}
+body.noen .lbl,body.noen .lbls{display:none}
 </style>
 </head>
 <body>
@@ -171,9 +184,9 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   </span>
 </header>
 <nav>
-  <button id="tab-lib" class="on"><ruby>本棚<rt>ほんだな</rt></ruby></button>
-  <button id="tab-keep">★ キープ</button>
-  <button id="tab-set"><ruby>設定<rt>せってい</rt></ruby></button>
+  <button id="tab-lib" class="on"><ruby>本棚<rt>ほんだな</rt></ruby><i class="lbl">library</i></button>
+  <button id="tab-keep">★ キープ<i class="lbl">saved</i></button>
+  <button id="tab-set"><ruby>設定<rt>せってい</rt></ruby><i class="lbl">settings</i></button>
 </nav>
 <main id="main"></main>
 
@@ -181,12 +194,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
   <div class="rbar">
     <button class="x" id="r-close" aria-label="close">✕</button>
     <div class="rt" id="r-title"></div>
-    <button class="tb" id="r-furi">あ</button>
-    <button class="tb" id="r-en">英</button>
-    <button class="tb" id="r-size">Aa</button>
+    <button class="tb" id="r-furi" title="furigana: on tap / all">あ</button>
+    <button class="tb" id="r-en" title="English under every sentence">英</button>
+    <button class="tb" id="r-size" title="text size">Aa</button>
   </div>
   <div id="r-scroll">
-    <div class="selbar" id="selbar"><span>✂ フレーズの<b>終わり</b>をタップ（同じ文の中）</span><button id="sel-cancel">やめる</button></div>
+    <div class="selbar" id="selbar"><span>✂ フレーズの<b>終わり</b>をタップ（同じ文の中）<i class="lbls">tap the word where the phrase ends</i></span><button id="sel-cancel">やめる<i class="lbls">cancel</i></button></div>
     <div class="rwrap" id="r-body"></div>
   </div>
   <div class="rctl">
@@ -394,11 +407,38 @@ if (typeof speechSynthesis !== "undefined"){
   speechSynthesis.onvoiceschanged = () => pickVoices();
   pickVoices(); ensureVoices();
 }
-function unlock(){ if(unlocked) return; unlocked = true;
-  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance("あ"); u.volume=0; u.rate=1;
-       speechSynthesis.speak(u); }catch(e){} }
-document.addEventListener("touchstart", unlock, {once:true});
-document.addEventListener("click", unlock, {once:true});
+/* ---- iOS audio helpers (2026-11-29) — see ITO_PROJECT_GUIDE §2 TTS ---- */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const TTSLOG=[];
+function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
+function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+audioSessionPlayback();
+function ttsDiagHTML(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+  const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
+  const row=(k,v)=>`<div><span style="color:var(--dim)">${k}</span> ${v}</div>`;
+  return `<div class="note" style="font-size:11.5px;line-height:1.75">`
+   +row("device:",IOS?"iPhone / iPad":"not iOS")
+   +row("speech engine:",typeof speechSynthesis==="undefined"?"<b style='color:var(--akane)'>missing</b>":"ok")
+   +row("voices:",vs.length+" total ・ "+ja.length+" Japanese")
+   +row("using:",(JV?JV.name:"<b style='color:var(--akane)'>none</b>")+" / "+(EV?EV.name:"—"))
+   +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
+   +row("unlocked by a tap:",unlocked?"yes":"not yet — tap anything")
+   +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
+   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
+function unlock(){if(unlocked)return;
+  audioSessionPlayback();
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending){unlocked=true;ttsNote("unlocked (tap)");return;}
+    const u=new SpeechSynthesisUtterance("。");u.volume=0;u.lang="ja-JP";
+    speechSynthesis.speak(u);unlocked=true;ttsNote("unlocked (tap)");
+  }catch(e){}}
+/* touchstart is NOT a user gesture for audio on iOS — touchend / click are. */
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+/* coming back from the background (lock screen, app switch) can leave iOS speech wedged:
+   re-arm so the next tap primes it again */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){unlocked=false;audioSessionPlayback();}});
+window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
 function speak(text, jp=true, rate=0.92, _retry=false, opt={}){
   if(!_retry){ SPOKEN.push(text); if(SPOKEN.length>40) SPOKEN.shift(); }
   if(jp && SAY_FIX[text]) text = SAY_FIX[text];
@@ -408,7 +448,7 @@ function speak(text, jp=true, rate=0.92, _retry=false, opt={}){
       if(!voicesSettled) await ensureVoices();
       const busy = speechSynthesis.speaking || speechSynthesis.pending;
       if(busy) speechSynthesis.cancel();
-      setTimeout(()=>{
+      const go=()=>{
         if(myToken !== speakToken) return res();
         pickVoices();
         const u = new SpeechSynthesisUtterance(text);
@@ -417,22 +457,23 @@ function speak(text, jp=true, rate=0.92, _retry=false, opt={}){
         let v = (jp && opt.voice) || (jp ? JV : EV), r = jp ? rate : 1.0;
         if(_retry){ r = 1.0;
           if(jp){ const alt = allVoices().find(x=>x.lang.replace("_","-").startsWith("ja") && v && x.localService !== v.localService);
-                  if(alt) v = alt; } }
+                  if(alt)v=alt;else if(IOS)v=null;} }
         if(v) u.voice = v;
         u.rate = Math.max(0.7, r); u.pitch = opt.pitch || 1;
         let done=false, started=false;
         const finish = ()=>{ if(done) return; done=true; clearInterval(kick); res(); };
-        u.onstart = ()=>{ started = true; };
-        u.onend = finish; u.onerror = finish;
+        u.onstart=()=>{started=true;ttsNote("▶ "+(u.voice?u.voice.name:"default voice"));};
+        u.onend = finish; u.onerror=e=>{ttsNote("error: "+((e&&e.error)||"?"));finish();};
         const est = 600 + (opt.estLen || text.length)*(jp?185:75)/u.rate;
         setTimeout(finish, est+1500);
-        setTimeout(()=>{ if(!started && !done && !_retry){ done=true; clearInterval(kick);
+        setTimeout(()=>{ if(!started&&!done&&!_retry&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry"); done=true; clearInterval(kick);
             try{ speechSynthesis.cancel(); }catch(e){}
-            setTimeout(()=>speak(text,jp,1.0,true,opt).then(res),160); } }, 1400);
+            setTimeout(()=>speak(text,jp,1.0,true,opt).then(res),IOS?400:160); } }, IOS?2600:1400);
         const kick = setInterval(()=>{ try{ speechSynthesis.resume(); }catch(e){} }, 2500);
         speechSynthesis.speak(u);
         setTimeout(()=>{ try{ speechSynthesis.resume(); }catch(e){} }, 120);
-      }, busy?230:40);
+      };
+      if(busy)setTimeout(go,IOS?380:230);else go();   /* not busy: speak inside the tap */
     }catch(e){ res(); }
   });
 }
@@ -444,6 +485,10 @@ function jaWarnHTML(){ return `<div class="note" style="border-color:var(--akane
   ・<b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage voices → Japanese</div>`; }
 
 /* ================= helpers ================= */
+/* English UI labels (cfg.lbl, default on — cfg.en is already the reader's 英 toggle) */
+const lblOn=()=>S.cfg.lbl!==false;
+const E=t=>`<i class="lbl">${t}</i>`, ES=t=>`<i class="lbls">${t}</i>`, OE=t=>lblOn()?`　— ${t}`:"";
+function paintEn(){document.body.classList.toggle("noen",!lblOn());}
 let toastT = 0;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on");
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1600); }
@@ -498,17 +543,17 @@ function renderLib(){
       <div class="se">${esc(s.te)}</div>
       ${s.a ? `<div class="sa">${esc(s.a)}</div>` : ""}
       <div class="sm"><span class="tag lv">${bandName(s)}</span>
-        ${s.k==="review" ? `<span class="tag rv">${RB("総復習","そうふくしゅう")} ・ 長め</span>` : ""}
-        <span class="tag">${n}文 ・ 約${mins}分</span>
-        ${s.sp ? `<span class="tag">会話</span>` : ""}
-        ${done ? `<span class="tag dn">✓ 読了</span>` : (pos && pos.i > 0 ? `<span class="tag bm">続き ${pos.i+1}/${n}</span>` : "")}
+        ${s.k==="review" ? `<span class="tag rv">${RB("総復習","そうふくしゅう")} ・ 長め${ES("long review")}</span>` : ""}
+        <span class="tag">${n}文 ・ 約${mins}分${ES(n+" sentences · ~"+mins+" min")}</span>
+        ${s.sp ? `<span class="tag">会話${ES("dialogue")}</span>` : ""}
+        ${done ? `<span class="tag dn">✓ 読了${ES("read")}</span>` : (pos && pos.i > 0 ? `<span class="tag bm">続き ${pos.i+1}/${n}${ES("in progress")}</span>` : "")}
         ${bms ? `<span class="tag bm">🔖${bms}</span>` : ""}
-        ${cls==="lock" ? `<span class="tag">${s.l > 50 ? CHU[s.l] : "L" + s.l + "まで"}必要</span>` : ""}</div></button>`;
+        ${cls==="lock" ? `<span class="tag">${s.l > 50 ? CHU[s.l] : "L" + s.l + "まで"}必要${ES("needs "+(s.l > 50 ? CHU[s.l] : "L"+s.l))}</span>` : ""}</div></button>`;
   };
   $("#main").innerHTML = (noJa ? jaWarnHTML() : "") + `
   <div class="lvbox">
     <div class="lvtop">
-      <div><div class="hint" style="font-size:11.5px">みんなの${RB("日本語","にほんご")} — どこまで${RB("習","なら")}った？</div>
+      <div><div class="hint" style="font-size:11.5px">みんなの${RB("日本語","にほんご")} — どこまで${RB("習","なら")}った？${ES("which lesson are you on?")}</div>
         <div class="lvnum">${lv > 50 ? `<span style="font-size:28px">中級${lv===51?"I":"II"}</span>` : lv}<small>${lv > 50 ? "" : RB("課","か")}</small></div></div>
       <div class="lvband">${lv > 50 ? `初級 + JLPT N${lv===51?3:2} vocabulary<br>中級${lv===51?"I":"II"} grammar` : `ちょうどいい：L${lo}–${lv}<br>${lv<=25?RB("初級","しょきゅう")+"I":RB("初級","しょきゅう")+"II"}`}</div>
     </div>
@@ -563,7 +608,7 @@ function openStory(id, at){
   if(at != null){ setCursor(at, true); }
   else if(saved && saved.i > 0 && !S.done[id]){
     const i = locate(s, saved.i, saved.t);
-    $("#r-resume").innerHTML = `<span>🔖 前回は ${i+1}/${SENT.length} 文目まで</span><button>続きから</button>`;
+    $("#r-resume").innerHTML = `<span>🔖 前回は ${i+1}/${SENT.length} 文目まで${ES("where you stopped")}</span><button>続きから${ES("continue")}</button>`;
     $("#r-resume").style.display = "flex";
     $("#r-resume button").onclick = () => { $("#r-resume").style.display = "none"; setCursor(i, true); };
   }
@@ -609,7 +654,7 @@ function renderReader(){
   rd.style.setProperty("--fs", S.cfg.fs + "px");
   let html = `<div class="rhead"><div class="t">${titleHTML(s, false)}</div><div class="e">${esc(s.te)}</div>
     ${s.a ? `<div class="a">${esc(s.a)}</div>` : ""}
-    <div class="m">${s.k==="review" ? `<span class="tag rv">総復習 — everything up to L${s.l}</span>` : ""}<span class="tag lv">${s.l > 50 ? CHU[s.l] + " ・ 初級 + JLPT N" + (s.l===51?3:2) + " vocabulary" : "L" + s.f[0] + "–" + s.f[1] + " ・ max L" + s.l}</span><span class="tag">${SENT.length}文</span></div></div>
+    <div class="m">${s.k==="review" ? `<span class="tag rv">総復習 — everything up to L${s.l}</span>` : ""}<span class="tag lv">${s.l > 50 ? CHU[s.l] + " ・ 初級 + JLPT N" + (s.l===51?3:2) + " vocabulary" : "L" + s.f[0] + "–" + s.f[1] + " ・ max L" + s.l}</span><span class="tag">${SENT.length}文${ES("sentences")}</span></div>${lblOn() ? `<div class="hint" style="font-size:11.5px;margin-top:8px">Tap a word once for its reading, twice for the dictionary ・ top: あ furigana (tap / all), 英 English under each line, Aa text size ・ bottom: ⏮ ▶ ⏭, speed, 連続 reads straight through / 一文ずつ one sentence per ▶</div>` : ""}</div>
     <div class="resume" id="r-resume" style="display:none"></div><div class="body">`;
   let pi = -1, open = false, i = 0;
   s.p.forEach((p, P) => {
@@ -633,7 +678,7 @@ function renderReader(){
   /* the few words from beyond the story's level, listed so nothing is a surprise */
   const extra = s.g.map((g,k) => ({g,k})).filter(o => o.g[3] === 0 || o.g[3] > s.l);
   html += `<div class="endbox">
-    <button class="done ${S.done[s.id]?"was":""}" id="r-done">${S.done[s.id] ? "✓ 読了（もう一度読む）" : "読み終わった ✓"}</button>
+    <button class="done ${S.done[s.id]?"was":""}" id="r-done">${doneLab(S.done[s.id])}</button>
     ${extra.length ? `<div class="sec">この${RB("話","はなし")}の${RB("新","あたら")}しい${RB("言葉","ことば")} ・ BEYOND ${s.l > 50 ? CHU[s.l] : "L" + s.l}</div>
       <div class="glist">${extra.map(o => `<div class="gi"><span class="gw">${esc(o.g[0])}</span><span class="gr">${esc(o.g[1]||"")}</span><span class="gm">${esc(o.g[2])}</span></div>`).join("")}</div>` : ""}
   </div>`;
@@ -642,7 +687,7 @@ function renderReader(){
     if(S.done[s.id]){ delete S.done[s.id]; delete S.pos[s.id]; save(); setCursor(0, true); $("#r-scroll").scrollTop = 0; }
     else { S.done[s.id] = Date.now(); delete S.pos[s.id]; save(); toast("おつかれさま！ ✓"); }
     $("#r-done").className = "done" + (S.done[s.id] ? " was" : "");
-    $("#r-done").textContent = S.done[s.id] ? "✓ 読了（もう一度読む）" : "読み終わった ✓";
+    $("#r-done").innerHTML = doneLab(S.done[s.id]);
   };
   $("#r-furi").textContent = S.cfg.furi==="all" ? "あ 全部" : "あ タップ";
   $("#r-furi").classList.toggle("on", S.cfg.furi==="all");
@@ -650,6 +695,7 @@ function renderReader(){
   $("#r-scroll").scrollTop = 0;
   markCursor();
 }
+function doneLab(d){ return d ? "✓ 読了（もう一度読む）" + ES("read — tap to read again") : "読み終わった ✓" + ES("mark as read"); }
 function senEl(i){ return document.querySelector(`#r-body .sen[data-i="${i}"]`); }
 function markCursor(){
   document.querySelectorAll("#r-body .sen.cur").forEach(e => e.classList.remove("cur"));
@@ -765,18 +811,18 @@ function openSheet(i, k, phrase){
   if(phrase){
     const segs = x.segs.slice(phrase[0], phrase[1]+1);
     h += `<div class="sh-word"><div><div class="sh-w">${segs.map(s => s.w ? rubyHTML(s.t, s.r) : esc(s.t)).join("")}</div>
-      <div class="sh-d"><span class="k">フレーズ ・ ${esc(kanaText(segs))}</span></div></div><button class="sh-x" id="sh-x">✕</button></div>
-      <div class="sh-btns"><button class="pri" id="sh-psave">★ フレーズを保存</button><button id="sh-psay">🔊</button></div>`;
+      <div class="sh-d"><span class="k">フレーズ${ES("phrase")} ・ ${esc(kanaText(segs))}</span></div></div><button class="sh-x" id="sh-x">✕</button></div>
+      <div class="sh-btns"><button class="pri" id="sh-psave">★ フレーズを保存${ES("save phrase")}</button><button id="sh-psay">🔊</button></div>`;
   } else if(seg.w){
     let d;
     if(seg.f.includes("#")) d = `<span class="k">名前 ・ name</span>`;
     else if(g){
-      const lv = g[3] ? `<span class="l ${g[3] > CUR.l ? "x" : ""}">${glossTag(g[3], CUR.l)}</span>` : `<span class="l x">みんな外</span>`;
+      const lv = g[3] ? `<span class="l ${g[3] > CUR.l ? "x" : ""}">${glossTag(g[3], CUR.l)}</span>` : `<span class="l x">みんな外${ES("not in Minna")}</span>`;
       d = `<span class="k">${esc(g[0])}${g[1] && g[1]!==g[0] ? "（" + esc(g[1]) + "）" : ""}</span>${lv}<br>${esc(g[2])}`;
     } else d = `<span class="k">${esc(seg.r || "")}</span>`;
     const on = g && S.star[wordKey(g, seg)];
     h += `<div class="sh-word"><div><div class="sh-w">${rubyHTML(seg.t, seg.r)}</div><div class="sh-d">${d}</div></div><button class="sh-x" id="sh-x">✕</button></div>
-      <div class="sh-btns">${g ? `<button id="sh-wstar" class="${on?"on":""}">${on?"★ 単語 キープ中":"☆ 単語をキープ"}</button>` : ""}<button id="sh-wsay">🔊 ${esc(seg.r || seg.t)}</button></div>`;
+      <div class="sh-btns">${g ? `<button id="sh-wstar" class="${on?"on":""}">${on?"★ 単語 キープ中"+ES("saved"):"☆ 単語をキープ"+ES("save word")}</button>` : ""}<button id="sh-wsay">🔊 ${esc(seg.r || seg.t)}</button></div>`;
   } else {
     h += `<div class="sh-word"><div class="sh-d" style="margin-top:0"><span class="k">${SENT.length}文の${i+1}文目</span></div><button class="sh-x" id="sh-x">✕</button></div>`;
   }
@@ -785,12 +831,12 @@ function openSheet(i, k, phrase){
   h += `<div class="sh-sen">${x.segs.map(s => s.w ? rubyHTML(s.t, s.r) : esc(s.t)).join("")}</div>
     <div class="sh-en" id="sh-en" style="display:none">${esc(x.r.e || "")}</div>
     <div class="sh-btns">
-      <button class="pri" id="sh-play">▶ ここから</button>
-      <button id="sh-say">🔊 この文</button>
-      <button id="sh-entog">英訳</button>
-      <button id="sh-bm" class="${bOn?"on":""}">${bOn?"🔖 しおり中":"🔖 しおり"}</button>
-      <button id="sh-sstar" class="${sOn?"on":""}">${sOn?"★ 文 キープ中":"☆ 文をキープ"}</button>
-      ${phrase ? "" : `<button id="sh-phr">✂ フレーズ</button>`}
+      <button class="pri" id="sh-play">▶ ここから${ES("play from here")}</button>
+      <button id="sh-say">🔊 この文${ES("this sentence")}</button>
+      <button id="sh-entog">英訳${ES("English")}</button>
+      <button id="sh-bm" class="${bOn?"on":""}">${bOn?"🔖 しおり中"+ES("bookmarked"):"🔖 しおり"+ES("bookmark")}</button>
+      <button id="sh-sstar" class="${sOn?"on":""}">${sOn?"★ 文 キープ中"+ES("saved"):"☆ 文をキープ"+ES("save sentence")}</button>
+      ${phrase ? "" : `<button id="sh-phr">✂ フレーズ${ES("pick a phrase")}</button>`}
     </div>`;
   const sh = $("#sheet"); sh.innerHTML = h;
   sh.classList.add("on"); $("#scrim").classList.add("on");
@@ -859,7 +905,7 @@ function renderKeep(){
   const all = items.concat(bms).filter(x => BY[x.id]).sort((a,b) => (b.at||0) - (a.at||0));
   const n = { w:0, p:0, s:0, b:0 }; all.forEach(x => n[x.k]++);
   const show = KF==="all" ? all : all.filter(x => x.k === KF);
-  const F = [["all","ぜんぶ",all.length],["w","単語",n.w],["p","フレーズ",n.p],["s","文",n.s],["b","🔖 しおり",n.b]];
+  const F = [["all","ぜんぶ",all.length,"all"],["w","単語",n.w,"words"],["p","フレーズ",n.p,"phrases"],["s","文",n.s,"sentences"],["b","🔖 しおり",n.b,"bookmarks"]];
   const row = x => {
     const s = BY[x.id];
     let main, sub;
@@ -873,11 +919,11 @@ function renderKeep(){
     return `<div class="krow"><div class="kl"><div class="kj">${main}</div>
       <div class="kk">${lab} ・ ${esc(s.te)}</div>${sub ? `<div class="km">${sub}</div>` : ""}
       ${x.k==="w" && x.ctx ? `<div class="kk" style="margin-top:4px">「${esc(x.ctx)}」</div>` : ""}</div>
-      <div class="kr"><button class="mini" data-go="${esc(x.key)}">読む →</button><button class="mini" data-del="${esc(x.key)}">✕</button></div></div>`;
+      <div class="kr"><button class="mini" data-go="${esc(x.key)}">読む →${ES("open")}</button><button class="mini" data-del="${esc(x.key)}">✕</button></div></div>`;
   };
   $("#main").innerHTML = `
-  <div class="chips" id="kf">${F.map(f => `<button class="chip ${KF===f[0]?"on":""}" data-f="${f[0]}">${f[1]} ${f[2]}</button>`).join("")}</div>
-  ${KF!=="b" && (KF==="all"||KF==="w") && n.w ? `<div class="chips" style="margin-top:10px"><button class="chip" id="k-say">🔊 ★単語を聞く</button><button class="chip" id="k-copy">📋 コピー</button></div>` : (show.length ? `<div class="chips" style="margin-top:10px"><button class="chip" id="k-copy">📋 コピー</button></div>` : "")}
+  <div class="chips" id="kf">${F.map(f => `<button class="chip ${KF===f[0]?"on":""}" data-f="${f[0]}">${f[1]} ${f[2]}${E(f[3])}</button>`).join("")}</div>
+  ${KF!=="b" && (KF==="all"||KF==="w") && n.w ? `<div class="chips" style="margin-top:10px"><button class="chip" id="k-say">🔊 ★単語を聞く${E("hear saved words")}</button><button class="chip" id="k-copy">📋 コピー${E("copy list")}</button></div>` : (show.length ? `<div class="chips" style="margin-top:10px"><button class="chip" id="k-copy">📋 コピー${E("copy list")}</button></div>` : "")}
   ${show.length ? show.map(row).join("") : `<div class="empty">まだありません。<br><span style="font-size:12px">Tap a word twice in any story → ☆ / 🔖 / ✂</span></div>`}`;
   document.querySelectorAll("#kf .chip").forEach(b => b.onclick = () => { KF = b.dataset.f; renderKeep(); });
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -905,30 +951,34 @@ function renderKeep(){
 function renderSettings(){
   const vs = allVoices();
   const ja = vs.filter(v => v.lang.replace("_","-").startsWith("ja"));
-  const opts = (list, sel) => `<option value="">自動で選ぶ</option>` +
+  const opts = (list, sel) => `<option value="">自動で選ぶ${OE("automatic")}</option>` +
     list.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI===sel?"selected":""}>${esc(v.name)}${v.localService?"（端末内）":"（ネット）"}</option>`).join("");
   const nst = Object.keys(S.star).length, nbm = Object.keys(S.bm).length;
   $("#main").innerHTML = (noJa ? jaWarnHTML() : "") + `
-  <div class="sec">${RB("音声設定","おんせいせってい")}</div>
+  <div class="sec">${RB("表示","ひょうじ")}${ES("display")}</div>
+  <div class="chips"><button class="chip ${lblOn()?"on":""}" id="s-lbl">${RB("英語","えいご")}ラベル${E("small English under the buttons")}</button></div>
+  <div class="sec">${RB("音声設定","おんせいせってい")}${ES("voice")}</div>
   <select id="s-jv">${opts(ja, S.cfg.jvURI)}</select>
   <div class="chips" style="margin-top:10px">
-    <button class="chip" id="s-test">▶ テスト</button>
-    <button class="chip" id="s-reset">${RB("音声","おんせい")}リセット</button>
+    <button class="chip" id="s-test">▶ テスト${E("test")}</button>
+    <button class="chip" id="s-reset">${RB("音声","おんせい")}リセット${E("reset voices")}</button>
+    <button class="chip" id="s-diag">🩺 チェック${E("voice check")}</button>
   </div>
-  <div class="sec">${RB("読","よ")}み${RB("上","あ")}げ</div>
+  <div id="s-diagbox"></div>
+  <div class="sec">${RB("読","よ")}み${RB("上","あ")}げ${ES("how sentences are spoken")}</div>
   <div class="chips">
-    <button class="chip ${!S.cfg.kana?"on":""}" id="s-kanji">${RB("漢字","かんじ")}のまま</button>
-    <button class="chip ${S.cfg.kana?"on":""}" id="s-kana">かなで</button>
+    <button class="chip ${!S.cfg.kana?"on":""}" id="s-kanji">${RB("漢字","かんじ")}のまま${E("with kanji")}</button>
+    <button class="chip ${S.cfg.kana?"on":""}" id="s-kana">かなで${E("from kana")}</button>
   </div>
   <div class="hint" style="margin-top:8px">漢字のまま gives the synthesiser whole sentences with kanji, which sounds most natural; the handful of words it is known to misread are already fed as kana. かなで sends everything as kana — safest readings, slightly flatter intonation. Dialogue lines use a second Japanese voice if your device has one, otherwise the same voice at a different pitch.</div>
-  <div class="sec">キープ ・ しおり</div>
+  <div class="sec">キープ ・ しおり${ES("saved items & bookmarks")}</div>
   <div class="chips">
-    <button class="chip" id="s-exp">📋 ${RB("進捗","しんちょく")}をコピー</button>
-    <button class="chip" id="s-imp">${RB("貼","は")}り${RB("付","つ")}け</button>
-    <button class="chip" id="s-clear">★🔖 ${RB("全部消","ぜんぶけ")}す（${nst + nbm}）</button>
+    <button class="chip" id="s-exp">📋 ${RB("進捗","しんちょく")}をコピー${E("copy progress")}</button>
+    <button class="chip" id="s-imp">${RB("貼","は")}り${RB("付","つ")}け${E("paste progress")}</button>
+    <button class="chip" id="s-clear">★🔖 ${RB("全部消","ぜんぶけ")}す（${nst + nbm}）${E("clear all")}</button>
   </div>
   <div class="note"><b>Moving devices:</b> 進捗をコピー copies your ★, 🔖, 続き positions and 読了 marks as text — send it to yourself, then 貼り付け on the new device. Pasting <b>merges</b>; an old copy can't erase newer progress. The 糸。 home page backs this app up together with the others.</div>
-  <div class="sec">このアプリについて</div>
+  <div class="sec">このアプリについて${ES("about")}</div>
   <div class="note">
     <b>How the level is kept honest.</b> Every word in every story was checked by machine against the full Minna no Nihongo 初級 I &amp; II vocabulary list (MinnaNoDS), lesson by lesson: a story marked "max L27" contains no vocabulary word that Minna introduces after lesson 27. The rare exceptions (梅雨, ラーメン, アプリ…) are marked with a gold dotted line, always show furigana, and are listed at the end of the story.<br><br>
     <b>中級 (the two tiers past L50)</b> are approximate on purpose. There's no lesson-by-lesson vocabulary list for 中級, so the ceiling is "all of 初級 plus JLPT N3" (中級I) or "plus N2" (中級II), using community JLPT lists that are fuzzy at the edges. A handful of everyday words missing from those lists were judged in-level by hand. Grammar is pitched at the tier and leaned on hard. Tap any word you don't know — that's what it's for.<br><br>
@@ -940,6 +990,8 @@ function renderSettings(){
   $("#s-test").onclick = () => { unlock(); speak("駅の前にコンビニがあります。", true, S.cfg.rate); };
   $("#s-reset").onclick = () => { try{ speechSynthesis.cancel(); }catch(e){}
     voicesSettled = false; unlocked = false; ensureVoices().then(() => speak("リセットしました。")); };
+  $("#s-diag").onclick = () => { const x = $("#s-diagbox"); x.innerHTML = x.innerHTML ? "" : ttsDiagHTML(); };
+  $("#s-lbl").onclick = () => { S.cfg.lbl = !lblOn(); save(); paintEn(); renderSettings(); };
   $("#s-kanji").onclick = () => { S.cfg.kana = false; save(); renderSettings(); };
   $("#s-kana").onclick = () => { S.cfg.kana = true; save(); renderSettings(); };
   $("#s-clear").onclick = () => { if(confirm("★ and 🔖 will be cleared (読了 marks stay). Continue?")){ S.star = {}; S.bm = {}; save(); renderSettings(); paintPill(); } };
@@ -970,6 +1022,7 @@ function mergeInto(cur, inc){
 }
 
 /* ================= boot ================= */
+paintEn();
 paintPill();
 renderLib();
 window.__dokkai = { S, STORIES, SPOKEN, locate, parseJ, rubyHTML, ttsText, kanaText };
@@ -984,7 +1037,7 @@ window.__dokkai = { S, STORIES, SPOKEN, locate, parseJ, rubyHTML, ttsText, kanaT
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page.
    Bump APPV each release. */
-(function(){var APPV="2026.11.13-2";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdDokkai")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

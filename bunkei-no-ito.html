@@ -58,15 +58,24 @@ main{padding:18px 16px;max-width:560px;margin:0 auto}
 .note{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:12px;color:var(--dim);line-height:1.7}
 .done{font-family:'Shippori Mincho B1',serif;font-size:22px;text-align:center;margin-top:60px;line-height:2}
 .done small{display:block;font-family:'Noto Sans JP';font-size:13px;color:var(--dim)}
+/* English labels for beginners (2026-11-29, same idea as 試験の糸) — 設定 → 英語ラベル toggles */
+.lbl{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em;font-weight:400;line-height:1.25;margin-top:1px;text-transform:none}
+.lbls{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.03em;margin-left:6px;text-transform:none}
+.sec .lbls{letter-spacing:.06em;opacity:.85}
+nav button .lbl{font-size:9.5px;margin-top:2px}
+nav button.on .lbl{color:var(--ai)}
+.go .lbl,.go .lbls,.grades .lbl{color:rgba(18,22,31,.62)}
+.on .lbl,.onchip .lbl{color:inherit;opacity:.8}
+body.noen .lbl,body.noen .lbls{display:none}
 </style>
 </head>
 <body>
 <header><h1>文型<span>の</span>糸</h1><span style="display:flex;gap:10px;align-items:center"><span id="due-pill">…</span><a href="index.html" title="Back to the Ito hub" style="text-decoration:none;font-family:'Shippori Mincho B1',serif;font-size:15px;color:var(--akane);border:1px solid var(--line);border-radius:999px;padding:4px 12px">糸。</a></span></header>
 <nav>
-  <button id="tab-rev" class="on">今日の復習</button>
-  <button id="tab-drill">型ドリル</button>
-  <button id="tab-browse">一覧</button>
-  <button id="tab-set">設定</button>
+  <button id="tab-rev" class="on">今日の復習<i class="lbl">today's review</i></button>
+  <button id="tab-drill">型ドリル<i class="lbl">hands-free drill</i></button>
+  <button id="tab-browse">一覧<i class="lbl">all patterns</i></button>
+  <button id="tab-set">設定<i class="lbl">settings</i></button>
 </nav>
 <main id="main"></main>
 
@@ -306,10 +315,38 @@ function jaWarnHTML(){return `<div class="note" id="ja-warn" style="border-color
   ・<b>Android:</b> Settings → Google Text-to-speech → install Japanese<br>
   ・<b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage voices → Japanese<br>
   Then reload, and check 設定 → 音声設定 to pick and test the voice.</div>`}
-function unlock(){if(unlocked)return;unlocked=true;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("あ");u.volume=0;u.rate=1;speechSynthesis.speak(u);}catch(e){}}
-document.addEventListener("touchstart",unlock,{once:true});
-document.addEventListener("click",unlock,{once:true});
+/* ---- iOS audio helpers (2026-11-29) — see ITO_PROJECT_GUIDE §2 TTS ---- */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const TTSLOG=[];
+function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
+function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+audioSessionPlayback();
+function ttsDiagHTML(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+  const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
+  const row=(k,v)=>`<div><span style="color:var(--dim)">${k}</span> ${v}</div>`;
+  return `<div class="note" style="font-size:11.5px;line-height:1.75">`
+   +row("device:",IOS?"iPhone / iPad":"not iOS")
+   +row("speech engine:",typeof speechSynthesis==="undefined"?"<b style='color:var(--akane)'>missing</b>":"ok")
+   +row("voices:",vs.length+" total ・ "+ja.length+" Japanese")
+   +row("using:",(JV?JV.name:"<b style='color:var(--akane)'>none</b>")+" / "+(EV?EV.name:"—"))
+   +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
+   +row("unlocked by a tap:",unlocked?"yes":"not yet — tap anything")
+   +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
+   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
+function unlock(){if(unlocked)return;
+  audioSessionPlayback();
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending){unlocked=true;ttsNote("unlocked (tap)");return;}
+    const u=new SpeechSynthesisUtterance("。");u.volume=0;u.lang="ja-JP";
+    speechSynthesis.speak(u);unlocked=true;ttsNote("unlocked (tap)");
+  }catch(e){}}
+/* touchstart is NOT a user gesture for audio on iOS — touchend / click are. */
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+/* coming back from the background (lock screen, app switch) can leave iOS speech wedged:
+   re-arm so the next tap primes it again */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){unlocked=false;audioSessionPlayback();}});
+window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
 function speak(text,jp=true,rate=0.92,_retry=false){
   const myToken=++speakToken;
   return new Promise(async res=>{
@@ -317,7 +354,7 @@ function speak(text,jp=true,rate=0.92,_retry=false){
       if(!voicesSettled)await ensureVoices();
       const busy=speechSynthesis.speaking||speechSynthesis.pending;
       if(busy)speechSynthesis.cancel();
-      setTimeout(()=>{
+      const go=()=>{
         if(myToken!==speakToken)return res();
         pickVoices();
         const u=new SpeechSynthesisUtterance(text);
@@ -326,24 +363,25 @@ function speak(text,jp=true,rate=0.92,_retry=false){
         let v=jp?JV:EV, r=jp?rate:1.0;
         if(_retry){r=1.0;
           if(jp){const alt=allVoices().find(x=>x.lang.replace("_","-").startsWith("ja")&&v&&x.localService!==v.localService);
-                 if(alt)v=alt;}}                       // fallback: try the other voice type
+                 if(alt)v=alt;else if(IOS)v=null;}}                       // fallback: try the other voice type
         if(v)u.voice=v;
         u.rate=Math.max(0.7,r); u.pitch=1;
         let done=false,started=false;
         const finish=()=>{if(done)return;done=true;clearInterval(kick);res();};
-        u.onstart=()=>{started=true};
-        u.onend=finish; u.onerror=finish;
+        u.onstart=()=>{started=true;ttsNote("▶ "+(u.voice?u.voice.name:"default voice"));};
+        u.onend=finish; u.onerror=e=>{ttsNote("error: "+((e&&e.error)||"?"));finish();};
         const est=600+text.length*(jp?185:75)/u.rate;
         setTimeout(finish,est+1500);                   // never hang
         setTimeout(()=>{                               // engine silently dropped it → retry once, safe mode
-          if(!started&&!done&&!_retry){done=true;clearInterval(kick);
+          if(!started&&!done&&!_retry&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry");done=true;clearInterval(kick);
             try{speechSynthesis.cancel()}catch(e){}
-            setTimeout(()=>speak(text,jp,1.0,true).then(res),160);}
-        },1400);
+            setTimeout(()=>speak(text,jp,1.0,true).then(res),IOS?400:160);}
+        },IOS?2600:1400);
         const kick=setInterval(()=>{try{speechSynthesis.resume()}catch(e){}},2500);
         speechSynthesis.speak(u);
         setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}},120);
-      },busy?230:40);
+      };
+      if(busy)setTimeout(go,IOS?380:230);else go();   /* not busy: speak inside the tap */
     }catch(e){res();}
   });
 }
@@ -352,6 +390,11 @@ function withSwap(ja,sw){return ja.replace(/【.*?】/,"【"+sw+"】")}
 
 /* ================= UI helpers ================= */
 const $=s=>document.querySelector(s);
+/* English labels (cfg.en, default on): E = second line, ES = inline, OE = inside <option> */
+const enOn=()=>S.cfg.en!==false;
+const E=t=>`<i class="lbl">${t}</i>`, ES=t=>`<i class="lbls">${t}</i>`, OE=t=>enOn()?`　— ${t}`:"";
+function paintEn(){document.body.classList.toggle("noen",!enOn());}
+const TAGEN={"基本":"basics (初級 I)","問答":"answer → ask the question","初級II":"初級 II","中級":"intermediate","会話":"casual talk","役所":"city hall","決まり文句":"set phrases"};
 function slotHTML(ja){return ja.replace(/【(.*?)】/,'<span class="slot">$1</span>')}
 function enHTML(en){return en.replace(/\*(.*?)\*/,'<b>$1</b>')}
 function setTab(t){["rev","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
@@ -375,18 +418,18 @@ function showCard(){pill();const m=$("#main");
   m.innerHTML=backupNote()+`
   <p class="hint">Say it out loud in Japanese — then reveal.</p>
   <div class="pcard veil" id="pc">
-    <span class="tag">${c.t}</span>
-    <button class="know-btn" id="b-know" title="Rarely show this — I already know it">🌳 知ってる</button>
+    <span class="tag">${c.t}${ES(TAGEN[c.t]||"")}</span>
+    <button class="know-btn" id="b-know" title="Rarely show this — I already know it">🌳 知ってる${ES("know it")}</button>
     <div class="en" id="earea">${enHTML(c.en)}</div>
     <div class="ja" id="jarea">${slotHTML(c.ja)}</div>
-    <div class="audio-row"><button id="b-play">▶ 聞く</button><button id="b-slow">🐢 ゆっくり</button></div>
-    <div class="swaps" id="swz"><span class="lab">RE-THREAD THE SLOT</span>
+    <div class="audio-row"><button id="b-play">▶ 聞く${E("listen")}</button><button id="b-slow">🐢 ゆっくり${E("slow")}</button></div>
+    <div class="swaps" id="swz"><span class="lab">RE-THREAD THE SLOT — tap a swap to hear it</span>
       ${c.sw.map((s,k)=>`<button class="chip" data-k="${k}">${s[0]}</button>`).join("")}
-      <button class="chip onchip" data-k="-1">元に戻す</button></div>
-    <button class="reveal-btn" id="b-rev">答えを見る</button>
+      <button class="chip onchip" data-k="-1">元に戻す${ES("original")}</button></div>
+    <button class="reveal-btn" id="b-rev">答えを見る${ES("show answer")}</button>
   </div>
   <div class="grades" id="gr" style="display:none">
-    <button class="g-again">もう一回<span class="gsub">&lt;1m</span></button>
+    <button class="g-again">もう一回<span class="gsub">again ・ &lt;1m</span></button>
     <button class="g-hard">微妙<span class="gsub">hard</span></button>
     <button class="g-good">できた<span class="gsub">good</span></button>
     <button class="g-easy">余裕<span class="gsub">easy</span></button>
@@ -434,9 +477,9 @@ function renderDrill(){pill();const tags=[...new Set(DECK.map(c=>c.t))];const m=
   m.innerHTML=`
   <p class="hint">Hands-free, matched to your SRS: 🌱 young threads come up often with the full slow-then-fast treatment; 🌿 growing ones lighter; 🌳 well-known ones appear rarely — and only re-threaded, at speed. New material joins only when your learned pool runs low. Tag modes cram everything in that tag instead.</p>
   <div class="controls">
-    <select id="d-tag"><option value="srs">SRS進度に合わせる ★</option><option value="*">期限が来た糸 (due)</option>${tags.map(t=>`<option>${t}</option>`).join("")}</select>
+    <select id="d-tag"><option value="srs">SRS進度に合わせる ★${OE("follow my SRS")}</option><option value="*">期限が来た糸${OE("only what's due")}</option>${tags.map(t=>`<option value="${t}">${t}${OE(TAGEN[t]||"")}</option>`).join("")}</select>
     <select id="d-gap"><option value="1">standard gaps</option><option value="1.4">longer gaps</option><option value="0.75">tight gaps</option></select>
-    <button class="go" id="d-go">▶ スタート</button><button id="d-stop">■ 停止</button>
+    <button class="go" id="d-go">▶ スタート${ES("start")}</button><button id="d-stop">■ 停止${ES("stop")}</button>
   </div>
   <div class="drill-box"><div class="drill-en" id="d-en">…</div><div class="drill-ja" id="d-ja"></div></div>
   ${storeNote()}`;
@@ -453,7 +496,7 @@ async function startDrill(){
   const mode=$("#d-tag").value,mult=parseFloat($("#d-gap").value);
   let rounds;
   if(mode=="srs"){const b=buildSrsPlaylist(16);rounds=b.list.map(c=>({c,m:stateOf(c.id)?maturity(stateOf(c.id)):0}));
-    if(b.padded)($("#d-en").textContent=`（学習中の糸が少ないので、新しい糸を${b.padded}本足しました）`),await sleep(1800);}
+    if(b.padded)($("#d-en").textContent=`（学習中の糸が少ないので、新しい糸を${b.padded}本足しました）${enOn()?` — only a few patterns started yet, so ${b.padded} new ones were added`:""}`),await sleep(1800);}
   else{let list=mode=="*"?dueIds():DECK.filter(c=>c.t==mode).map(c=>c.id);
     if(!list.length)list=DECK.map(c=>c.id);
     rounds=list.slice().sort(()=>Math.random()-.5).map(id=>({c:byId(id),m:0}));}
@@ -487,10 +530,10 @@ async function startDrill(){
 
 /* ================= BROWSE + progress backup ================= */
 function renderBrowse(){pill();const m=$("#main");const tags=[...new Set(DECK.map(c=>c.t))];
-  m.innerHTML=tags.map(t=>`<div class="sec">${t}</div>`+DECK.filter(c=>c.t==t).map(c=>{
-    const st=stateOf(c.id);const meta=st?`次: ${st.iv<1?"今日":Math.round(st.iv)+"日後"}`:"未習";
+  m.innerHTML=tags.map(t=>`<div class="sec">${t}${ES(TAGEN[t]||"")}</div>`+DECK.filter(c=>c.t==t).map(c=>{
+    const st=stateOf(c.id);const meta=st?`次: ${st.iv<1?"今日":Math.round(st.iv)+"日後"}${ES(st.iv<1?"next: today":"next: in "+Math.round(st.iv)+"d")}`:"未習"+ES("not started");
     return `<div class="brow" data-id="${c.id}"><span class="jj">${slotHTML(c.ja)}</span><span class="meta">${meta}</span></div>`;}).join("")).join("")
-  +`<div class="note">タップで音声再生 ・ Progress: ${Object.keys(S.cards).length}/${DECK.length} threads picked up.</div>${storeNote()}`;
+  +`<div class="note">タップで音声再生 (tap a row to hear it) ・ Progress: ${Object.keys(S.cards).length}/${DECK.length} threads picked up.</div>${storeNote()}`;
   document.querySelectorAll(".brow").forEach(b=>b.onclick=()=>speak(plain(byId(b.dataset.id).ja)));}
 
 /* ================= SETTINGS ================= */
@@ -498,8 +541,8 @@ function renderSettings(){pill();const m=$("#main");
   m.innerHTML=`
     <div class="sec">学習設定 STUDY SETTINGS</div>
     <div class="controls">
-      <label style="align-self:center;font-size:13px;color:var(--dim)">新規カード／日</label>
-      <select id="n-per">${[0,1,2,3,5,8,12,20,35,50].map(n=>`<option value="${n}" ${S.cfg.newPerDay==n?"selected":""}>${n}${n==0?" (復習のみ)":n>=20?" (catch-up)":""}</option>`).join("")}</select>
+      <label style="align-self:center;font-size:13px;color:var(--dim)">新規カード／日${ES("new cards per day")}</label>
+      <select id="n-per">${[0,1,2,3,5,8,12,20,35,50].map(n=>`<option value="${n}" ${S.cfg.newPerDay==n?"selected":""}>${n}${n==0?" (復習のみ)"+OE("reviews only"):n>=20?" (catch-up)":""}</option>`).join("")}</select>
     </div>
     <div class="note">3／day is the sustainable pace. The catch-up values (20+) are for rebuilding after a reset: crank it up, blitz 「🌳 知ってる」 through familiar threads (those don't use up the daily allowance), then switch back down. Changes apply immediately.</div>
     <div class="sec">試験が近いとき CRAMMING</div>
@@ -508,15 +551,19 @@ function renderSettings(){pill();const m=$("#main");
     ${noJa?jaWarnHTML():""}
     <div class="controls">
       <select id="v-ja">${allVoices().filter(v=>v.lang.replace("_","-").startsWith("ja")).map(v=>`<option value="${v.voiceURI}" ${JV&&v.voiceURI===JV.voiceURI?"selected":""}>🇯🇵 ${v.name}</option>`).join("")||'<option value="">— no Japanese voices —</option>'}</select>
-      <button id="v-jtest">テスト</button>
+      <button id="v-jtest">テスト${E("test")}</button>
     </div>
     <div class="controls">
       <select id="v-en">${allVoices().filter(v=>v.lang.startsWith("en")).map(v=>`<option value="${v.voiceURI}" ${EV&&v.voiceURI===EV.voiceURI?"selected":""}>🎙 ${v.name}</option>`).join("")||'<option value="">— no English voices —</option>'}</select>
       <button id="v-etest">test</button>
-      <button id="v-reset">音声リセット</button>
+      <button id="v-reset">音声リセット${E("reset voices")}</button>
+      <button id="v-diag">🩺 チェック${E("voice check")}</button>
     </div>
+    <div id="v-diagbox"></div>
+    <div class="sec">表示 DISPLAY</div>
+    <div class="controls"><button id="s-en" class="${enOn()?"go":""}">英語ラベル${E(enOn()?"English labels: on":"English labels: off")}</button></div>
     <div class="sec">バックアップ BACKUP</div>
-    <div class="controls"><button id="b-exp">進捗をコピー</button><button id="b-imp">進捗を貼り付け</button><button id="b-help">❓ 端末間の移動</button></div>
+    <div class="controls"><button id="b-exp">進捗をコピー${E("copy progress")}</button><button id="b-imp">進捗を貼り付け${E("paste progress")}</button><button id="b-help">❓ 端末間の移動${E("moving devices")}</button></div>
     <div class="note" id="help-box" style="display:none">
       <b>📲 Move your progress to another device — 30 seconds:</b><br>
       1. On your <b>old</b> device: tap <b>進捗をコピー</b> here — your progress is now copied as text. Send it to yourself (message, email, notes app… anywhere).<br>
@@ -531,6 +578,8 @@ function renderSettings(){pill();const m=$("#main");
   $("#v-etest").onclick=()=>speak("Hello! English voice check.",false);
   $("#v-reset").onclick=()=>{try{speechSynthesis.cancel();speechSynthesis.resume();}catch(e){}
     setTimeout(()=>speak("リセットしました。音声は元気です。",true,1.0),250);};
+  $("#v-diag").onclick=()=>{const x=$("#v-diagbox");x.innerHTML=x.innerHTML?"":ttsDiagHTML();};
+  $("#s-en").onclick=()=>{S.cfg.en=!enOn();save();paintEn();renderSettings();};
   $("#b-help").onclick=()=>{const h=$("#help-box");h.style.display=h.style.display=="none"?"block":"none";};
   $("#b-exp").onclick=async()=>{const t=JSON.stringify(S);S.lastBackup=now();save();try{await navigator.clipboard.writeText(t);alert("コピーしました！ Saved to clipboard.")}catch(e){prompt("Copy this:",t)}};
   $("#b-imp").onclick=()=>{const t=prompt("Paste your saved progress:");if(!t)return;
@@ -546,6 +595,7 @@ function backupNote(){
 /* one deliberate window property, for debugging and for the 糸。 hub's
    backup screen to sanity-check against. Nothing reads it at runtime. */
 window.__bunkei = { DECK, get S(){ return S; }, stateOf, dueIds, maturity };
+paintEn();
 setTab("rev");
 })();
 </script>
@@ -557,7 +607,7 @@ setTab("rev");
    dies on "already been declared". Own sessionStorage key so a version string
    set by a sibling app can never mask an update here.
    Same origin either way, so localStorage/SRS progress is untouched. */
-(function(){var APPV="2026.09.06-1";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdBunkei")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

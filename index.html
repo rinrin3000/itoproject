@@ -42,6 +42,19 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 <div class="sub">ARLIN ・ NIHONGO ・ THREADS</div>
 
 <div class="wrap">
+<div class="bx" style="margin-bottom:13px">
+  <button id="newbie" style="width:100%;text-align:left;border-radius:10px">🔰 はじめての方へ — new here? where to start</button>
+  <div class="note" id="newbox" style="display:none;margin-top:10px">
+    Everything follows the <b>Minna no Nihongo</b> textbook lesson by lesson (初級 = beginner, L1–50).<br>
+    1. <b>語彙の糸 words</b> — open 一覧, pick the lesson you're on, tap ＋ and 追加. Review every day.<br>
+    2. <b>文型の糸 patterns</b> — a few sentence patterns a day. Say each one out loud before you reveal it.<br>
+    3. <b>読解の糸 reading</b> — set the slider to your lesson; every story stays inside what you've learned.<br>
+    4. <b>試験の糸 cram</b> — the week before a test. No schedule, nothing to fall behind on.<br>
+    5. <b>漢字の糸 kanji</b> — look up any kanji or word and see what it connects to.<br><br>
+    The small grey English under the buttons can be switched off in each app's 設定 (settings) → 英語ラベル once you don't need it.
+    🔊 No sound on an iPhone? Check Silent Mode first, then 設定 → 🩺 チェック in any app.
+  </div>
+</div>
 <a class="app" href="kanji-web.html">
   <div class="jj">漢字<b>の</b>糸</div>
   <div class="dd">2,001 kanji ・ 7,319 words ・ Minna I &amp; II + JLPT N5–N1. Look up, filter, follow the threads.</div>
@@ -69,7 +82,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
   <div class="chips">
     <button id="exp">ぜんぶコピー — copy everything</button>
     <button id="imp">貼り付け — paste</button>
-    <button id="help">❓ くわしく</button>
+    <button id="help">❓ くわしく — how it works</button>
   </div>
   <div class="note" id="helpbox" style="display:none">
     <b>📲 Moving to a new phone, or just keeping a safety copy:</b><br>
@@ -125,6 +138,10 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     for(var x in (inc || {})) if(!cur[x] || ((inc[x] && inc[x].at) || 0) > ((cur[x] && cur[x].at) || 0)) cur[x] = inc[x];
     return cur;
   }
+  document.getElementById("newbie").onclick = function(){
+    var h = document.getElementById("newbox");
+    h.style.display = h.style.display === "none" ? "block" : "none";
+  };
   document.getElementById("help").onclick = function(){
     var h = document.getElementById("helpbox");
     h.style.display = h.style.display === "none" ? "block" : "none";
@@ -191,7 +208,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.11.15-1";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

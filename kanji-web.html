@@ -211,6 +211,7 @@ body.flash-open #itoHome{display:none}
   .threads path{stroke-dasharray:600;stroke-dashoffset:600;animation:draw .5s ease forwards}
   @keyframes draw{to{stroke-dashoffset:0}}
 }
+.lbls{font-style:normal;font-size:.68em;opacity:.7;margin-left:5px;font-weight:400;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -238,8 +239,8 @@ body.flash-open #itoHome{display:none}
   <div id="indexView">
     <div class="filterrow" id="filterRow">
       <button class="fchip on" data-f="all">All</button>
-      <button class="fchip" data-f="s1">初級 I</button>
-      <button class="fchip" data-f="s2">初級 II</button>
+      <button class="fchip" data-f="s1" title="Minna no Nihongo 初級 I, lessons 1–25">初級 I<i class="lbls">Minna 1–25</i></button>
+      <button class="fchip" data-f="s2" title="Minna no Nihongo 初級 II, lessons 26–50">初級 II<i class="lbls">26–50</i></button>
       <button class="fchip nchip" data-f="n5">N5</button>
       <button class="fchip nchip" data-f="n4">N4</button>
       <button class="fchip nchip" data-f="n3">N3</button>
@@ -251,7 +252,7 @@ body.flash-open #itoHome{display:none}
       <button class="seg on" data-sort="conn">Connections</button>
       <button class="seg" data-sort="lesson">Lesson</button>
       <button class="seg" data-sort="jlpt">JLPT</button>
-      <button class="seg" data-sort="comp">部首</button>
+      <button class="seg" data-sort="comp" title="sort by building blocks (radicals)">部首<i class="lbls">radicals</i></button>
     </div>
     <button class="btn morebtn hidden" id="flashBtn"></button>
     <div id="gridArea"></div>
@@ -3443,7 +3444,7 @@ renderIndex();
    copy (cache-bypassed); if the server's APPV differs, load the fresh copy.
    We navigate rather than document.write(); own sessionStorage key so a sibling
    app's version string can't mask an update here. Bump APPV each release. */
-(function(){var APPV="2026.09.14-1";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdKanji")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

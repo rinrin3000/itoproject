@@ -3121,11 +3121,38 @@ if (typeof speechSynthesis !== "undefined"){
   speechSynthesis.onvoiceschanged = () => pickVoices();
   pickVoices(); ensureVoices();
 }
-function unlock(){ if(unlocked) return; unlocked = true;
-  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance("あ"); u.volume=0; u.rate=1;
-       speechSynthesis.speak(u); }catch(e){} }
-document.addEventListener("touchstart", unlock, {once:true});
-document.addEventListener("click", unlock, {once:true});
+/* ---- iOS audio helpers (2026-11-29) — see ITO_PROJECT_GUIDE §2 TTS ---- */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const TTSLOG=[];
+function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
+function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+audioSessionPlayback();
+function ttsDiagHTML(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+  const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
+  const row=(k,v)=>`<div><span style="color:var(--dim)">${k}</span> ${v}</div>`;
+  return `<div class="note" style="font-size:11.5px;line-height:1.75">`
+   +row("device:",IOS?"iPhone / iPad":"not iOS")
+   +row("speech engine:",typeof speechSynthesis==="undefined"?"<b style='color:var(--akane)'>missing</b>":"ok")
+   +row("voices:",vs.length+" total ・ "+ja.length+" Japanese")
+   +row("using:",(JV?JV.name:"<b style='color:var(--akane)'>none</b>")+" / "+(EV?EV.name:"—"))
+   +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
+   +row("unlocked by a tap:",unlocked?"yes":"not yet — tap anything")
+   +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
+   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
+function unlock(){if(unlocked)return;
+  audioSessionPlayback();
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending){unlocked=true;ttsNote("unlocked (tap)");return;}
+    const u=new SpeechSynthesisUtterance("。");u.volume=0;u.lang="ja-JP";
+    speechSynthesis.speak(u);unlocked=true;ttsNote("unlocked (tap)");
+  }catch(e){}}
+/* touchstart is NOT a user gesture for audio on iOS — touchend / click are. */
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+/* coming back from the background (lock screen, app switch) can leave iOS speech wedged:
+   re-arm so the next tap primes it again */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){unlocked=false;audioSessionPlayback();}});
+window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
 function speak(text, jp=true, rate=0.92, _retry=false){
   if(!_retry){ SPOKEN.push(text); if(SPOKEN.length>40) SPOKEN.shift(); }
   if(jp && SAY_FIX[text]) text = SAY_FIX[text];
@@ -3135,7 +3162,7 @@ function speak(text, jp=true, rate=0.92, _retry=false){
       if(!voicesSettled) await ensureVoices();
       const busy = speechSynthesis.speaking || speechSynthesis.pending;
       if(busy) speechSynthesis.cancel();
-      setTimeout(()=>{
+      const go=()=>{
         if(myToken !== speakToken) return res();
         pickVoices();
         const u = new SpeechSynthesisUtterance(text);
@@ -3144,22 +3171,23 @@ function speak(text, jp=true, rate=0.92, _retry=false){
         let v = jp ? JV : EV, r = jp ? rate : 1.0;
         if(_retry){ r = 1.0;
           if(jp){ const alt = allVoices().find(x=>x.lang.replace("_","-").startsWith("ja") && v && x.localService !== v.localService);
-                  if(alt) v = alt; } }
+                  if(alt)v=alt;else if(IOS)v=null;} }
         if(v) u.voice = v;
         u.rate = Math.max(0.7, r); u.pitch = 1;
         let done=false, started=false;
         const finish = ()=>{ if(done) return; done=true; clearInterval(kick); res(); };
-        u.onstart = ()=>{ started = true; };
-        u.onend = finish; u.onerror = finish;
+        u.onstart=()=>{started=true;ttsNote("▶ "+(u.voice?u.voice.name:"default voice"));};
+        u.onend = finish; u.onerror=e=>{ttsNote("error: "+((e&&e.error)||"?"));finish();};
         const est = 600 + text.length*(jp?185:75)/u.rate;
         setTimeout(finish, est+1500);
-        setTimeout(()=>{ if(!started && !done && !_retry){ done=true; clearInterval(kick);
+        setTimeout(()=>{ if(!started&&!done&&!_retry&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry"); done=true; clearInterval(kick);
             try{ speechSynthesis.cancel(); }catch(e){}
-            setTimeout(()=>speak(text,jp,1.0,true).then(res),160); } }, 1400);
+            setTimeout(()=>speak(text,jp,1.0,true).then(res),IOS?400:160); } }, IOS?2600:1400);
         const kick = setInterval(()=>{ try{ speechSynthesis.resume(); }catch(e){} }, 2500);
         speechSynthesis.speak(u);
         setTimeout(()=>{ try{ speechSynthesis.resume(); }catch(e){} }, 120);
-      }, busy?230:40);
+      };
+      if(busy)setTimeout(go,IOS?380:230);else go();   /* not busy: speak inside the tap */
     }catch(e){ res(); }
   });
 }
@@ -3941,7 +3969,9 @@ function renderSettings(){
   <div class="chips" style="margin-top:10px">
     <button class="chip" id="s-test">▶ テスト${E("test")}</button>
     <button class="chip" id="s-reset">${RB("音声","おんせい")}リセット${E("reset voices")}</button>
+    <button class="chip" id="s-diag">🩺 チェック${E("voice check")}</button>
   </div>
+  <div id="s-diagbox"></div>
   <div class="sec">めくり${RB("方","かた")}${ES("flashcards")}</div>
   <div class="chips">
     <button class="chip ${S.cfg.autoplay?"on":""}" id="s-auto">${RB("自動","じどう")}で${RB("読","よ")}み${RB("上","あ")}げ${E("auto-play audio")}</button>
@@ -3990,6 +4020,7 @@ function renderSettings(){
   $("#s-test").onclick = async () => { await speak("これはテストです。", true, 0.92); speak("This is a test.", false); };
   $("#s-reset").onclick = () => { try{ speechSynthesis.cancel(); }catch(e){}
     voicesSettled = false; unlocked = false; ensureVoices().then(()=>speak("リセットしました。")); };
+  $("#s-diag").onclick = () => { const x = $("#s-diagbox"); x.innerHTML = x.innerHTML ? "" : ttsDiagHTML(); };
   $("#s-auto").onclick = e => { S.cfg.autoplay = !S.cfg.autoplay; save(); e.currentTarget.classList.toggle("on"); };
   $("#s-shuf").onclick = e => { S.cfg.shuffle = !S.cfg.shuffle; save(); e.currentTarget.classList.toggle("on"); };
   $("#s-en").onclick = () => { S.cfg.en = !S.cfg.en; save(); paintEn(); renderSettings(); };
@@ -4054,7 +4085,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.11.23-1";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

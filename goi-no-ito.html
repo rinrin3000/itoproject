@@ -110,15 +110,24 @@ input[type=number]{width:70px}
 #pend .go,.controls .go{background:var(--akane);color:var(--ink);font-weight:700;border:none}
 .toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--thread);color:var(--ink);padding:8px 16px;border-radius:999px;font-size:13px;z-index:30}
 details summary{cursor:pointer}
+/* English labels for beginners (2026-11-29, same idea as 試験の糸) — 設定 → 英語ラベル toggles */
+.lbl{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em;font-weight:400;line-height:1.25;margin-top:1px;text-transform:none}
+.lbls{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.03em;margin-left:6px;text-transform:none}
+.sec .lbls{letter-spacing:.06em;opacity:.85}
+nav button .lbl{font-size:9.5px;margin-top:2px}
+nav button.on .lbl{color:var(--ai)}
+.go .lbl,.go .lbls,.grades .lbl{color:rgba(18,22,31,.62)}
+.on .lbl,.onchip .lbl{color:inherit;opacity:.8}
+body.noen .lbl,body.noen .lbls{display:none}
 </style>
 </head>
 <body>
 <header><h1>語彙<span>の</span>糸</h1><span style="display:flex;gap:10px;align-items:center"><span id="due-pill">…</span><a href="index.html" title="Back to the Ito hub" style="text-decoration:none;font-family:'Shippori Mincho B1',serif;font-size:15px;color:var(--akane);border:1px solid var(--line);border-radius:999px;padding:4px 12px">糸。</a></span></header>
 <nav>
-  <button id="tab-rev" class="on">今日の復習</button>
-  <button id="tab-flash">フラッシュ</button>
-  <button id="tab-list">一覧・追加</button>
-  <button id="tab-set">設定</button>
+  <button id="tab-rev" class="on">今日の復習<i class="lbl">today's review</i></button>
+  <button id="tab-flash">フラッシュ<i class="lbl">cram</i></button>
+  <button id="tab-list">一覧・追加<i class="lbl">browse & add</i></button>
+  <button id="tab-set">設定<i class="lbl">settings</i></button>
 </nav>
 <main id="main"></main>
 <div id="pend"></div>
@@ -2341,10 +2350,38 @@ function jaWarnHTML(){return `<div class="note" id="ja-warn" style="border-color
   ・<b>Android:</b> Settings → Google Text-to-speech → install Japanese<br>
   ・<b>Mac:</b> System Settings → Accessibility → Spoken Content → System voice → Manage voices → Japanese<br>
   Then reload, and check 設定 → 音声設定.</div>`}
-function unlock(){if(unlocked)return;unlocked=true;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("あ");u.volume=0;u.rate=1;speechSynthesis.speak(u);}catch(e){}}
-document.addEventListener("touchstart",unlock,{once:true});
-document.addEventListener("click",unlock,{once:true});
+/* ---- iOS audio helpers (2026-11-29) — see ITO_PROJECT_GUIDE §2 TTS ---- */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const TTSLOG=[];
+function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
+function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+audioSessionPlayback();
+function ttsDiagHTML(){
+  let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
+  const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
+  const row=(k,v)=>`<div><span style="color:var(--dim)">${k}</span> ${v}</div>`;
+  return `<div class="note" style="font-size:11.5px;line-height:1.75">`
+   +row("device:",IOS?"iPhone / iPad":"not iOS")
+   +row("speech engine:",typeof speechSynthesis==="undefined"?"<b style='color:var(--akane)'>missing</b>":"ok")
+   +row("voices:",vs.length+" total ・ "+ja.length+" Japanese")
+   +row("using:",(JV?JV.name:"<b style='color:var(--akane)'>none</b>")+" / "+(EV?EV.name:"—"))
+   +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
+   +row("unlocked by a tap:",unlocked?"yes":"not yet — tap anything")
+   +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
+   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
+function unlock(){if(unlocked)return;
+  audioSessionPlayback();
+  try{
+    if(speechSynthesis.speaking||speechSynthesis.pending){unlocked=true;ttsNote("unlocked (tap)");return;}
+    const u=new SpeechSynthesisUtterance("。");u.volume=0;u.lang="ja-JP";
+    speechSynthesis.speak(u);unlocked=true;ttsNote("unlocked (tap)");
+  }catch(e){}}
+/* touchstart is NOT a user gesture for audio on iOS — touchend / click are. */
+["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+/* coming back from the background (lock screen, app switch) can leave iOS speech wedged:
+   re-arm so the next tap primes it again */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){unlocked=false;audioSessionPlayback();}});
+window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
 function speak(text,jp=true,rate=0.92,_retry=false,estLen=0){
   const myToken=++speakToken;
   return new Promise(async res=>{
@@ -2352,7 +2389,7 @@ function speak(text,jp=true,rate=0.92,_retry=false,estLen=0){
       if(!voicesSettled)await ensureVoices();
       const busy=speechSynthesis.speaking||speechSynthesis.pending;
       if(busy)speechSynthesis.cancel();
-      setTimeout(()=>{
+      const go=()=>{
         if(myToken!==speakToken)return res();
         pickVoices();
         const u=new SpeechSynthesisUtterance(text);
@@ -2361,24 +2398,25 @@ function speak(text,jp=true,rate=0.92,_retry=false,estLen=0){
         let v=jp?JV:EV, r=jp?rate:1.0;
         if(_retry){r=1.0;
           if(jp){const alt=allVoices().find(x=>x.lang.replace("_","-").startsWith("ja")&&v&&x.localService!==v.localService);
-                 if(alt)v=alt;}}
+                 if(alt)v=alt;else if(IOS)v=null;}}
         if(v)u.voice=v;
         u.rate=Math.max(0.7,r); u.pitch=1;
         let done=false,started=false;
         const finish=()=>{if(done)return;done=true;clearInterval(kick);res();};
-        u.onstart=()=>{started=true};
-        u.onend=finish; u.onerror=finish;
+        u.onstart=()=>{started=true;ttsNote("▶ "+(u.voice?u.voice.name:"default voice"));};
+        u.onend=finish; u.onerror=e=>{ttsNote("error: "+((e&&e.error)||"?"));finish();};
         const est=600+Math.max(text.length,estLen||0)*(jp?185:75)/u.rate;
         setTimeout(finish,est+1500);
         setTimeout(()=>{
-          if(!started&&!done&&!_retry){done=true;clearInterval(kick);
+          if(!started&&!done&&!_retry&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry");done=true;clearInterval(kick);
             try{speechSynthesis.cancel()}catch(e){}
-            setTimeout(()=>speak(text,jp,1.0,true,estLen).then(res),160);}
-        },1400);
+            setTimeout(()=>speak(text,jp,1.0,true,estLen).then(res),IOS?400:160);}
+        },IOS?2600:1400);
         const kick=setInterval(()=>{try{speechSynthesis.resume()}catch(e){}},2500);
         speechSynthesis.speak(u);
         setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}},120);
-      },busy?230:40);
+      };
+      if(busy)setTimeout(go,IOS?380:230);else go();   /* not busy: speak inside the tap */
     }catch(e){res();}
   });
 }
@@ -2392,6 +2430,11 @@ function enCue(g){return g.split(" ／ also:")[0].replace(/\([^)]*\)/g,"").repla
 
 /* ================= UI helpers ================= */
 const $=s=>document.querySelector(s);
+/* English labels (cfg.en, default on): E = second line, ES = inline, OE = inside <option> */
+const enOn=()=>S.cfg.en!==false;
+const E=t=>`<i class="lbl">${t}</i>`, ES=t=>`<i class="lbls">${t}</i>`, OE=t=>enOn()?`　— ${t}`:"";
+function paintEn(){document.body.classList.toggle("noen",!enOn());}
+const FAM_EN={w:"know it well",m:"mostly know it",s:"shaky",n:"learn as new",x:"clear"};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rubyHTML=m=>esc(m).replace(/\{([^|}]+)\|([^|}]+)(\|!)?\}/g,"<ruby>$1<rt>$2</rt></ruby>").replace(/([。？！])\s*([AB]：)/g,"$1<br>$2");
 function headHTML(w,yomi){
@@ -2418,7 +2461,7 @@ function pill(){const ids=dueIds(),n=ids.filter(id=>st(id).r===0).length;
 /* ================= REVIEW ================= */
 let q=[],qi=0;
 function sibNote(){if(!dirOn("ej"))return"";const n=W.filter(w=>S.cards[w.id]&&!S.cards[EK(w.id)]).length;
-  return n?`<div class="note" style="border-color:var(--ai)">🔁 <b>${n} words</b> you added earlier only have a 日→英 card. 英→日 (saying it) is now a card of its own. <button class="mini" id="sib-go" style="color:var(--thread)">英→日カードを作る</button></div>`:""}
+  return n?`<div class="note" style="border-color:var(--ai)">🔁 <b>${n} words</b> you added earlier only have a 日→英 card. 英→日 (saying it) is now a card of its own. <button class="mini" id="sib-go" style="color:var(--thread)">英→日カードを作る${ES("create them")}</button></div>`:""}
 function wireSib(){const b=$("#sib-go");if(!b)return;b.onclick=()=>{const p=siblingPlan();
   if(!confirm(`Create ${p.n} 英→日 cards? They're spaced a bit sooner than each word's 日→英 card (saying is harder than reading), max ${S.cfg.cap>=9999?"∞":S.cfg.cap}/day.`))return;
   applySiblings(p);toast("できました！");renderReview();};}
@@ -2436,7 +2479,7 @@ function showCard(){pill();const m=$("#main");
   <p class="hint">${dir==="je"?"Read it, say the meaning — then reveal.":"Say it in Japanese (ます form) — then reveal."}</p>
   ${cardHTML(w,dir,(isNew?"新":"復習")+(dir==="je"?" ・ 読む":" ・ 言う"))}
   <div class="grades" id="gr" style="display:none">
-    <button class="g-again">もう一回<span class="gsub">&lt;1m</span></button>
+    <button class="g-again">もう一回<span class="gsub">again ・ &lt;1m</span></button>
     <button class="g-hard">微妙<span class="gsub">hard</span></button>
     <button class="g-good">できた<span class="gsub">good</span></button>
     <button class="g-easy">余裕<span class="gsub">easy</span></button>
@@ -2455,14 +2498,14 @@ function cardHTML(w,dir,tag,noKnow){
   const back=dir==="je"?"":headHTML(w,true);
   return `<div class="pcard veil ${furiClass()}" id="pc">
     <span class="tag">${tag} ・ 第${w.l}課</span>
-    ${noKnow?"":`<button class="know-btn" id="b-know" title="I already know this one — show it rarely">🌳 知ってる</button>`}
+    ${noKnow?"":`<button class="know-btn" id="b-know" title="I already know this one — show it rarely">🌳 知ってる${ES("know it")}</button>`}
     <div class="frow">${dir==="je"&&w.k?`<button class="mini" id="b-ff">${S.cfg.ff?"あ ✓":"あ"}</button>`:"<span></span>"}${starBtn(w.id)}</div>
     ${front}
     <div class="back">${back}${dir==="je"&&w.k&&!S.cfg.ff?`<div class="yomi">${esc(w.r)}</div>`:""}
-      <div class="row"><button id="b-w">🔊 ことば</button><button id="b-ws">🐢</button><button id="b-furi">${S.cfg.furi?"例文ふりがな ✓":"例文ふりがな"}</button></div>
+      <div class="row"><button id="b-w">🔊 ことば${E("hear word")}</button><button id="b-ws">🐢${E("slow")}</button><button id="b-furi">${S.cfg.furi?"例文ふりがな ✓":"例文ふりがな"}${E("readings on examples")}</button></div>
       ${badges(w)}${dir==="je"?glossHTML(w):""}${exHTML(w)}
     </div>
-    <button class="reveal-btn" id="b-rev">答えを見る</button>
+    <button class="reveal-btn" id="b-rev">答えを見る${ES("show answer")}</button>
   </div>`;}
 function wireCard(w,dir,onReveal){
   const pc=$("#pc");
@@ -2471,7 +2514,7 @@ function wireCard(w,dir,onReveal){
   const ff=$("#b-ff");if(ff)ff.onclick=()=>{S.cfg.ff=S.cfg.ff?0:1;save();$("#fr").innerHTML=headHTML(w,S.cfg.ff);ff.textContent=S.cfg.ff?"あ ✓":"あ";
     const y=pc.querySelector(".back > .yomi");if(y)y.style.display=S.cfg.ff?"none":"";};
   $("#b-w").onclick=()=>sayWord(w);$("#b-ws").onclick=()=>sayWord(w,0.72);
-  $("#b-furi").onclick=()=>{S.cfg.furi=S.cfg.furi?0:1;save();pc.classList.toggle("nofuri",!S.cfg.furi);$("#b-furi").textContent=S.cfg.furi?"例文ふりがな ✓":"例文ふりがな";};
+  $("#b-furi").onclick=()=>{S.cfg.furi=S.cfg.furi?0:1;save();pc.classList.toggle("nofuri",!S.cfg.furi);$("#b-furi").innerHTML=(S.cfg.furi?"例文ふりがな ✓":"例文ふりがな")+E("readings on examples");};
   wireEx(pc,w);wireStars(pc);}
 function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 
@@ -2491,12 +2534,12 @@ function renderFlash(){pill();const m=$("#main");
   m.innerHTML=`
   <p class="hint">Cram mode: pick a slice, shuffle, flip fast. Misses come back a few cards later until you get them twice in a row. Your 今日の復習 schedule isn't touched.</p>
   <div class="box">
-    <div class="controls"><label>課</label><input type="number" id="f-lo" min="1" max="50" value="${S.cfg.flo}"> – <input type="number" id="f-hi" min="1" max="50" value="${S.cfg.fhi}"></div>
-    <div class="chips" id="f-src">${[["all","ぜんぶ"],["added","追加済み"],["nigate",`苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`],["star",`★ ${ns}`]].map(([k,v])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}</button>`).join("")}</div>
-    <div class="chips" id="f-kind">${[["all","全種類"],["動","動詞"],["adj","形容詞"],["表","表現"],["other","名詞など"]].map(([k,v])=>`<button class="chip ${FSET.kind===k?"on":""}" data-v="${k}">${v}</button>`).join("")}</div>
-    <div class="controls"><label>向き</label><select id="f-dir"><option value="je" ${S.cfg.fdir==="je"?"selected":""}>日→英</option><option value="ej" ${S.cfg.fdir==="ej"?"selected":""}>英→日</option><option value="mix" ${S.cfg.fdir==="mix"?"selected":""}>まぜる</option></select>
-      <label>枚数</label><select id="f-n">${[[0,"ぜんぶ"],[20,"20"],[50,"50"],[100,"100"]].map(([v,l])=>`<option value="${v}" ${FSET.n==v?"selected":""}>${l}</option>`).join("")}</select></div>
-    <div class="controls"><button class="go" id="f-go">🔀 シャッフルして開始 (${pool.length})</button><button id="f-ord">順番どおり</button></div>
+    <div class="controls"><label>課${ES("lessons")}</label><input type="number" id="f-lo" min="1" max="50" value="${S.cfg.flo}"> – <input type="number" id="f-hi" min="1" max="50" value="${S.cfg.fhi}"></div>
+    <div class="chips" id="f-src">${[["all","ぜんぶ","all words"],["added","追加済み","added to SRS"],["nigate",`苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`,"weak + starred"],["star",`★ ${ns}`,"starred"]].map(([k,v,e])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <div class="chips" id="f-kind">${[["all","全種類","all kinds"],["動","動詞","verbs"],["adj","形容詞","adjectives"],["表","表現","expressions"],["other","名詞など","nouns etc."]].map(([k,v,e])=>`<button class="chip ${FSET.kind===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <div class="controls"><label>向き${ES("direction")}</label><select id="f-dir"><option value="je" ${S.cfg.fdir==="je"?"selected":""}>日→英${OE("read")}</option><option value="ej" ${S.cfg.fdir==="ej"?"selected":""}>英→日${OE("say")}</option><option value="mix" ${S.cfg.fdir==="mix"?"selected":""}>まぜる${OE("mixed")}</option></select>
+      <label>枚数${ES("how many")}</label><select id="f-n">${[[0,"ぜんぶ"+OE("all")],[20,"20"],[50,"50"],[100,"100"]].map(([v,l])=>`<option value="${v}" ${FSET.n==v?"selected":""}>${l}</option>`).join("")}</select></div>
+    <div class="controls"><button class="go" id="f-go">🔀 シャッフルして開始 (${pool.length})${E("shuffle & start")}</button><button id="f-ord">順番どおり${E("in order")}</button></div>
   </div>${storeNote()}`;
   const num=(id,d)=>Math.max(1,Math.min(50,parseInt($(id).value)||d));
   $("#f-lo").onchange=()=>{S.cfg.flo=num("#f-lo",1);save();renderFlash();};
@@ -2519,11 +2562,11 @@ function flashCard(){const m=$("#main");
   const id=F.q[0],w=BY[id];
   const dir=S.cfg.fdir==="mix"?(Math.random()<.5?"je":"ej"):S.cfg.fdir;
   const left=F.total-F.done;
-  m.innerHTML=`<div class="controls" style="justify-content:space-between"><span class="hint">残り <b style="color:var(--thread)">${left}</b> / ${F.total}${F.need[id]?" ・ 🔁 もう一度":""}</span>
-     <span><button id="f-shuf" class="mini">🔀</button> <button id="f-quit" class="mini">✕ 終了</button></span></div>
+  m.innerHTML=`<div class="controls" style="justify-content:space-between"><span class="hint">残り${ES("left")} <b style="color:var(--thread)">${left}</b> / ${F.total}${F.need[id]?" ・ 🔁 もう一度"+ES("again"):""}</span>
+     <span><button id="f-shuf" class="mini">🔀</button> <button id="f-quit" class="mini">✕ 終了${ES("quit")}</button></span></div>
   ${cardHTML(w,dir,"フラッシュ",true)}
   <div class="grades" id="gr" style="display:none">
-    <button class="g-again">✗ まだ</button><button class="g-good">✓ できた</button></div>`;
+    <button class="g-again">✗ まだ<span class="gsub">not yet</span></button><button class="g-good">✓ できた<span class="gsub">got it</span></button></div>`;
   wireCard(w,dir,()=>{$("#gr").style.display="flex";});
   $("#f-shuf").onclick=()=>{shuffle(F.q);flashCard();};
   $("#f-quit").onclick=()=>flashEnd(true);
@@ -2537,7 +2580,7 @@ function flashCard(){const m=$("#main");
 function flashEnd(quit){const m=$("#main"),miss=Object.keys(F.missed);
   m.innerHTML=`<div class="done">${quit?"ここまで":"おつかれさま！"}<small>${F.done} / ${F.total} cleared ・ ${miss.length} missed at least once</small></div>
   ${miss.length?`<div class="sec">まちがえた MISSED</div>${miss.map(id=>{const w=BY[id];return `<div class="brow"><div class="w">${esc(w.k||w.r)}<small>${w.k?esc(w.r)+" ・ ":""}${esc(gloss1(w))}</small></div>${starBtn(id)}</div>`}).join("")}`:""}
-  <div class="controls" style="justify-content:center;margin-top:16px">${miss.length?`<button class="go" id="f-again">🔀 まちがえたのだけ</button>`:""}<button id="f-back">セット選択へ</button></div>`;
+  <div class="controls" style="justify-content:center;margin-top:16px">${miss.length?`<button class="go" id="f-again">🔀 まちがえたのだけ${E("just the misses")}</button>`:""}<button id="f-back">セット選択へ${E("back to setup")}</button></div>`;
   wireStars(m);
   const ag=$("#f-again");if(ag)ag.onclick=()=>startFlash(true,miss);
   $("#f-back").onclick=()=>{F=null;renderFlash();};
@@ -2551,8 +2594,8 @@ function renderList(){pill();const m=$("#main");
   <div class="chips" id="l-les">${Array.from({length:50},(_,i)=>i+1).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">${l}</button>`).join("")}</div>
   <details class="box" style="margin-top:10px"><summary class="hint" style="color:var(--thread)">まとめて仕分け — sort a range of lessons at once</summary>
     <div class="controls"><label>第</label><input type="number" id="r-a" min="1" max="50" value="1"> – <input type="number" id="r-b" min="1" max="50" value="10"><label>課</label>
-      <select id="r-f">${SORTS.filter(s=>s[0]!=="x").map(([k,ic])=>`<option value="${k}" ${k==="m"?"selected":""}>${ic} ${FAM[k]?FAM[k].lab:"新しく覚える"}</option>`).join("")}<option value="clear">✕ 仕分けを消す</option></select>
-      <button id="r-go">セット</button></div>
+      <select id="r-f">${SORTS.filter(s=>s[0]!=="x").map(([k,ic])=>`<option value="${k}" ${k==="m"?"selected":""}>${ic} ${FAM[k]?FAM[k].lab:"新しく覚える"}${OE(FAM_EN[k])}</option>`).join("")}<option value="clear">✕ 仕分けを消す${OE("clear sorting")}</option></select>
+      <button id="r-go">セット${ES("apply")}</button></div>
     <div class="hint" style="font-size:11px;margin-top:6px">Only words you haven't added or sorted yet are changed. Then open single lessons to tap the exceptions, and press 追加 at the bottom.</div></details>
   <div id="l-body"></div>${storeNote()}`;
   $("#l-q").oninput=e=>{listQ=e.target.value.trim();paintList();};
@@ -2576,8 +2619,8 @@ function paintList(){
   const nAdded=ws.filter(w=>added(w.id)).length;
   const head=listQ?`<div class="note">${ws.length} hits${ws.length>=120?" (first 120)":""}</div>`:
    `<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">第${listL}課</b> <span class="hint">${ws.length} words ・ ${nAdded} added</span>
-    <div class="hint" style="margin-top:8px">まだ追加していない語をまとめて:</div>
-    <div class="controls">${SORTS.map(([k,ic])=>`<button data-all="${k}">${ic} ${k==="x"?"消す":FAM[k]?FAM[k].lab:"新"}</button>`).join("")}</div>
+    <div class="hint" style="margin-top:8px">まだ追加していない語をまとめて: <span style="font-size:11px">(sets every word not yet added)</span></div>
+    <div class="controls">${SORTS.map(([k,ic])=>`<button data-all="${k}">${ic} ${k==="x"?"消す":FAM[k]?FAM[k].lab:"新"}${E(FAM_EN[k])}</button>`).join("")}</div>
     <div class="hint" style="font-size:11px;margin-top:6px">🌳 しっかり ・ ○ だいたい ・ △ うろ覚え ・ ＋ learn as new ・ ✕ clear (on an added word: remove it). Tap a word itself for its card. Nothing changes until you press 追加.</div></div>`;
   $("#l-body").innerHTML=head+ws.map(w=>{
     const meta=added(w.id)?statusTxt(w.id)+(nigate(w.id)?" ・ 苦手":""):"";
@@ -2592,25 +2635,25 @@ function paintListWire(){document.querySelectorAll(".seg button").forEach(b=>{b.
 function pendBar(){const bar=$("#pend"),ent=Object.values(S.sort);
   if(!ent.length){bar.classList.remove("open");return;}
   const c={};ent.forEach(k=>c[k]=(c[k]||0)+1);
-  bar.innerHTML=`<span>保留 <b>${ent.length}</b>　${SORTS.filter(([k])=>c[k]).map(([k,ic])=>ic+c[k]).join(" ")}</span><span><button id="p-prev">プレビュー</button> <button class="go" id="p-add">追加</button></span>`;
+  bar.innerHTML=`<span>保留${ES("pending")} <b>${ent.length}</b>　${SORTS.filter(([k])=>c[k]).map(([k,ic])=>ic+c[k]).join(" ")}</span><span><button id="p-prev">プレビュー${ES("preview")}</button> <button class="go" id="p-add">追加${ES("add")}</button></span>`;
   bar.classList.add("open");
   $("#p-prev").onclick=()=>previewAdds(false);$("#p-add").onclick=()=>previewAdds(true);}
 function previewAdds(direct){const p=planAdds();if(!p.n)return;
   const h=histo(p,60),mx=Math.max(1,...h.map(x=>x[0]+x[1]));
   const nAdd=Object.keys(p.plan).filter(k=>!k.endsWith("e")).length;
-  $("#sheet-in").innerHTML=`<button class="x" id="sh-x">×</button><div style="font-family:'Shippori Mincho B1',serif;font-size:20px">追加プレビュー</div>
+  $("#sheet-in").innerHTML=`<button class="x" id="sh-x">×</button><div style="font-family:'Shippori Mincho B1',serif;font-size:20px">追加プレビュー${ES("preview")}</div>
     <div class="hint" style="margin-top:6px">${nAdd?`${nAdd} words (×2 cards: 読む + 言う) scheduled by familiarity`:""}${p.fresh.length?`${nAdd?" ・ ":""}${p.fresh.length} new (due now)`:""}${p.rm.length?` ・ ${p.rm.length} removed`:""} ・ spacing measured back from 第${p.N}課, one lesson per ${S.cfg.pace} days, ${S.cfg.cap>=9999?"no daily cap":"max "+S.cfg.cap+" reviews/day"}.</div>
     <div class="bars">${h.map((x,i)=>`<div class="stk" title="day ${i}: ${x[0]} + ${x[1]}"><i style="height:${Math.round(x[1]/mx*100)}%"></i><u style="height:${Math.round(x[0]/mx*100)}%"></u></div>`).join("")}</div>
     <div class="barlab"><span>今日</span><span>30日</span><span>60日</span></div>
     <div class="hint" style="margin-top:4px"><span style="color:var(--ai)">■</span> new adds ・ <span style="color:var(--line)">■</span> reviews you already have${Object.values(p.plan).filter(c=>c.due>=60).length?` ・ ${Object.values(p.plan).filter(c=>c.due>=60).length} land after 60 days`:""}</div>
-    <div class="controls" style="justify-content:center;margin-top:14px"><button class="go" id="sh-ok">追加する</button><button id="sh-clear">保留をぜんぶ消す</button></div>`;
+    <div class="controls" style="justify-content:center;margin-top:14px"><button class="go" id="sh-ok">追加する${E("add them")}</button><button id="sh-clear">保留をぜんぶ消す${E("clear all pending")}</button></div>`;
   $("#sheet").classList.add("open");
   $("#sh-x").onclick=closeSheet;$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet();};
   $("#sh-ok").onclick=()=>{applyAdds(p);closeSheet();pendBar();pill();if(curTab==="list")paintList();toast("追加しました！");};
   $("#sh-clear").onclick=()=>{if(!confirm("保留を消しますか？ (added words are not affected)"))return;S.sort={};save();closeSheet();pendBar();if(curTab==="list")renderList();};}
 function openSheet(id){const w=BY[id],c=added(id);
   $("#sheet-in").innerHTML=`<button class="x" id="sh-x">×</button><div class="${furiClass()}" id="sh-c">${headHTML(w,true)}
-    <div class="row"><button id="sh-w">🔊 ことば</button><button id="sh-ws">🐢</button>${starBtn(id)}</div>${badges(w)}${glossHTML(w)}${exHTML(w,8)}
+    <div class="row"><button id="sh-w">🔊 ことば${E("hear word")}</button><button id="sh-ws">🐢${E("slow")}</button>${starBtn(id)}</div>${badges(w)}${glossHTML(w)}${exHTML(w,8)}
     <div class="row"><span class="hint">${c?statusTxt(id):"未追加 — sort it with the buttons in the list"}${nigate(id)?` ・ 苦手 ×${S.miss[id].n}`:""}</span></div></div>`;
   $("#sheet").classList.add("open");
   $("#sh-x").onclick=closeSheet;$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet();};
@@ -2622,24 +2665,26 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 function renderSettings(){pill();const m=$("#main");
   m.innerHTML=`
     <div class="sec">カード CARDS</div>
-    <div class="controls"><label>今日の復習のカード</label><select id="s-dir"><option value="both" ${S.cfg.dir==="both"?"selected":""}>両方 — 読む + 言う ★</option><option value="je" ${S.cfg.dir==="je"?"selected":""}>日→英だけ (read)</option><option value="ej" ${S.cfg.dir==="ej"?"selected":""}>英→日だけ (say)</option></select></div>
+    <div class="controls"><label>今日の復習のカード${ES("cards in review")}</label><select id="s-dir"><option value="both" ${S.cfg.dir==="both"?"selected":""}>両方 — 読む + 言う ★</option><option value="je" ${S.cfg.dir==="je"?"selected":""}>日→英だけ (read)</option><option value="ej" ${S.cfg.dir==="ej"?"selected":""}>英→日だけ (say)</option></select></div>
     <div class="note">Every added word has two SRS cards with separate schedules: <b>読む</b> 日→英 (see it, give the meaning) and <b>言う</b> 英→日 (see the meaning, say it in ます form). Never both on the same day. Turning one direction off just hides those cards; their schedule waits.</div>${sibNote()}
     <div class="controls"><label><input type="checkbox" id="s-ff" ${S.cfg.ff?"checked":""}> 表面にもよみ (reading on the front)</label></div>
-    <div class="controls"><label><input type="checkbox" id="s-furi" ${S.cfg.furi?"checked":""}> 例文にふりがな</label><label><input type="checkbox" id="s-kana" ${S.cfg.kana?"checked":""}> 例文をかなで読む</label></div>
-    <div class="controls"><label><input type="checkbox" id="s-auto" ${S.cfg.auto?"checked":""}> 自動再生</label><label><input type="checkbox" id="s-prop" ${S.cfg.proper?"checked":""}> 名前・地名も表示</label></div>
+    <div class="controls"><label><input type="checkbox" id="s-furi" ${S.cfg.furi?"checked":""}> 例文にふりがな${ES("readings on examples")}</label><label><input type="checkbox" id="s-kana" ${S.cfg.kana?"checked":""}> 例文をかなで読む${ES("speak examples from kana")}</label></div>
+    <div class="controls"><label><input type="checkbox" id="s-auto" ${S.cfg.auto?"checked":""}> 自動再生${ES("auto-play")}</label><label><input type="checkbox" id="s-prop" ${S.cfg.proper?"checked":""}> 名前・地名も表示${ES("show names & places")}</label></div>
     <div class="sec">追加のしかた ADDING</div>
-    <div class="controls"><label>ペース 1課 =</label><select id="s-pace">${[2,3,4,5,7].map(p=>`<option value="${p}" ${S.cfg.pace==p?"selected":""}>${p}日</option>`).join("")}</select>
-      <label>1日の上限</label><select id="s-cap">${[15,25,40,60,100,200,9999].map(c=>`<option value="${c}" ${S.cfg.cap==c?"selected":""}>${c==9999?"なし":c}</option>`).join("")}</select></div>
+    <div class="controls"><label>ペース${ES("pace")} 1課 =</label><select id="s-pace">${[2,3,4,5,7].map(p=>`<option value="${p}" ${S.cfg.pace==p?"selected":""}>${p}日</option>`).join("")}</select>
+      <label>1日の上限${ES("daily cap")}</label><select id="s-cap">${[15,25,40,60,100,200,9999].map(c=>`<option value="${c}" ${S.cfg.cap==c?"selected":""}>${c==9999?"なし"+OE("none"):c}</option>`).join("")}</select></div>
     <div class="note">Words only enter your reviews when you add them in <b>一覧</b>. Sorted words are spaced by how well you know them (🌳 40–120 days, ○ 4–40, △ 1–8; the 言う card a bit sooner), older lessons further out — measured back from the highest lesson you've added, as if you met one lesson every <b>ペース</b> days — and no day gets more than the <b>上限</b>. ＋ words come in as new cards right away. ${W.filter(w=>added(w.id)).length} / ${W.length} words added.</div>
     <div class="sec">音声設定 VOICE</div>
     ${noJa?jaWarnHTML():""}
-    <div class="controls"><select id="v-ja">${allVoices().filter(v=>v.lang.replace("_","-").startsWith("ja")).map(v=>`<option value="${v.voiceURI}" ${JV&&v.voiceURI===JV.voiceURI?"selected":""}>🇯🇵 ${v.name}</option>`).join("")||'<option value="">— no Japanese voices —</option>'}</select><button id="v-jtest">テスト</button></div>
-    <div class="controls"><select id="v-en">${allVoices().filter(v=>v.lang.startsWith("en")).map(v=>`<option value="${v.voiceURI}" ${EV&&v.voiceURI===EV.voiceURI?"selected":""}>🎙 ${v.name}</option>`).join("")||'<option value="">— no English voices —</option>'}</select><button id="v-etest">test</button><button id="v-reset">音声リセット</button></div>
+    <div class="controls"><select id="v-ja">${allVoices().filter(v=>v.lang.replace("_","-").startsWith("ja")).map(v=>`<option value="${v.voiceURI}" ${JV&&v.voiceURI===JV.voiceURI?"selected":""}>🇯🇵 ${v.name}</option>`).join("")||'<option value="">— no Japanese voices —</option>'}</select><button id="v-jtest">テスト${E("test")}</button></div>
+    <div class="controls"><select id="v-en">${allVoices().filter(v=>v.lang.startsWith("en")).map(v=>`<option value="${v.voiceURI}" ${EV&&v.voiceURI===EV.voiceURI?"selected":""}>🎙 ${v.name}</option>`).join("")||'<option value="">— no English voices —</option>'}</select><button id="v-etest">test</button><button id="v-reset">音声リセット${E("reset voices")}</button><button id="v-diag">🩺 チェック${E("voice check")}</button></div><div id="v-diagbox"></div>
     <div class="sec">バックアップ BACKUP</div>
-    <div class="controls"><button id="b-exp">進捗をコピー</button><button id="b-imp">進捗を貼り付け</button></div>
+    <div class="controls"><button id="b-exp">進捗をコピー${E("copy progress")}</button><button id="b-imp">進捗を貼り付け${E("paste progress")}</button></div>
     <div class="note">Progress saves in this browser only. Copy it somewhere safe now and then — or use ぜんぶコピー on the <a href="index.html" style="color:var(--akane)">糸。hub</a>, which backs up every app at once. Pasting merges: newer progress always wins.</div>
-    <div class="sec">リセット</div>
-    <div class="controls"><button id="b-nig">苦手リストを空にする</button><button id="b-wipe">語彙の糸の進捗をすべて消す</button></div>${storeNote()}`;
+    <div class="sec">表示 DISPLAY</div>
+    <div class="controls"><label><input type="checkbox" id="s-en" ${enOn()?"checked":""}> 英語ラベル${ES("small English labels")}</label></div>
+    <div class="sec">リセット RESET</div>
+    <div class="controls"><button id="b-nig">苦手リストを空にする${E("clear the weak-word list")}</button><button id="b-wipe">語彙の糸の進捗をすべて消す${E("erase all 語彙の糸 progress")}</button></div>${storeNote()}`;
   $("#s-dir").onchange=e=>{S.cfg.dir=e.target.value;save();renderSettings();};wireSib();
   $("#s-ff").onchange=e=>{S.cfg.ff=e.target.checked?1:0;save();};
   $("#s-furi").onchange=e=>{S.cfg.furi=e.target.checked?1:0;save();};
@@ -2648,6 +2693,8 @@ function renderSettings(){pill();const m=$("#main");
   $("#s-prop").onchange=e=>{S.cfg.proper=e.target.checked?1:0;save();};
   $("#s-pace").onchange=e=>{S.cfg.pace=+e.target.value;save();};
   $("#s-cap").onchange=e=>{S.cfg.cap=+e.target.value;save();};
+  $("#v-diag").onclick=()=>{const x=$("#v-diagbox");x.innerHTML=x.innerHTML?"":ttsDiagHTML();};
+  $("#s-en").onchange=e=>{S.cfg.en=e.target.checked;save();paintEn();renderSettings();};
   $("#v-ja").onchange=e=>{S.cfg.jvURI=e.target.value;save();pickVoices();};
   $("#v-en").onchange=e=>{S.cfg.evURI=e.target.value;save();pickVoices();};
   $("#v-jtest").onclick=()=>speak("こんにちは。語彙の糸へようこそ。",true);
@@ -2675,13 +2722,14 @@ function backupNote(){
   return `<div class="note" style="border-color:var(--akane)">🧵 <b>バックアップのすすめ</b> — progress lives only in this browser. 設定 → 進捗をコピー, or ぜんぶコピー on the 糸。 hub. ${d===null?"(Never backed up.)":`(Last backup: ${d} days ago.)`}</div>`}
 
 window.__goi={WORDS:W,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F}};
+paintEn();
 setTab("rev");
 })();
 </script>
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.11.15-1";
+(function(){var APPV="2026.11.29-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
