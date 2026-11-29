@@ -241,6 +241,7 @@ body.flash-open #itoHome{display:none}
       <button class="fchip on" data-f="all">All</button>
       <button class="fchip" data-f="s1" title="Minna no Nihongo 初級 I, lessons 1–25">初級 I<i class="lbls">Minna 1–25</i></button>
       <button class="fchip" data-f="s2" title="Minna no Nihongo 初級 II, lessons 26–50">初級 II<i class="lbls">26–50</i></button>
+      <button class="fchip" data-f="ik" title="中級へ行こう — the bridge textbook after Minna, lessons 1–10 (type 1-3 in the box to pick book lessons)">行こう<i class="lbls">中級へ行こう</i></button>
       <button class="fchip nchip" data-f="n5">N5</button>
       <button class="fchip nchip" data-f="n4">N4</button>
       <button class="fchip nchip" data-f="n3">N3</button>
@@ -2153,6 +2154,10 @@ const WORDS_RAW = [
 "中国語|ちゅうごくご|Chinese language||","電話番号|でんわばんごう|phone number||","東京|とうきょう|Tokyo||","何人|なんにん|how many people||",
 "日本人|にほんじん|Japanese person||","北海道|ほっかいどう|Hokkaido||","私達|わたしたち|we||"
 ];
+/* 中級へ行こう ことば overlay (added 2026-11-29): 表記|かな|gloss|book lesson. Merged at load: a word already in
+   WORDS_RAW just gains .ik; a new one is appended with .ik. WORDS_RAW itself is untouched. Same block in kanji-web + shiken. */
+const IKO_RAW=["ファストフード|ファストフード|fast food|1", "メニュー|メニュー|menu|1", "代表的な|だいひょうてきな|typical, representative|1", "ハンバーガー|ハンバーガー|hamburger|1", "フライドポテト|フライドポテト|French fries|1", "最近|さいきん|recently, these days|1", "牛丼|ぎゅうどん|beef bowl (rice topped with simmered beef)|1", "スープ|スープ|soup|1", "種類|しゅるい|kind, type, variety|1", "発表|はっぴょう|presentation, announcement|1", "兆円|ちょうえん|～ trillion yen|1", "理由|りゆう|reason|1", "値段|ねだん|price|1", "手軽に|てがるに|easily, without fuss|1", "利用する|りようする|use, make use of|1", "しかし|しかし|however (written)|1", "このような|このような|this kind of, such|1", "カロリー|カロリー|calorie(s)|1", "生活習慣病|せいかつしゅうかんびょう|lifestyle disease (diabetes, high blood pressure…)|1", "増える|ふえる|increase (by itself)|1", "健康|けんこう|health|1", "増やす|ふやす|increase (something), add to|1", "表示する|ひょうじする|display, show (on a label or screen)|1", "起きる|おきる|happen, occur [an earthquake]|2", "ストーブ|ストーブ|room heater|2", "ガスコンロ|ガスコンロ|gas stove (for cooking)|2", "揺れ|ゆれ|shaking, tremor|2", "おさまる|おさまる|calm down, subside [shaking]|2", "慌てる|あわてる|panic, get flustered|2", "食料|しょくりょう|food supplies, provisions|2", "背が高い|せがたかい|tall (person)|2", "家具|かぐ|furniture|2", "その他|そのほか|other, and so on|2", "万一|まんいち|in the unlikely event, just in case|2", "連絡方法|れんらくほうほう|way of getting in touch|2", "避難場所|ひなんばしょ|evacuation site|2", "決める|きめる|decide|2", "携帯電話|けいたいでんわ|mobile phone|3", "スマートホン|スマートホン|smartphone (also スマホ)|3", "調査|ちょうさ|survey, investigation|3", "小学生|しょうがくせい|elementary-school student|3", "パーセント|パーセント|percent (％)|3", "中学生|ちゅうがくせい|junior-high-school student|3", "専用|せんよう|for ～ only, exclusive use|3", "タブレット|タブレット|tablet (device)|3", "大人|おとな|adult|3", "ブランド|ブランド|brand, designer label|3", "見かける|みかける|happen to see, come across|3", "これら|これら|these (written)|3", "かかる|かかる|cost [money]|3", "高価な|こうかな|expensive, costly|3", "親|おや|parent|3", "数|かず|number|3", "年々|ねんねん|year by year|3", "減る|へる|decrease (by itself)|3", "王様|おうさま|king|3", "訪れる|おとずれる|visit (a place, written)|4", "外国人|がいこくじん|foreigner|4", "旅行者|りょこうしゃ|traveler, tourist|4", "実際に|じっさいに|actually, in reality|4", "来日する|らいにちする|come to Japan|4", "海外|かいがい|overseas, abroad|4", "イメージを持つ|イメージをもつ|have an image (of), picture|4", "表|ひょう|table, chart|4", "人々|ひとびと|people|4", "礼儀|れいぎ|manners, courtesy (礼儀正しい = polite, well-mannered)|4", "正しい|ただしい|correct, proper|4", "ポイント|ポイント|point|4", "に加えて|にくわえて|in addition to ～|4", "第位|だいい|～th place (in a ranking)|4", "サービス|サービス|service|4", "おもてなしの心|おもてなしのこころ|spirit of hospitality|4", "選ぶ|えらぶ|choose|4", "都市|とし|city|4", "景観|けいかん|townscape, scenery|4", "美しい|うつくしい|beautiful|4", "ユネスコ無形文化遺産|ユネスコむけいぶんかいさん|UNESCO Intangible Cultural Heritage|4", "登録する|とうろくする|register, be listed|4", "今後|こんご|from now on, in future|4", "睡眠|すいみん|sleep|5", "夜中|よなか|middle of the night|5", "目が覚める|めがさめる|wake up (eyes open)|5", "遅くまで|おそくまで|until late|5", "活動する|かつどうする|be active|5", "通勤|つうきん|commuting to work|5", "減少する|げんしょうする|decrease (written)|5", "不調|ふちょう|poor condition, being out of sorts|5", "不調を訴える|ふちょうをうったえる|complain of feeling unwell|5", "自然に|しぜんに|naturally, on its own|5", "昼間|ひるま|daytime|5", "十分に|じゅうぶんに|enough, fully|5", "動かす|うごかす|move (something)|5", "に関して|にかんして|regarding ～, about ～|5", "神経質な|しんけいしつな|nervous, high-strung|5", "胃カメラ|いカメラ|gastroscope (stomach camera)|6", "乾電池|かんでんち|dry-cell battery|6", "サインペン|サインペン|felt-tip pen|6", "せんす|せんす|folding fan (扇子)|6", "インスタントコーヒー|インスタントコーヒー|instant coffee|6", "当時|とうじ|at that time, back then|6", "注目する|ちゅうもくする|pay attention to, take notice of|6", "特許|とっきょ|patent|6", "特許を取る|とっきょをとる|get a patent|6", "別の|べつの|another, different|6", "フリーマーケット|フリーマーケット|flea market|7", "温暖化|おんだんか|(global) warming|7", "砂漠化|さばくか|desertification|7", "自分たち|じぶんたち|ourselves, themselves|7", "守る|まもる|protect; keep (a promise, a rule)|7", "意識|いしき|awareness, consciousness|7", "意識が生まれる|いしきがうまれる|awareness grows, people become conscious|7", "以前|いぜん|before, formerly|7", "考え|かんがえ|idea, way of thinking|7", "リサイクル運動|リサイクルうんどう|recycling movement|7", "十分|じゅうぶん|enough|7", "市町村|しちょうそん|cities, towns and villages (local governments)|7", "リサイクルする|リサイクルする|recycle|7", "呼びかける|よびかける|call on (people) to ～, appeal|7", "あいづち|あいづち|listening responses (はい, ええ, そうですね…)|8", "相手|あいて|the other person, partner|8", "うなずく|うなずく|nod|8", "伝える|つたえる|convey, tell, pass on|8", "合図|あいず|signal, sign|8", "賛成する|さんせいする|agree, be in favor|8", "不安な|ふあんな|anxious, uneasy|8", "確かめる|たしかめる|check, make sure|8", "誤解する|ごかいする|misunderstand|8", "黙る|だまる|fall silent, say nothing|8", "あいづちを打つ|あいづちをうつ|give listening responses|8", "さまざまな|さまざまな|various, all kinds of|8", "女性|じょせい|woman|9", "職場|しょくば|workplace|9", "男性|だんせい|man|9", "表す|あらわす|express, show, represent|9", "看護婦|かんごふ|nurse (old term, women only)|9", "保母|ほぼ|nursery teacher (old term, women only)|9", "職業|しょくぎょう|occupation|9", "名称|めいしょう|official name, title|9", "看護師|かんごし|nurse (current term)|9", "保育士|ほいくし|childcare worker (current term)|9", "建築|けんちく|architecture, construction|9", "運転手|うんてんしゅ|driver|9", "車掌|しゃしょう|(train) conductor|9", "男女|だんじょ|men and women|9", "区別|くべつ|distinction, telling apart|9", "家庭|かてい|home, household|9", "目を向ける|めをむける|turn one's attention to|9", "家事|かじ|housework|9", "労働|ろうどう|labor, work|9", "程度|ていど|about ～, to the extent of ～|9", "調査結果|ちょうさけっか|survey results|9", "すすんで|すすんで|willingly, of one's own accord|9", "分担する|ぶんたんする|share (the work), divide up|9", "共働き|ともばたらき|both partners working|9", "乱れる|みだれる|be in disorder, fall apart|10", "感じる|かんじる|feel|10", "特に|とくに|especially|10", "敬語|けいご|keigo, honorific language|10", "場|ば|place, occasion (食事の場 = at meals)|10", "訪ねる|たずねる|visit (a person)|10", "本来|ほんらい|originally, by nature|10", "変化する|へんかする|change|10", "気にする|きにする|worry about, mind|10", "この機会に|このきかいに|taking this opportunity|10"];
+
 /* kanji|readings|meaning|jlpt */
 const KANJI_RAW = [
 "一|ひとつ・イチ|one|5","丁|ひのと・ちょう|Street, Ward|1","七|ななつ・シチ|seven|5","万|マン|ten thousand|5","丈|たけ・ジョウ|Mr., Ms.|","三|みっつ・サン|three|5","上|うえ・ジョウ|up|5",
@@ -2895,6 +2900,11 @@ const STROKE_RAW = [
 
 /* ================ ENGINE ================ */
 const WORDS = WORDS_RAW.map(s=>{const[w,r,m,l,n]=s.split("|");return{w,r,m,l:l?+l:null,n:n?+n:null};});
+/* 中級へ行こう overlay: tag words we already have, append the rest (WORDS_RAW stays an untouched mirror) */
+IKO_RAW.forEach(s=>{const[w,r,m,ik]=s.split("|");
+  const hit=WORDS.find(x=>x.w===w&&x.r===r)||WORDS.find(x=>x.w===w&&!x.ik);
+  if(hit) hit.ik=+ik; else WORDS.push({w,r,m,l:null,n:null,ik:+ik});});
+
 const KANJI = {};
 KANJI_RAW.forEach(s=>{const[k,r,m,n]=s.split("|");KANJI[k]={r,m,n:n?+n:null};});
 
@@ -2933,14 +2943,16 @@ const inRanges=(v,rs)=>v!=null && rs.some(([lo,hi])=>v>=lo&&v<=hi);
 const fmtRanges=(rs,p)=>rs.map(([lo,hi])=>lo===hi?p+lo:`${p}${lo}–${hi}`).join(", ");
 
 /* ---------- group filter ---------- */
-const filt = { all:true, s1:false, s2:false, nl:new Set(), lr:null };
+const filt = { all:true, s1:false, s2:false, ik:false, nl:new Set(), lr:null };
 function passW(wd){
   if(filt.all) return true;
   const inR = !filt.lr || inRanges(wd.l, filt.lr);
   if(filt.s1 && wd.l>=1  && wd.l<=25 && inR) return true;
   if(filt.s2 && wd.l>=26 && wd.l<=50 && inR) return true;
+  /* 行こう chip: with no 初級 chip on, the L box means BOOK lessons 1–10 */
+  if(filt.ik && wd.ik && (!filt.lr || filt.s1 || filt.s2 || inRanges(wd.ik, filt.lr))) return true;
   if(wd.n && filt.nl.has(wd.n)) return true;
-  if(filt.lr && !filt.s1 && !filt.s2 && inRanges(wd.l, filt.lr)) return true;
+  if(filt.lr && !filt.s1 && !filt.s2 && !filt.ik && inRanges(wd.l, filt.lr)) return true;
   return false;
 }
 function filtDesc(){
@@ -2948,6 +2960,7 @@ function filtDesc(){
   const parts=[];
   if(filt.s1) parts.push("初級I");
   if(filt.s2) parts.push("初級II");
+  if(filt.ik) parts.push("中級へ行こう");
   [...filt.nl].sort((a,b)=>b-a).forEach(n=>parts.push("N"+n));
   if(filt.lr) parts.push(fmtRanges(filt.lr,"L"));
   return parts.join(" · ");
@@ -2962,7 +2975,8 @@ function rebuild(){
     [...new Set([...wd.w])].forEach(c=>{
       if(isKanji(c)){
         (K2W[c]??=[]).push(i);
-        if(wd.l && (!KMINL[c] || wd.l < KMINL[c])) KMINL[c]=wd.l;
+        const el = wd.l || (wd.ik ? 50+wd.ik : 0);   /* 行こう lessons sort after Minna L50 */
+        if(el && (!KMINL[c] || el < KMINL[c])) KMINL[c]=el;
       }
     });
   });
@@ -2975,7 +2989,8 @@ function rebuild(){
       const inR=!filt.lr||inRanges(wd.l,filt.lr);
       return (filt.s1&&wd.l>=1&&wd.l<=25&&inR) ||
              (filt.s2&&wd.l>=26&&wd.l<=50&&inR) ||
-             (filt.lr&&!filt.s1&&!filt.s2&&inRanges(wd.l,filt.lr));
+             (filt.ik&&wd.ik&&(!filt.lr||filt.s1||filt.s2||inRanges(wd.ik,filt.lr))) ||
+             (filt.lr&&!filt.s1&&!filt.s2&&!filt.ik&&inRanges(wd.l,filt.lr));
     };
     ks = ks.filter(k =>
       (KANJI[k].n && filt.nl.has(KANJI[k].n)) || K2W[k].some(passViaWordGroup)
@@ -2993,10 +3008,10 @@ function rebuild(){
   note.textContent = d ? `Filtered: ${d}` : "";
 }
 
-const tags = wd => (wd.l?`<span class="tag ltag">L${wd.l}</span>`:"") + (wd.n?`<span class="tag ntag">N${wd.n}</span>`:"");
+const tags = wd => (wd.l?`<span class="tag ltag">L${wd.l}</span>`:"") + (wd.ik?`<span class="tag ltag">行こう${wd.ik}</span>`:"") + (wd.n?`<span class="tag ntag">N${wd.n}</span>`:"");
 
 function chipSub(k){
-  if(sortMode==="lesson") return KMINL[k] ? "L"+KMINL[k] : "–";
+  if(sortMode==="lesson") return KMINL[k] ? (KMINL[k]>50 ? "行"+(KMINL[k]-50) : "L"+KMINL[k]) : "–";
   if(sortMode==="jlpt")   return KANJI[k].n ? "N"+KANJI[k].n : "–";
   return K2W[k].length;
 }
@@ -3391,10 +3406,11 @@ function refreshChips(){
       f==="all" ? filt.all :
       f==="s1"  ? filt.s1 :
       f==="s2"  ? filt.s2 :
+      f==="ik"  ? filt.ik :
       filt.nl.has(+f[1]));
   });
 }
-function anySelected(){ return filt.s1||filt.s2||filt.nl.size||filt.lr; }
+function anySelected(){ return filt.s1||filt.s2||filt.ik||filt.nl.size||filt.lr; }
 function afterFilterChange(){
   if(!anySelected()){ filt.all=true; }
   refreshChips(); rebuild();
@@ -3408,12 +3424,13 @@ $("filterRow").addEventListener("click", e=>{
   const b=e.target.closest(".fchip"); if(!b) return;
   const f=b.dataset.f;
   if(f==="all"){
-    filt.all=true; filt.s1=filt.s2=false; filt.nl.clear();
+    filt.all=true; filt.s1=filt.s2=filt.ik=false; filt.nl.clear();
     filt.lr=null; $("lrange").value="";
   } else {
     filt.all=false;
     if(f==="s1") filt.s1=!filt.s1;
     else if(f==="s2") filt.s2=!filt.s2;
+    else if(f==="ik") filt.ik=!filt.ik;
     else { const n=+f[1]; filt.nl.has(n)?filt.nl.delete(n):filt.nl.add(n); }
   }
   afterFilterChange();
@@ -3444,7 +3461,7 @@ renderIndex();
    copy (cache-bypassed); if the server's APPV differs, load the fresh copy.
    We navigate rather than document.write(); own sessionStorage key so a sibling
    app's version string can't mask an update here. Bump APPV each release. */
-(function(){var APPV="2026.11.29-1";
+(function(){var APPV="2026.11.29-2";
 try{if(sessionStorage.getItem("itoUpdKanji")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

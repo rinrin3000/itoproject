@@ -2045,6 +2045,10 @@ const WORDS_RAW=[
 "中国語|ちゅうごくご|Chinese language||","電話番号|でんわばんごう|phone number||","東京|とうきょう|Tokyo||","何人|なんにん|how many people||",
 "日本人|にほんじん|Japanese person||","北海道|ほっかいどう|Hokkaido||","私達|わたしたち|we||"
 ];
+/* 中級へ行こう ことば overlay (added 2026-11-29): 表記|かな|gloss|book lesson. Merged at load: a word already in
+   WORDS_RAW just gains .ik; a new one is appended with .ik. WORDS_RAW itself is untouched. Same block in kanji-web + shiken. */
+const IKO_RAW=["ファストフード|ファストフード|fast food|1", "メニュー|メニュー|menu|1", "代表的な|だいひょうてきな|typical, representative|1", "ハンバーガー|ハンバーガー|hamburger|1", "フライドポテト|フライドポテト|French fries|1", "最近|さいきん|recently, these days|1", "牛丼|ぎゅうどん|beef bowl (rice topped with simmered beef)|1", "スープ|スープ|soup|1", "種類|しゅるい|kind, type, variety|1", "発表|はっぴょう|presentation, announcement|1", "兆円|ちょうえん|～ trillion yen|1", "理由|りゆう|reason|1", "値段|ねだん|price|1", "手軽に|てがるに|easily, without fuss|1", "利用する|りようする|use, make use of|1", "しかし|しかし|however (written)|1", "このような|このような|this kind of, such|1", "カロリー|カロリー|calorie(s)|1", "生活習慣病|せいかつしゅうかんびょう|lifestyle disease (diabetes, high blood pressure…)|1", "増える|ふえる|increase (by itself)|1", "健康|けんこう|health|1", "増やす|ふやす|increase (something), add to|1", "表示する|ひょうじする|display, show (on a label or screen)|1", "起きる|おきる|happen, occur [an earthquake]|2", "ストーブ|ストーブ|room heater|2", "ガスコンロ|ガスコンロ|gas stove (for cooking)|2", "揺れ|ゆれ|shaking, tremor|2", "おさまる|おさまる|calm down, subside [shaking]|2", "慌てる|あわてる|panic, get flustered|2", "食料|しょくりょう|food supplies, provisions|2", "背が高い|せがたかい|tall (person)|2", "家具|かぐ|furniture|2", "その他|そのほか|other, and so on|2", "万一|まんいち|in the unlikely event, just in case|2", "連絡方法|れんらくほうほう|way of getting in touch|2", "避難場所|ひなんばしょ|evacuation site|2", "決める|きめる|decide|2", "携帯電話|けいたいでんわ|mobile phone|3", "スマートホン|スマートホン|smartphone (also スマホ)|3", "調査|ちょうさ|survey, investigation|3", "小学生|しょうがくせい|elementary-school student|3", "パーセント|パーセント|percent (％)|3", "中学生|ちゅうがくせい|junior-high-school student|3", "専用|せんよう|for ～ only, exclusive use|3", "タブレット|タブレット|tablet (device)|3", "大人|おとな|adult|3", "ブランド|ブランド|brand, designer label|3", "見かける|みかける|happen to see, come across|3", "これら|これら|these (written)|3", "かかる|かかる|cost [money]|3", "高価な|こうかな|expensive, costly|3", "親|おや|parent|3", "数|かず|number|3", "年々|ねんねん|year by year|3", "減る|へる|decrease (by itself)|3", "王様|おうさま|king|3", "訪れる|おとずれる|visit (a place, written)|4", "外国人|がいこくじん|foreigner|4", "旅行者|りょこうしゃ|traveler, tourist|4", "実際に|じっさいに|actually, in reality|4", "来日する|らいにちする|come to Japan|4", "海外|かいがい|overseas, abroad|4", "イメージを持つ|イメージをもつ|have an image (of), picture|4", "表|ひょう|table, chart|4", "人々|ひとびと|people|4", "礼儀|れいぎ|manners, courtesy (礼儀正しい = polite, well-mannered)|4", "正しい|ただしい|correct, proper|4", "ポイント|ポイント|point|4", "に加えて|にくわえて|in addition to ～|4", "第位|だいい|～th place (in a ranking)|4", "サービス|サービス|service|4", "おもてなしの心|おもてなしのこころ|spirit of hospitality|4", "選ぶ|えらぶ|choose|4", "都市|とし|city|4", "景観|けいかん|townscape, scenery|4", "美しい|うつくしい|beautiful|4", "ユネスコ無形文化遺産|ユネスコむけいぶんかいさん|UNESCO Intangible Cultural Heritage|4", "登録する|とうろくする|register, be listed|4", "今後|こんご|from now on, in future|4", "睡眠|すいみん|sleep|5", "夜中|よなか|middle of the night|5", "目が覚める|めがさめる|wake up (eyes open)|5", "遅くまで|おそくまで|until late|5", "活動する|かつどうする|be active|5", "通勤|つうきん|commuting to work|5", "減少する|げんしょうする|decrease (written)|5", "不調|ふちょう|poor condition, being out of sorts|5", "不調を訴える|ふちょうをうったえる|complain of feeling unwell|5", "自然に|しぜんに|naturally, on its own|5", "昼間|ひるま|daytime|5", "十分に|じゅうぶんに|enough, fully|5", "動かす|うごかす|move (something)|5", "に関して|にかんして|regarding ～, about ～|5", "神経質な|しんけいしつな|nervous, high-strung|5", "胃カメラ|いカメラ|gastroscope (stomach camera)|6", "乾電池|かんでんち|dry-cell battery|6", "サインペン|サインペン|felt-tip pen|6", "せんす|せんす|folding fan (扇子)|6", "インスタントコーヒー|インスタントコーヒー|instant coffee|6", "当時|とうじ|at that time, back then|6", "注目する|ちゅうもくする|pay attention to, take notice of|6", "特許|とっきょ|patent|6", "特許を取る|とっきょをとる|get a patent|6", "別の|べつの|another, different|6", "フリーマーケット|フリーマーケット|flea market|7", "温暖化|おんだんか|(global) warming|7", "砂漠化|さばくか|desertification|7", "自分たち|じぶんたち|ourselves, themselves|7", "守る|まもる|protect; keep (a promise, a rule)|7", "意識|いしき|awareness, consciousness|7", "意識が生まれる|いしきがうまれる|awareness grows, people become conscious|7", "以前|いぜん|before, formerly|7", "考え|かんがえ|idea, way of thinking|7", "リサイクル運動|リサイクルうんどう|recycling movement|7", "十分|じゅうぶん|enough|7", "市町村|しちょうそん|cities, towns and villages (local governments)|7", "リサイクルする|リサイクルする|recycle|7", "呼びかける|よびかける|call on (people) to ～, appeal|7", "あいづち|あいづち|listening responses (はい, ええ, そうですね…)|8", "相手|あいて|the other person, partner|8", "うなずく|うなずく|nod|8", "伝える|つたえる|convey, tell, pass on|8", "合図|あいず|signal, sign|8", "賛成する|さんせいする|agree, be in favor|8", "不安な|ふあんな|anxious, uneasy|8", "確かめる|たしかめる|check, make sure|8", "誤解する|ごかいする|misunderstand|8", "黙る|だまる|fall silent, say nothing|8", "あいづちを打つ|あいづちをうつ|give listening responses|8", "さまざまな|さまざまな|various, all kinds of|8", "女性|じょせい|woman|9", "職場|しょくば|workplace|9", "男性|だんせい|man|9", "表す|あらわす|express, show, represent|9", "看護婦|かんごふ|nurse (old term, women only)|9", "保母|ほぼ|nursery teacher (old term, women only)|9", "職業|しょくぎょう|occupation|9", "名称|めいしょう|official name, title|9", "看護師|かんごし|nurse (current term)|9", "保育士|ほいくし|childcare worker (current term)|9", "建築|けんちく|architecture, construction|9", "運転手|うんてんしゅ|driver|9", "車掌|しゃしょう|(train) conductor|9", "男女|だんじょ|men and women|9", "区別|くべつ|distinction, telling apart|9", "家庭|かてい|home, household|9", "目を向ける|めをむける|turn one's attention to|9", "家事|かじ|housework|9", "労働|ろうどう|labor, work|9", "程度|ていど|about ～, to the extent of ～|9", "調査結果|ちょうさけっか|survey results|9", "すすんで|すすんで|willingly, of one's own accord|9", "分担する|ぶんたんする|share (the work), divide up|9", "共働き|ともばたらき|both partners working|9", "乱れる|みだれる|be in disorder, fall apart|10", "感じる|かんじる|feel|10", "特に|とくに|especially|10", "敬語|けいご|keigo, honorific language|10", "場|ば|place, occasion (食事の場 = at meals)|10", "訪ねる|たずねる|visit (a person)|10", "本来|ほんらい|originally, by nature|10", "変化する|へんかする|change|10", "気にする|きにする|worry about, mind|10", "この機会に|このきかいに|taking this opportunity|10"];
+
 const VERBS_RAW=[
 "違います|ちがいます|No, it isn't./You are wrong|1|2|","起きます|おきます|get up, wake up|2|4|起こします","終わります|おわります|to end|1|4|","寝ます|ねます|sleep, go to bed|2|4|",
 "働きます|はたらきます|to work|1|4|","勉強します|べんきょうします|study|3|4|","休みます|やすみます|to rest, take time off|1|4|","行きます|いきます|to go|1|5|",
@@ -2308,6 +2312,66 @@ const GRAM_ADV=[
 {id:"GD35","lv":3,"l":0,"t":"副詞","jp":"さすが〜","en":"as expected of ～ (praise: they lived up to it)","ja":"さすがプロですね。料理がとてもおいしいです。","kn":"さすがプロですね。りょうりがとてもおいしいです。","ee":"As expected of a pro. The cooking is very tasty.","n":"さすが + who/what = it lived up to its reputation. さすがに is a different job: \"even so, this much is too much\" (さすがに三日続けては無理だ).","xs":[["さすが田中さん、何でも知っていますね。","さすがたなかさん、なんでもしっていますね。","As expected of Mr. Tanaka — you know everything, don't you."],["十時間も歩いたら、さすがに疲れた。","じゅうじかんもあるいたら、さすがにつかれた。","After walking for all of ten hours, even I got tired."]]},
 {id:"GD36","lv":3,"l":0,"t":"副詞","jp":"たとえ〜ても","en":"even if (hypothetically) ～","ja":"たとえ雨が降っても、試合は行われる。","kn":"たとえあめがふっても、しあいはおこなわれる。","ee":"Even if rain falls, the match will be held.","n":"たとえ is to ても what もし is to たら — a flag that adds nothing grammatical but warns the listener \"even-if coming\". Never たとえ without ても／でも.","xs":[["たとえ反対されても、留学するつもりだ。","たとえはんたいされても、りゅうがくするつもりだ。","Even if I'm opposed, I have the intention of studying abroad."],["たとえ小さくても、自分の店を持ちたい。","たとえちいさくても、じぶんのみせをもちたい。","Even if it's small, I want to have my own shop."]]}
 ];
+/* 中級へ行こう — the book's 55 headings as 54 cards (長い文の練習 is an exercise, not a pattern).
+   lv:4, l:0, ik = book lesson 1–10, src:"iko". ORIGINAL sentences; only the lesson↔pattern map comes
+   from the book's teacher's guide. Built by ikobuild.py from iko.txt — vocab audited ≤ 初級 + JLPT N3. */
+const GRAM_IK=[
+{id:"GI01","lv":4,"l":0,"ik":1,"src":"iko","t":"文型","jp":"N1といえば、N2だ","en":"speaking of N1, it's N2 (the first thing that comes to mind)","ja":"日本の冬の食べ物といえば、鍋だ。","kn":"にほんのふゆのたべものといえば、なべだ。","ee":"Speaking of Japanese winter food, it's hot pot.","n":"Picks the most typical example of a topic. Not \"about\" (that's について) — といえば calls up the thing everyone associates with it. Also a conversational pivot: 「夏といえば、来週花火があるね」.","xs":[["鎌倉といえば、大仏ですね。","かまくらといえば、だいぶつですね。","Speaking of Kamakura, it's the Great Buddha, isn't it."]]},
+{id:"GI02","lv":4,"l":0,"ik":1,"src":"iko","t":"助詞","jp":"数量 + も","en":"as many as ～ / a whole ～ (bigger than expected)","ja":"彼は一日にコーヒーを五杯も飲む。","kn":"かれはいちにちにコーヒーをごはいものむ。","ee":"He drinks as many as five cups of coffee in one day.","n":"Number + も + positive verb = surprise at how MUCH. Same も as 一度も〜ない (L19), but there it meets a negative and means \"not even one\". The verb's polarity decides.","xs":[["駅まで一時間もかかった。","えきまでいちじかんもかかった。","It took a whole hour to the station."]]},
+{id:"GI03","lv":4,"l":0,"ik":1,"src":"iko","t":"文型","jp":"Nは〜こと、〜ことだ","en":"N is that ～ and that ～ (listing reasons, presentation style)","ja":"ファストフードが人気がある理由は、安いこと、速いこと、手軽に食べられることだ。","kn":"ファストフードがにんきがあるりゆうは、やすいこと、はやいこと、てがるにたべられることだ。","ee":"The reason fast food is popular is that it's cheap, that it's fast, and that it can be eaten easily.","n":"Name the topic (理由, 特徴, いいところ), then line the points up as こと-clauses and close with ことだ. Report and presentation style — in chat you'd say 〜し、〜し、〜から.","xs":[["この町のいいところは、海が近いこと、静かなことだ。","このまちのいいところは、うみがちかいこと、しずかなことだ。","This town's good points are that the sea is close and that it's quiet."]]},
+{id:"GI04","lv":4,"l":0,"ik":1,"src":"iko","t":"文型","jp":"Vマス始める・Vマス終わる","en":"start ～ing / finish ～ing","ja":"この本は昨日読み始めて、今日読み終わった。","kn":"このほんはきのうよみはじめて、きょうよみおわった。","ee":"This book — I started reading it yesterday and finished reading it today.","n":"ます-stem + 始める / 終わる: 読み始める, 書き終わる. It's one verb now, so the object keeps its を: 本を読み終わった. With weather and other non-actions, 始める still works: 雨が降り始めた.","xs":[["雨が降り始めましたね。","あめがふりはじめましたね。","Rain has started falling, hasn't it."]]},
+{id:"GI05","lv":4,"l":0,"ik":2,"src":"iko","t":"文型","jp":"〜のでしょうか","en":"I wonder… / might it be that ～? (a polite, wondering question)","ja":"大きい地震はいつ来るのでしょうか。","kn":"おおきいじしんはいつくるのでしょうか。","ee":"When might a big earthquake come, I wonder?","n":"んですか softened: you voice the question rather than demand an answer. Essays end paragraphs with it; it's also the gentlest way to ask a stranger. Plain form: のだろうか.","xs":[["すみません、この電車は鎌倉に止まるのでしょうか。","すみません、このでんしゃはかまくらにとまるのでしょうか。","Excuse me, might it be that this train stops at Kamakura?"]]},
+{id:"GI06","lv":4,"l":0,"ik":2,"src":"iko","t":"自他","jp":"「自動詞・他動詞」の整理","en":"intransitive (it happens) vs transitive (someone does it)","ja":"地震で棚の皿が落ちた。","kn":"じしんでたなのさらがおちた。","ee":"Because of the earthquake, the plates on the shelf fell.","n":"自動詞 + が: the thing changes by itself (皿が落ちる). 他動詞 + を: someone acts on it (皿を落とす). After a quake you hear the 自動詞 side — nobody did it, it just happened.","xs":[["子どもが皿を落とした。","こどもがさらをおとした。","The child dropped the plate."],["風で窓が開いた。","かぜでまどがあいた。","Because of the wind, the window opened."]]},
+{id:"GI07","lv":4,"l":0,"ik":2,"src":"iko","t":"文型","jp":"V(よ)うとしても、Vない","en":"even when I try to ～, I can't","ja":"名前を思い出そうとしても、思い出せない。","kn":"なまえをおもいだそうとしても、おもいだせない。","ee":"Even when I try to remember the name, I can't remember it.","n":"Volitional + としても = \"even when attempting\". The second half fails, usually with a potential negative: 思い出そうとしても思い出せない. Compare 〜(よ)うと思う (L31), which is only an intention.","xs":[["寝ようとしても、なかなか眠れなかった。","ねようとしても、なかなかねむれなかった。","Even when I tried to sleep, I just couldn't fall asleep."]]},
+{id:"GI08","lv":4,"l":0,"ik":2,"src":"iko","t":"文型","jp":"〜のは〜だ","en":"the thing that ～ is … (the key point saved for last)","ja":"日本語で一番難しいのは敬語だ。","kn":"にほんごでいちばんむずかしいのはけいごだ。","ee":"The most difficult thing in Japanese is keigo.","n":"Turn the clause into a topic with の, deliver the important part at the end — where Japanese puts its weight. 「難しいのは漢字です」 stresses 漢字 harder than 「漢字が難しいです」.","xs":[["地震のとき、大切なのは、まず自分の体を守ることです。","じしんのとき、たいせつなのは、まずじぶんのからだをまもることです。","At the time of an earthquake, the important thing is first to protect your own body."]]},
+{id:"GI09","lv":4,"l":0,"ik":2,"src":"iko","t":"対比","jp":"「自動詞ている・他動詞てある／ておく」の整理","en":"it's in that state / someone left it that way / done in advance","ja":"地震のために、水が用意してあります。","kn":"じしんのために、みずがよういしてあります。","ee":"For earthquakes, water has been prepared (and left that way).","n":"窓が開いている = it's open, nothing more said. 窓が開けてある = someone opened it and left it that way, on purpose. 窓を開けておく = I'll open it in advance, for later. Disaster prep lives in the last two.","xs":[["玄関のドアが開いています。","げんかんのドアがあいています。","The front door is open."],["寝る前に、懐中電灯を枕の近くに置いておきます。","ねるまえに、かいちゅうでんとうをまくらのちかくにおいておきます。","Before sleeping, I put a flashlight near my pillow in advance."]]},
+{id:"GI10","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"V［普通形］ようなN","en":"the kind of N that ～ (a type, shown by example)","ja":"子どもが喜ぶようなプレゼントを探しています。","kn":"こどもがよろこぶようなプレゼントをさがしています。","ee":"I'm looking for the kind of present that children get happy about.","n":"ような after a verb clause describes a KIND of thing: 子どもが喜ぶようなプレゼント = a present of the sort kids get happy about. Not inference (L47 ようです) — it's a description.","xs":[["だれでも作れるような簡単な料理を教えてください。","だれでもつくれるようなかんたんなりょうりをおしえてください。","Please teach me the kind of simple dish that anyone can make."]]},
+{id:"GI11","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"Nばかり・Vてばかりいる","en":"nothing but N / doing nothing but ～ (usually a complaint)","ja":"最近の子どもはゲームばかりしている。","kn":"さいきんのこどもはゲームばかりしている。","ee":"Kids these days do nothing but games.","n":"L46 たばかり is \"only just\". This ばかり is \"only, all the time\" — and nearly always a complaint. Vてばかりいる = constantly ～ing.","xs":[["弟は休みの日に寝てばかりいる。","おとうとはやすみのひにねてばかりいる。","My younger brother does nothing but sleep on his days off."]]},
+{id:"GI12","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"Nを欲しがる・Vたがる・Vたがらない","en":"(he/she) wants ～ (someone else's wishes)","ja":"弟が新しいゲームを欲しがっている。","kn":"おとうとがあたらしいゲームをほしがっている。","ee":"My younger brother is showing that he wants a new game.","n":"ほしい / たい are for YOUR wants. For a third person add がる: 欲しがる, 行きたがる — and the object takes を. 「彼は行きたいです」 sounds like you're reading his mind.","xs":[["子どもは歯医者へ行きたがらない。","こどもははいしゃへいきたがらない。","Children don't show that they want to go to the dentist."]]},
+{id:"GI13","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"ついVてしまう","en":"end up ～ing without meaning to","ja":"夜遅くまで、ついスマホを見てしまう。","kn":"よるおそくまで、ついスマホをみてしまう。","ee":"Until late at night, I end up looking at my phone without meaning to.","n":"つい = habit or temptation beat your better judgment; てしまう = and now you regret it. (The adverb card GD32 compares つい with うっかり.)","xs":[["おいしくて、つい食べすぎてしまった。","おいしくて、ついたべすぎてしまった。","It was tasty, so I ended up eating too much without meaning to."]]},
+{id:"GI14","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"〜(の)は〜からだ","en":"the reason (that) ～ is because …","ja":"遅れたのは、電車が止まったからだ。","kn":"おくれたのは、でんしゃがとまったからだ。","ee":"The reason I was late is because the train stopped.","n":"Result first as a のは-topic, reason last with からだ. Explanatory, written-leaning. Don't swap in ので (✗〜のは〜ので).","xs":[["子どもが外で遊ばないのは、安全な場所が少ないからだ。","こどもがそとであそばないのは、あんぜんなばしょがすくないからだ。","The reason children don't play outside is because safe places are few."]]},
+{id:"GI15","lv":4,"l":0,"ik":3,"src":"iko","t":"文型","jp":"Nのようだ・Nのように・N1のようなN2","en":"like N (it resembles N)","ja":"今日は春のように暖かい。","kn":"きょうははるのようにあたたかい。","ee":"Today is warm like spring.","n":"Same idea, three slots: のようだ ends the sentence, のように hangs on a verb or adjective, のような hangs on a noun. All are \"resembles\" — L47's ようです (\"it seems\") is inference, a different job.","xs":[["彼女の部屋はホテルのようだ。","かのじょのへやはホテルのようだ。","Her room is like a hotel."],["雪のような白いケーキを作った。","ゆきのようなしろいケーキをつくった。","I made a white cake like snow."]]},
+{id:"GI16","lv":4,"l":0,"ik":4,"src":"iko","t":"文型","jp":"Vていく・Vてきた（時間）","en":"has been ～ing up to now / will go on ～ing from now","ja":"日本に来る外国人は少しずつ増えてきた。","kn":"にほんにくるがいこくじんはすこしずつふえてきた。","ee":"Foreigners coming to Japan have been increasing little by little.","n":"A time arrow with you standing at \"now\". てきた = change arriving from the past up to now. ていく = change heading off into the future. (Book L10 does the SPACE version: come toward / go away.)","xs":[["これからも日本語を勉強していくつもりです。","これからもにほんごをべんきょうしていくつもりです。","From now on, too, I intend to go on studying Japanese."]]},
+{id:"GI17","lv":4,"l":0,"ik":4,"src":"iko","t":"文型","jp":"［表／グラフ］で見ると、〜ことがわかる","en":"looking at the table/graph, we can see that ～","ja":"このグラフで見ると、若い人の数が減っていることがわかる。","kn":"このグラフでみると、わかいひとのかずがへっていることがわかる。","ee":"Looking at this graph, we can see that the number of young people is decreasing.","n":"The fixed opener for describing data — reports, presentations, and the chart questions on reading tests. 見ると = when you look; ことがわかる = the fact becomes clear.","xs":[["表で見ると、一番人気があるのはすしだということがわかります。","ひょうでみると、いちばんにんきがあるのはすしだということがわかります。","Looking at the table, we can see that the most popular one is sushi."]]},
+{id:"GI18","lv":4,"l":0,"ik":4,"src":"iko","t":"文型","jp":"N1のようなN2（例）","en":"N2 such as N1 (giving an example)","ja":"すしや天ぷらのような日本料理が好きです。","kn":"すしやてんぷらのようなにほんりょうりがすきです。","ee":"I like Japanese food such as sushi and tempura.","n":"Same shape as L3's simile, different job: N1 is an EXAMPLE of N2, not a look-alike. すしのような日本料理 = Japanese food such as sushi (sushi IS one). Context decides.","xs":[["京都のような古い町に住んでみたい。","きょうとのようなふるいまちにすんでみたい。","I want to try living in an old town such as Kyoto."]]},
+{id:"GI19","lv":4,"l":0,"ik":4,"src":"iko","t":"文型","jp":"XはYほど〜ない","en":"X is not as ～ as Y","ja":"鎌倉の夏は東京ほど暑くない。","kn":"かまくらのなつはとうきょうほどあつくない。","ee":"Kamakura's summer is not as hot as Tokyo's.","n":"Negative only: ✗XはYほど高い. For \"more than\" you need より. ほど sets Y as the yardstick that X doesn't reach.","xs":[["日本語の文法は漢字ほど難しくないと思う。","にほんごのぶんぽうはかんじほどむずかしくないとおもう。","I think that Japanese grammar is not as difficult as kanji."]]},
+{id:"GI20","lv":4,"l":0,"ik":4,"src":"iko","t":"対比","jp":"「比較」の整理","en":"comparisons: より・ほど・のほうが・一番","ja":"電車はバスより速い。","kn":"でんしゃはバスよりはやい。","ee":"The train is faster than the bus.","n":"AはBより〜 = A is more ～ than B · Bのほうが〜 = B is the more ～ one · AはBほど〜ない = A is not as ～ as B · 〜の中で〜が一番 = the most, among. ほど only lives in the negative.","xs":[["バスは電車ほど速くない。","バスはでんしゃほどはやくない。","The bus is not as fast as the train."],["乗り物の中で、新幹線が一番速い。","のりもののなかで、しんかんせんがいちばんはやい。","Among vehicles, the shinkansen is the fastest."]]},
+{id:"GI21","lv":4,"l":0,"ik":5,"src":"iko","t":"文型","jp":"A／Naさ","en":"-ness: turning an adjective into a noun","ja":"睡眠の大切さを知っていますか。","kn":"すいみんのたいせつさをしっていますか。","ee":"Do you know the importance of sleep?","n":"Drop い (or な) and add さ: 高い → 高さ, 大切な → 大切さ. It names a measurable quality — 重さ, 長さ, 暑さ. いい → よさ.","xs":[["この箱の重さは五キロだ。","このはこのおもさはごキロだ。","This box's weight is five kilos."]]},
+{id:"GI22","lv":4,"l":0,"ik":5,"src":"iko","t":"文型","jp":"連用中止","en":"joining clauses with the stem (written style of て)","ja":"朝六時に起き、シャワーを浴び、会社へ行く。","kn":"あさろくじにおき、シャワーをあび、かいしゃへいく。","ee":"I get up at six, take a shower, and go to work.","n":"Essays and news drop the て: 起きて、 → 起き、. い-adjectives use く: 広くて → 広く、. Same meaning as て-chaining; in conversation, keep the て.","xs":[["この部屋は広く、明るい。","このへやはひろく、あかるい。","This room is spacious and bright."]]},
+{id:"GI23","lv":4,"l":0,"ik":5,"src":"iko","t":"文型","jp":"〜ものだ","en":"that's how it is / it's only natural that ～","ja":"子どもはよく寝るものだ。","kn":"こどもはよくねるものだ。","ee":"Children sleep a lot — that's just how it is.","n":"Common sense or human nature stated as a rule — not one event. 子どもはよく寝るものだ. Careful: book L7 Vたものだ is nostalgic \"used to\", a different job.","xs":[["疲れているときは、早く寝るものだ。","つかれているときは、はやくねるものだ。","When you're tired, it's only natural to go to bed early."]]},
+{id:"GI24","lv":4,"l":0,"ik":5,"src":"iko","t":"対比","jp":"「もの・こと」の整理","en":"もの = a thing you can touch · こと = an event, fact or action","ja":"何か飲むものがありますか。","kn":"なにかのむものがありますか。","ee":"Is there something to drink? (a thing)","n":"もの is physical (飲むもの = something to drink). こと is abstract (飲むこと = drinking; 昨日あったこと = what happened). Test: you can see a もの; you can only think about a こと.","xs":[["毎日運動することは大切だ。","まいにちうんどうすることはたいせつだ。","Exercising every day is important. (an action)"],["昨日あったことを話してください。","きのうあったことをはなしてください。","Please tell me what happened yesterday. (an event)"]]},
+{id:"GI25","lv":4,"l":0,"ik":5,"src":"iko","t":"伝聞","jp":"〜ということだ","en":"I hear that ～ / it is said that ～ (formal hearsay)","ja":"天気予報によると、明日は雪が降るということだ。","kn":"てんきよほうによると、あしたはゆきがふるということだ。","ee":"According to the weather forecast, I hear that snow will fall tomorrow.","n":"A more polished そうです (L47) — news, announcements, reports. Plain form before it. (The same words can also mean \"that means ～\" in other contexts; this lesson teaches the hearsay use.)","xs":[["大人は一日に七時間ぐらい寝たほうがいいということです。","おとなはいちにちにしちじかんぐらいねたほうがいいということです。","It is said that it's better for adults to sleep about seven hours a day."]]},
+{id:"GI26","lv":4,"l":0,"ik":6,"src":"iko","t":"文型","jp":"Nによって（受身）","en":"by N (the maker, in a written passive)","ja":"インスタントラーメンは日本人によって発明された。","kn":"インスタントラーメンはにほんじんによってはつめいされた。","ee":"Instant ramen was invented by a Japanese person.","n":"Everyday passives mark the doer with に (先生にほめられた). For creators of works, inventions and discoveries — history-book style — the doer takes によって.","xs":[["この小説は有名な作家によって書かれた。","このしょうせつはゆうめいなさっかによってかかれた。","This novel was written by a famous writer."]]},
+{id:"GI27","lv":4,"l":0,"ik":6,"src":"iko","t":"文型","jp":"〜ため（に）（原因）","en":"due to ～ / because of ～ (formal cause)","ja":"大雨のため、電車が止まっています。","kn":"おおあめのため、でんしゃがとまっています。","ee":"Due to the heavy rain, the trains are stopped.","n":"L42's ために is purpose (\"in order to\"). This one is cause — the station announcer's \"due to\": 大雨のため、電車が止まっています. Nouns take の; verbs are usually past or a state.","xs":[["事故があったため、道が込んでいる。","じこがあったため、みちがこんでいる。","Because there was an accident, the road is crowded."]]},
+{id:"GI28","lv":4,"l":0,"ik":6,"src":"iko","t":"対比","jp":"「〜ため（に）」の整理（原因／目的）","en":"ために: in order to (purpose) vs because of (cause)","ja":"日本語を勉強するために、日本に来ました。","kn":"にほんごをべんきょうするために、にほんにきました。","ee":"In order to study Japanese, I came to Japan. (purpose)","n":"Purpose = something you choose, dictionary form: 留学するために. Cause = something that happened to you, past or noun: かぜのために. Ask: could the person have decided it? Yes → purpose.","xs":[["かぜのために、学校を休みました。","かぜのために、がっこうをやすみました。","Because of a cold, I was absent from school. (cause)"],["健康のために、毎日歩いています。","けんこうのために、まいにちあるいています。","For my health, I walk every day. (purpose)"]]},
+{id:"GI29","lv":4,"l":0,"ik":6,"src":"iko","t":"文型","jp":"〜まま","en":"with ～ still as it is (the state continues)","ja":"電気をつけたまま寝てしまった。","kn":"でんきをつけたままねてしまった。","ee":"I ended up sleeping with the light left on.","n":"Vたまま = the state from that action stays while something else happens — often something it shouldn't: 電気をつけたまま寝た. Nのまま and adjective + まま work too.","xs":[["靴をはいたまま入らないでください。","くつをはいたままはいらないでください。","Please don't come in with your shoes still on."]]},
+{id:"GI30","lv":4,"l":0,"ik":7,"src":"iko","t":"文型","jp":"Vたものだ","en":"used to ～ (a fond memory of a habit)","ja":"子どものころ、よくこの海で泳いだものだ。","kn":"こどものころ、よくこのうみでおよいだものだ。","ee":"When I was a child, I often used to swim in this sea.","n":"A repeated scene from the past, remembered with feeling: 子どものころ、よくこの海で泳いだものだ. Pairs with 昔は, 子どものころ. Not for a single event.","xs":[["昔は物を大切に使ったものだ。","むかしはものをたいせつにつかったものだ。","In the old days, people used to use things with care."]]},
+{id:"GI31","lv":4,"l":0,"ik":7,"src":"iko","t":"文型","jp":"〜として","en":"as ～ (in the role of)","ja":"古い着物をバッグとして使っています。","kn":"ふるいきものをバッグとしてつかっています。","ee":"I'm using an old kimono as a bag.","n":"Names a role or status: 通訳として働く, ペン立てとして使う. It doesn't mean \"like\" — it means \"in the capacity of\".","xs":[["彼は通訳として会議に出た。","かれはつうやくとしてかいぎにでた。","He attended the meeting as an interpreter."]]},
+{id:"GI32","lv":4,"l":0,"ik":7,"src":"iko","t":"文型","jp":"〜といっても","en":"although I say ～ (it's less than it sounds)","ja":"旅行といっても、近くの温泉に一泊しただけだ。","kn":"りょこうといっても、ちかくのおんせんにいっぱくしただけだ。","ee":"Although I say \"trip\", I only stayed one night at a nearby hot spring.","n":"Corrects the impression your own word gives: 「旅行」といっても一泊だけ. The reality is smaller than the label.","xs":[["庭があるといっても、とても小さいです。","にわがあるといっても、とてもちいさいです。","Although I say there's a garden, it's very small."]]},
+{id:"GI33","lv":4,"l":0,"ik":7,"src":"iko","t":"文型","jp":"V1るよりV2るほうが〜","en":"doing V2 is more ～ than doing V1","ja":"新しいのを買うより、直して使うほうがいい。","kn":"あたらしいのをかうより、なおしてつかうほうがいい。","ee":"Repairing and using it is better than buying a new one.","n":"L12 compared nouns; this compares actions, both in dictionary form. 捨てるより直すほうがいい — the recycling lesson's favourite sentence shape.","xs":[["一人で行くより、みんなで行くほうが楽しい。","ひとりでいくより、みんなでいくほうがたのしい。","Going together with everyone is more fun than going alone."]]},
+{id:"GI34","lv":4,"l":0,"ik":7,"src":"iko","t":"条件","jp":"〜なら","en":"if it's ～ (we're talking about)","ja":"古い家具なら、リサイクルショップに売ったらどうですか。","kn":"ふるいかぐなら、リサイクルショップにうったらどうですか。","ee":"If it's old furniture (we're talking about), how about selling it to a secondhand shop?","n":"なら picks up what the other person just raised and gives advice on it: 「自転車が欲しい」「自転車なら、リサイクルショップが安いよ」. The 糸。 fingerprint: \"if it's ～ (we're talking about)\".","xs":[["京都へ行くなら、秋がいいですよ。","きょうとへいくなら、あきがいいですよ。","If it's going to Kyoto (we're talking about), autumn is good, you know."]]},
+{id:"GI35","lv":4,"l":0,"ik":7,"src":"iko","t":"条件","jp":"「なら・と・ば・たら」の整理","en":"four kinds of \"if\"","ja":"このボタンを押すと、ドアが開きます。","kn":"このボタンをおすと、ドアがあきます。","ee":"When you push this button, the door opens.","n":"と = when/whenever, automatic results — no requests after it. ば = general \"if\". たら = \"if/once\", the all-rounder, and the only one for a one-off past \"when\" (帰ったら手紙が来ていた). なら = \"if it's ～\", picking up the listener's topic (card GI34).","xs":[["安ければ、買います。","やすければ、かいます。","If it's cheap, I'll buy it."],["駅に着いたら、電話してください。","えきについたら、でんわしてください。","Once you arrive at the station, please phone me."]]},
+{id:"GI36","lv":4,"l":0,"ik":7,"src":"iko","t":"文型","jp":"Vてほしい・Vないでほしい","en":"I want (someone) to ～ / not to ～","ja":"ごみはきちんと分けてほしい。","kn":"ごみはきちんとわけてほしい。","ee":"I want (people) to separate the garbage properly.","n":"たい is for your own actions; てほしい is for someone else's. The doer takes に: 友達に来てほしい. Aimed at a superior it sounds pushy — use ていただきたい there.","xs":[["夜遅く大きい音で音楽を聞かないでほしい。","よるおそくおおきいおとでおんがくをきかないでほしい。","I want (you) not to listen to music with a loud sound late at night."]]},
+{id:"GI37","lv":4,"l":0,"ik":8,"src":"iko","t":"対比","jp":"〜あいだ・〜あいだに","en":"the whole time ～ / at some point during ～","ja":"話を聞いているあいだ、彼はずっとうなずいていた。","kn":"はなしをきいているあいだ、かれはずっとうなずいていた。","ee":"The whole time he was listening to the story, he kept nodding.","n":"The まで / までに split again. あいだ = the action fills the whole span (話のあいだ、ずっと…). あいだに = it happens once, somewhere inside the span (留守のあいだに荷物が届いた).","xs":[["留守のあいだに、荷物が届いた。","るすのあいだに、にもつがとどいた。","While I was out, a package arrived."]]},
+{id:"GI38","lv":4,"l":0,"ik":8,"src":"iko","t":"文型","jp":"〜わけではない","en":"it's not that ～ (partial denial)","ja":"日本料理が嫌いなわけではないが、毎日は食べられない。","kn":"にほんりょうりがきらいなわけではないが、まいにちはたべられない。","ee":"It's not that I dislike Japanese food, but I can't eat it every day.","n":"Rejects a conclusion the listener might jump to: 嫌いなわけではない = it's not that I dislike it (…but). Gentler than a flat no. (GC02 contrasts it with わけがない.)","xs":[["話を聞いていないわけではありません。","はなしをきいていないわけではありません。","It's not that I'm not listening to the story."]]},
+{id:"GI39","lv":4,"l":0,"ik":8,"src":"iko","t":"文型","jp":"Vる／Vないことがある","en":"sometimes ～ / sometimes doesn't ～","ja":"朝ごはんを食べないことがある。","kn":"あさごはんをたべないことがある。","ee":"Sometimes I don't eat breakfast.","n":"Dictionary or ない form + ことがある = it happens now and then. Not L19's たことがある (experience) — the tense before こと is the whole difference.","xs":[["この道は夕方込むことがあります。","このみちはゆうがたこむことがあります。","This road sometimes gets crowded in the evening."]]},
+{id:"GI40","lv":4,"l":0,"ik":8,"src":"iko","t":"文型","jp":"V1るまで、V2","en":"keep ～ing until V1 happens","ja":"雨がやむまで、ここで待ちましょう。","kn":"あめがやむまで、ここでまちましょう。","ee":"Let's wait here until the rain stops.","n":"まで after a dictionary-form verb: the action or state runs right up to that point. The verb before まで is ALWAYS dictionary form, even in a past-tense story.","xs":[["相手が話し終わるまで、黙って聞いた。","あいてがはなしおわるまで、だまってきいた。","I listened silently until the other person finished speaking."]]},
+{id:"GI41","lv":4,"l":0,"ik":8,"src":"iko","t":"文型","jp":"Nによって（違う）","en":"depending on N, it differs","ja":"あいづちの打ち方は国によって違う。","kn":"あいづちのうちかたはくにによってちがう。","ee":"The way of giving aizuchi differs depending on the country.","n":"Variation: 人によって / 国によって / 場所によって + 違う, さまざまだ, 変わる. Same によって as L6's passive maker — the sentence ending tells you which job it's doing.","xs":[["考え方は人によってさまざまだ。","かんがえかたはひとによってさまざまだ。","Ways of thinking vary depending on the person."]]},
+{id:"GI42","lv":4,"l":0,"ik":8,"src":"iko","t":"対比","jp":"「Nとして・Nについて・Nによって」の整理","en":"as (a role) / about (a topic) / depending on","ja":"留学生として日本に来た。","kn":"りゅうがくせいとしてにほんにきた。","ee":"I came to Japan as an international student.","n":"として = in the role of. について = about. によって = depending on (or \"by\" — L6, L10). Swap in \"as\", \"about\", \"depending on\": only one will fit.","xs":[["日本の文化について話しました。","にほんのぶんかについてはなしました。","I talked about Japanese culture."],["季節によって、景色が変わる。","きせつによって、けしきがかわる。","The scenery changes depending on the season."]]},
+{id:"GI43","lv":4,"l":0,"ik":9,"src":"iko","t":"文型","jp":"〜にともなって","en":"along with ～ (one change brings another)","ja":"働く女性が増えるにともなって、男性の育児も増えてきた。","kn":"はたらくじょせいがふえるにともなって、だんせいのいくじもふえてきた。","ee":"Along with working women increasing, men's childcare has also been increasing.","n":"Both halves are CHANGES: 人が増えるにともなって、店も増えた. Formal and written; in conversation 〜につれて or 〜と一緒に.","xs":[["町が大きくなるにともなって、交通も便利になった。","まちがおおきくなるにともなって、こうつうもべんりになった。","Along with the town getting bigger, transportation also became convenient."]]},
+{id:"GI44","lv":4,"l":0,"ik":9,"src":"iko","t":"文型","jp":"接続詞［つまり・一方］","en":"in other words / on the other hand","ja":"彼は毎日料理も掃除もする。つまり、家事を全部しているのだ。","kn":"かれはまいにちりょうりもそうじもする。つまり、かじをぜんぶしているのだ。","ee":"He does both cooking and cleaning every day. In other words, he is doing all the housework.","n":"つまり restates in short (\"in other words, so\"). 一方 sets a contrasting fact beside the first — essays, reports, graph descriptions.","xs":[["夫は朝早く出かける。一方、妻は夜遅くまで働いている。","おっとはあさはやくでかける。いっぽう、つまはよるおそくまではたらいている。","The husband goes out early in the morning. On the other hand, the wife works until late at night."]]},
+{id:"GI45","lv":4,"l":0,"ik":9,"src":"iko","t":"文型","jp":"Na／Nである","en":"is (written style of だ)","ja":"家事は家族みんなの仕事である。","kn":"かじはかぞくみんなのしごとである。","ee":"Housework is the whole family's job.","n":"Essays and reports: 学生だ → 学生である, 必要だ → 必要である. Never with い-adjectives (✗高いである — just 高い).","xs":[["子育てには、父親の協力も必要である。","こそだてには、ちちおやのきょうりょくもひつようである。","In raising children, the father's cooperation is also necessary."]]},
+{id:"GI46","lv":4,"l":0,"ik":9,"src":"iko","t":"動詞形","jp":"使役受身","en":"was made to ～ (against your will)","ja":"子どものころ、毎日ピアノを練習させられた。","kn":"こどものころ、まいにちピアノをれんしゅうさせられた。","ee":"When I was a child, I was made to practice piano every day.","n":"Causative + passive: 行かせる → 行かせられる. Group I usually shortens: 行かされる, 飲まされる (but 話させられる — no short form for す-verbs). The feeling is always \"I didn't want to\".","xs":[["部長にお酒を飲まされた。","ぶちょうにおさけをのまされた。","I was made to drink alcohol by the department manager."]]},
+{id:"GI47","lv":4,"l":0,"ik":9,"src":"iko","t":"対比","jp":"「受身・使役・使役受身」の整理","en":"was ～ed / made (someone) ～ / was made to ～","ja":"母にしかられた。","kn":"ははにしかられた。","ee":"I was scolded by my mother.","n":"受身: 母にしかられた (I was scolded by Mom). 使役: 母は私に掃除させた (Mom made me clean). 使役受身: 母に掃除させられた (I was made to clean by Mom). The unwilling person is the subject of 使役受身.","xs":[["母は私に部屋を掃除させた。","はははわたしにへやをそうじさせた。","My mother made me clean my room."],["私は母に部屋を掃除させられた。","わたしはははにへやをそうじさせられた。","I was made to clean my room by my mother."]]},
+{id:"GI48","lv":4,"l":0,"ik":9,"src":"iko","t":"文型","jp":"Vてほしいものだ","en":"one would like (people) to ～ (a public wish)","ja":"男性にも、もっと家事をしてほしいものだ。","kn":"だんせいにも、もっとかじをしてほしいものだ。","ee":"One would like men, too, to do more housework.","n":"Not aimed at one person: a wish addressed to society, in opinion pieces and speeches. ものだ lifts plain てほしい into a general hope.","xs":[["子どもが安全に遊べる町になってほしいものだ。","こどもがあんぜんにあそべるまちになってほしいものだ。","One would like it to become a town where children can play safely."]]},
+{id:"GI49","lv":4,"l":0,"ik":10,"src":"iko","t":"文型","jp":"Nによって（手段）","en":"by means of N / through N (written)","ja":"問題は話し合いによって解決した。","kn":"もんだいははなしあいによってかいけつした。","ee":"The problem was resolved through discussion.","n":"The written \"by\": 話し合いによって解決した. In speech, で does the job. The book's third によって — L6 maker, L8 \"depending on\", L10 means.","xs":[["インターネットによって、世界中の人と話せるようになった。","インターネットによって、せかいじゅうのひととはなせるようになった。","Through the internet, we came to be able to talk with people all over the world."]]},
+{id:"GI50","lv":4,"l":0,"ik":10,"src":"iko","t":"文型","jp":"Vる／Nの代わりに","en":"instead of ～","ja":"漢字の代わりに、ひらがなで書いてもいいですか。","kn":"かんじのかわりに、ひらがなでかいてもいいですか。","ee":"Is it all right if I write in hiragana instead of kanji?","n":"Replacement: コーヒーの代わりにお茶. With a verb in dictionary form: 電話する代わりにメールを送る.","xs":[["電話する代わりに、メールを送った。","でんわするかわりに、メールをおくった。","Instead of phoning, I sent an email."]]},
+{id:"GI51","lv":4,"l":0,"ik":10,"src":"iko","t":"文型","jp":"Vてくる・Vていく（方向）","en":"～ and come (toward me) / ～ and go (away)","ja":"犬がこっちへ走ってきた。","kn":"いぬがこっちへはしってきた。","ee":"The dog came running this way.","n":"SPACE, not time: 走ってくる = comes running toward the speaker; 飛んでいく = flies off. (Book L4 is the TIME version: てきた up to now, ていく from now on.)","xs":[["鳥が海のほうへ飛んでいった。","とりがうみのほうへとんでいった。","The bird flew off toward the sea."]]},
+{id:"GI52","lv":4,"l":0,"ik":10,"src":"iko","t":"文型","jp":"Vるべきだ","en":"should ～ (a duty or principle)","ja":"約束は守るべきだ。","kn":"やくそくはまもるべきだ。","ee":"Promises should be kept.","n":"Stronger than ほうがいい: a principle, not advice. する → すべき (するべき too). Negative: べきではない. Aimed at a person it can sound preachy.","xs":[["目上の人には敬語を使うべきだ。","めうえのひとにはけいごをつかうべきだ。","One should use keigo with people above you."]]},
+{id:"GI53","lv":4,"l":0,"ik":10,"src":"iko","t":"敬語","jp":"「敬語」の整理","en":"尊敬語 raise them · 謙譲語 lower me · 丁寧語 です・ます","ja":"先生はもうお帰りになりました。","kn":"せんせいはもうおかえりになりました。","ee":"The teacher has already returned home. (honorific)","n":"尊敬語 raises the OTHER person's action (いらっしゃる, 召し上がる, お〜になる). 謙譲語 lowers YOUR action toward them (参る, いただく, お〜する). 丁寧語 is just です・ます. The classic slip: ✗先生がお待ちします.","xs":[["明日、私からお電話します。","あした、わたしからおでんわします。","Tomorrow, I will (humbly) phone you."],["何を召し上がりますか。","なにをめしあがりますか。","What will you eat? (honorific)"]]},
+{id:"GI54","lv":4,"l":0,"ik":10,"src":"iko","t":"文型","jp":"Vナイずに","en":"without ～ing (written ないで)","ja":"朝ごはんを食べずに、家を出た。","kn":"あさごはんをたべずに、いえをでた。","ee":"I left home without eating breakfast.","n":"Formal ないで: 食べないで → 食べずに. する → せずに (✗しずに). Same meaning as L34's ないで.","xs":[["辞書を使わずに、新聞を読んでみた。","じしょをつかわずに、しんぶんをよんでみた。","I tried reading the newspaper without using a dictionary."]]}
+];
+
 /* =====================================================================
    口ドリル sentence bank — みんなの日本語 初級I (初級II follows DRILL_D)
    {l: lesson, t: pattern, ja: sentence, kn: kana for TTS, en: English cue}
@@ -2940,6 +3004,111 @@ const DRILL_F=[
 {l:50,t:"謙譲語",ja:"駅までご案内します。",kn:"えきまでごあんないします。",en:"To the station, I'll humbly guide you."},
 {l:50,t:"謙譲語",ja:"田中はただいま出かけております。",kn:"たなかはただいまでかけております。",en:"Tanaka is out right now. (humble, about my own colleague)"}
 ];
+/* 口ドリル — 中級へ行こう (added 2026-11-29): 10 per book lesson, stored as l 51–60. Built by iko/ikodrill.py from
+   iko/iko_drill.txt: vocab ≤ Minna 初級 + JLPT N3 + 行こう words up to the lesson; cues contain no Japanese. */
+const DRILL_IK=[
+{l:51,t:"〜といえば",ja:"夏といえば、花火ですね。",kn:"なつといえば、はなびですね。",en:"Speaking of summer, it's fireworks, isn't it."},
+{l:51,t:"〜といえば",ja:"鎌倉といえば、何を思い出しますか。",kn:"かまくらといえば、なにをおもいだしますか。",en:"Speaking of Kamakura, what do you think of?"},
+{l:51,t:"数量＋も",ja:"コーヒーを一日に五杯も飲みます。",kn:"コーヒーをいちにちにごはいものみます。",en:"I drink as many as five cups of coffee a day."},
+{l:51,t:"数量＋も",ja:"駅まで一時間もかかりました。",kn:"えきまでいちじかんもかかりました。",en:"It took a whole hour to the station."},
+{l:51,t:"〜は〜こと、〜ことだ",ja:"この店のいいところは、安いこと、速いことです。",kn:"このみせのいいところは、やすいこと、はやいことです。",en:"This shop's good points are that it's cheap and that it's fast."},
+{l:51,t:"〜は〜こと、〜ことだ",ja:"問題は、カロリーが高いことです。",kn:"もんだいは、カロリーがたかいことです。",en:"The problem is that the calories are high."},
+{l:51,t:"Vマス始める",ja:"雨が降り始めました。",kn:"あめがふりはじめました。",en:"Rain started falling."},
+{l:51,t:"Vマス始める",ja:"先週から、日本語の新聞を読み始めました。",kn:"せんしゅうから、にほんごのしんぶんをよみはじめました。",en:"Since last week, I started reading Japanese newspapers."},
+{l:51,t:"Vマス終わる",ja:"この本はもう読み終わりました。",kn:"このほんはもうよみおわりました。",en:"This book — I already finished reading it."},
+{l:51,t:"Vマス終わる",ja:"ご飯を食べ終わったら、出かけましょう。",kn:"ごはんをたべおわったら、でかけましょう。",en:"Once we finish eating, let's go out."},
+{l:52,t:"〜のでしょうか",ja:"すみません、このバスは駅へ行くのでしょうか。",kn:"すみません、このバスはえきへいくのでしょうか。",en:"Excuse me, might this bus go to the station?"},
+{l:52,t:"〜のでしょうか",ja:"避難場所はどこなのでしょうか。",kn:"ひなんばしょはどこなのでしょうか。",en:"Where might the evacuation site be?"},
+{l:52,t:"自動詞・他動詞",ja:"地震で、棚から皿が落ちました。",kn:"じしんで、たなからさらがおちました。",en:"Because of the earthquake, plates fell from the shelf."},
+{l:52,t:"自動詞・他動詞",ja:"揺れたら、まずガスコンロの火を消してください。",kn:"ゆれたら、まずガスコンロのひをけしてください。",en:"If it shakes, first please turn off the flame of the gas stove."},
+{l:52,t:"V(よ)うとしても",ja:"寝ようとしても、なかなか眠れません。",kn:"ねようとしても、なかなかねむれません。",en:"Even when I try to sleep, I just can't fall asleep."},
+{l:52,t:"V(よ)うとしても",ja:"名前を思い出そうとしても、思い出せません。",kn:"なまえをおもいだそうとしても、おもいだせません。",en:"Even when I try to remember the name, I can't remember it."},
+{l:52,t:"〜のは〜だ",ja:"大切なのは、慌てないことです。",kn:"たいせつなのは、あわてないことです。",en:"What is important is not panicking."},
+{l:52,t:"〜のは〜だ",ja:"一番困ったのは、電話がつながらないことでした。",kn:"いちばんこまったのは、でんわがつながらないことでした。",en:"What troubled me most was that the phone wouldn't connect."},
+{l:52,t:"〜てある／〜ておく",ja:"水と食料は、もう用意してあります。",kn:"みずとしょくりょうは、もうよういしてあります。",en:"The water and food have already been prepared (and left that way)."},
+{l:52,t:"〜てある／〜ておく",ja:"家族の連絡方法を決めておきましょう。",kn:"かぞくのれんらくほうほうをきめておきましょう。",en:"Let's decide on the family's way of getting in touch in advance."},
+{l:53,t:"ようなN",ja:"子どもが喜ぶようなプレゼントはありませんか。",kn:"こどもがよろこぶようなプレゼントはありませんか。",en:"Isn't there the kind of present children get happy about?"},
+{l:53,t:"ようなN",ja:"だれでも作れるような料理を教えてください。",kn:"だれでもつくれるようなりょうりをおしえてください。",en:"Please teach me the kind of dish anyone can make."},
+{l:53,t:"〜てばかりいる",ja:"弟はゲームをしてばかりいます。",kn:"おとうとはゲームをしてばかりいます。",en:"My younger brother does nothing but play games."},
+{l:53,t:"〜てばかりいる",ja:"休みの日は、寝てばかりいました。",kn:"やすみのひは、ねてばかりいました。",en:"On my days off, I did nothing but sleep."},
+{l:53,t:"〜たがる",ja:"子どもはスマホを欲しがっています。",kn:"こどもはスマホをほしがっています。",en:"The child is showing that he wants a smartphone."},
+{l:53,t:"〜たがる",ja:"娘は歯医者に行きたがりません。",kn:"むすめははいしゃにいきたがりません。",en:"My daughter doesn't show that she wants to go to the dentist."},
+{l:53,t:"ついVてしまう",ja:"つい高い物を買ってしまいました。",kn:"ついたかいものをかってしまいました。",en:"I ended up buying something expensive without meaning to."},
+{l:53,t:"〜のは〜からだ",ja:"遅れたのは、道が込んでいたからです。",kn:"おくれたのは、みちがこんでいたからです。",en:"The reason I was late is because the road was crowded."},
+{l:53,t:"Nのように",ja:"今日は夏のように暑いですね。",kn:"きょうはなつのようにあついですね。",en:"Today is hot like summer, isn't it."},
+{l:53,t:"Nのような",ja:"この子は王様のようです。",kn:"このこはおうさまのようです。",en:"This child is like a king."},
+{l:54,t:"〜てきた",ja:"日本に来る旅行者が増えてきました。",kn:"にほんにくるりょこうしゃがふえてきました。",en:"Travelers coming to Japan have been increasing."},
+{l:54,t:"〜ていく",ja:"これからも日本語を勉強していきます。",kn:"これからもにほんごをべんきょうしていきます。",en:"From now on, too, I'll go on studying Japanese."},
+{l:54,t:"表で見ると",ja:"この表で見ると、旅行者の数が年々増えていることがわかります。",kn:"このひょうでみると、りょこうしゃのかずがねんねんふえていることがわかります。",en:"Looking at this table, we can see that the number of travelers is increasing year by year."},
+{l:54,t:"表で見ると",ja:"グラフで見ると、若い人が減っていることがわかります。",kn:"グラフでみると、わかいひとがへっていることがわかります。",en:"Looking at the graph, we can see that young people are decreasing."},
+{l:54,t:"N1のようなN2",ja:"すしのような日本料理が好きです。",kn:"すしのようなにほんりょうりがすきです。",en:"I like Japanese food such as sushi."},
+{l:54,t:"N1のようなN2",ja:"京都のような古い町に住みたいです。",kn:"きょうとのようなふるいまちにすみたいです。",en:"I want to live in an old town such as Kyoto."},
+{l:54,t:"XはYほど〜ない",ja:"鎌倉は東京ほど込んでいません。",kn:"かまくらはとうきょうほどこんでいません。",en:"Kamakura is not as crowded as Tokyo."},
+{l:54,t:"XはYほど〜ない",ja:"今年の冬は去年ほど寒くないです。",kn:"ことしのふゆはきょねんほどさむくないです。",en:"This year's winter is not as cold as last year's."},
+{l:54,t:"比較",ja:"電車のほうがバスより速いです。",kn:"でんしゃのほうがバスよりはやいです。",en:"The train is faster than the bus."},
+{l:54,t:"比較",ja:"日本の都市の中で、どこが一番好きですか。",kn:"にほんのとしのなかで、どこがいちばんすきですか。",en:"Among Japan's cities, where do you like best?"},
+{l:55,t:"〜さ",ja:"睡眠の大切さがわかりました。",kn:"すいみんのたいせつさがわかりました。",en:"I understood the importance of sleep."},
+{l:55,t:"〜さ",ja:"この箱の重さはどのくらいですか。",kn:"このはこのおもさはどのくらいですか。",en:"What is about the weight of this box?"},
+{l:55,t:"連用中止",ja:"朝起き、顔を洗い、会社へ行きます。",kn:"あさおき、かおをあらい、かいしゃへいきます。",en:"I get up in the morning, wash my face, and go to work."},
+{l:55,t:"連用中止",ja:"この部屋は広く、明るいです。",kn:"このへやはひろく、あかるいです。",en:"This room is spacious and bright."},
+{l:55,t:"〜ものだ",ja:"子どもはよく寝るものです。",kn:"こどもはよくねるものです。",en:"Children sleep a lot — that's how it is."},
+{l:55,t:"〜ものだ",ja:"旅行の前の日は、眠れないものです。",kn:"りょこうのまえのひは、ねむれないものです。",en:"The day before a trip, you can't sleep — that's how it is."},
+{l:55,t:"もの・こと",ja:"何か飲むものはありますか。",kn:"なにかのむものはありますか。",en:"Is there something to drink?"},
+{l:55,t:"もの・こと",ja:"毎日運動することが大切です。",kn:"まいにちうんどうすることがたいせつです。",en:"Exercising every day is important."},
+{l:55,t:"〜ということだ",ja:"天気予報によると、明日は雨が降るということです。",kn:"てんきよほうによると、あしたはあめがふるということです。",en:"According to the weather forecast, I hear that rain will fall tomorrow."},
+{l:55,t:"〜ということだ",ja:"この電車は十分遅れるということです。",kn:"このでんしゃはじゅっぷんおくれるということです。",en:"I hear that this train will be ten minutes late."},
+{l:56,t:"Nによって（受身）",ja:"この小説は、有名な作家によって書かれました。",kn:"このしょうせつは、ゆうめいなさっかによってかかれました。",en:"This novel was written by a famous writer."},
+{l:56,t:"Nによって（受身）",ja:"インスタントラーメンは日本人によって発明されました。",kn:"インスタントラーメンはにほんじんによってはつめいされました。",en:"Instant ramen was invented by a Japanese person."},
+{l:56,t:"〜ため（原因）",ja:"大雨のため、電車が止まっています。",kn:"おおあめのため、でんしゃがとまっています。",en:"Due to the heavy rain, the trains are stopped."},
+{l:56,t:"〜ため（原因）",ja:"事故のため、道が込んでいます。",kn:"じこのため、みちがこんでいます。",en:"Due to an accident, the road is crowded."},
+{l:56,t:"〜ため（目的）",ja:"日本語を勉強するために、日本に来ました。",kn:"にほんごをべんきょうするために、にほんにきました。",en:"In order to study Japanese, I came to Japan."},
+{l:56,t:"〜ため（目的）",ja:"健康のために、毎日歩いています。",kn:"けんこうのために、まいにちあるいています。",en:"For my health, I walk every day."},
+{l:56,t:"〜まま",ja:"電気をつけたまま寝てしまいました。",kn:"でんきをつけたままねてしまいました。",en:"I ended up sleeping with the light left on."},
+{l:56,t:"〜まま",ja:"靴をはいたまま入らないでください。",kn:"くつをはいたままはいらないでください。",en:"Please don't come in with your shoes still on."},
+{l:56,t:"〜まま",ja:"窓を開けたまま出かけてしまいました。",kn:"まどをあけたままでかけてしまいました。",en:"I ended up going out with the window left open."},
+{l:56,t:"当時",ja:"当時、この町には駅がありませんでした。",kn:"とうじ、このまちにはえきがありませんでした。",en:"At that time, this town had no station."},
+{l:57,t:"Vたものだ",ja:"子どものころ、よくこの海で泳いだものです。",kn:"こどものころ、よくこのうみでおよいだものです。",en:"When I was a child, I often used to swim in this sea."},
+{l:57,t:"Vたものだ",ja:"昔は、物を大切に使ったものです。",kn:"むかしは、ものをたいせつにつかったものです。",en:"In the old days, people used to use things with care."},
+{l:57,t:"〜として",ja:"古い着物をバッグとして使っています。",kn:"ふるいきものをバッグとしてつかっています。",en:"I'm using an old kimono as a bag."},
+{l:57,t:"〜として",ja:"彼は通訳として会議に出ました。",kn:"かれはつうやくとしてかいぎにでました。",en:"He attended the meeting as an interpreter."},
+{l:57,t:"〜といっても",ja:"旅行といっても、一泊だけです。",kn:"りょこうといっても、いっぱくだけです。",en:"Although I say \"trip\", it's only one night."},
+{l:57,t:"V1よりV2ほうが",ja:"捨てるより、直して使うほうがいいです。",kn:"すてるより、なおしてつかうほうがいいです。",en:"Repairing and using it is better than throwing it away."},
+{l:57,t:"〜なら",ja:"古い家具なら、フリーマーケットで売ったらどうですか。",kn:"ふるいかぐなら、フリーマーケットでうったらどうですか。",en:"If it's old furniture (we're talking about), how about selling it at a flea market?"},
+{l:57,t:"なら・と・ば・たら",ja:"このボタンを押すと、ドアが開きます。",kn:"このボタンをおすと、ドアがあきます。",en:"When you push this button, the door opens."},
+{l:57,t:"〜てほしい",ja:"みんなにごみを分けてほしいです。",kn:"みんなにごみをわけてほしいです。",en:"I want everyone to separate the garbage."},
+{l:57,t:"〜ないでほしい",ja:"夜遅く洗濯しないでほしいです。",kn:"よるおそくせんたくしないでほしいです。",en:"I want (you) not to do laundry late at night."},
+{l:58,t:"〜あいだ",ja:"話を聞いているあいだ、ずっとうなずいていました。",kn:"はなしをきいているあいだ、ずっとうなずいていました。",en:"The whole time I was listening to the story, I kept nodding."},
+{l:58,t:"〜あいだに",ja:"留守のあいだに、荷物が届きました。",kn:"るすのあいだに、にもつがとどきました。",en:"While I was out, a package arrived."},
+{l:58,t:"〜わけではない",ja:"話を聞いていないわけではありません。",kn:"はなしをきいていないわけではありません。",en:"It's not that I'm not listening to the story."},
+{l:58,t:"〜わけではない",ja:"日本料理が嫌いなわけではありません。",kn:"にほんりょうりがきらいなわけではありません。",en:"It's not that I dislike Japanese food."},
+{l:58,t:"〜ことがある",ja:"朝ごはんを食べないことがあります。",kn:"あさごはんをたべないことがあります。",en:"Sometimes I don't eat breakfast."},
+{l:58,t:"〜ことがある",ja:"この電車は遅れることがあります。",kn:"このでんしゃはおくれることがあります。",en:"This train is sometimes late."},
+{l:58,t:"V1まで、V2",ja:"雨がやむまで、ここで待ちましょう。",kn:"あめがやむまで、ここでまちましょう。",en:"Let's wait here until the rain stops."},
+{l:58,t:"V1まで、V2",ja:"相手が話し終わるまで、黙って聞きました。",kn:"あいてがはなしおわるまで、だまってききました。",en:"I listened silently until the other person finished speaking."},
+{l:58,t:"Nによって（違う）",ja:"あいづちの打ち方は、国によって違います。",kn:"あいづちのうちかたは、くにによってちがいます。",en:"The way of giving aizuchi differs depending on the country."},
+{l:58,t:"Nによって（違う）",ja:"考え方は人によってさまざまです。",kn:"かんがえかたはひとによってさまざまです。",en:"Ways of thinking vary depending on the person."},
+{l:59,t:"〜にともなって",ja:"町が大きくなるにともなって、店も増えました。",kn:"まちがおおきくなるにともなって、みせもふえました。",en:"Along with the town getting bigger, shops also increased."},
+{l:59,t:"〜にともなって",ja:"働く女性が増えるにともなって、共働きの家庭も増えました。",kn:"はたらくじょせいがふえるにともなって、ともばたらきのかていもふえました。",en:"Along with working women increasing, households where both work also increased."},
+{l:59,t:"つまり",ja:"彼は料理も掃除もします。つまり、家事を全部しているんです。",kn:"かれはりょうりもそうじもします。つまり、かじをぜんぶしているんです。",en:"He does cooking and cleaning too. In other words, it's that he's doing all the housework."},
+{l:59,t:"一方",ja:"夫は朝早く出かけます。一方、妻は夜遅くまで働いています。",kn:"おっとはあさはやくでかけます。いっぽう、つまはよるおそくまではたらいています。",en:"The husband goes out early in the morning. On the other hand, the wife works until late at night."},
+{l:59,t:"〜である",ja:"家事は家族みんなの仕事である。",kn:"かじはかぞくみんなのしごとである。",en:"Housework is the whole family's job."},
+{l:59,t:"使役受身",ja:"子どものころ、毎日ピアノを練習させられました。",kn:"こどものころ、まいにちピアノをれんしゅうさせられました。",en:"When I was a child, I was made to practice piano every day."},
+{l:59,t:"使役受身",ja:"部長にお酒を飲まされました。",kn:"ぶちょうにおさけをのまされました。",en:"I was made to drink alcohol by the department manager."},
+{l:59,t:"使役受身",ja:"母に部屋を掃除させられました。",kn:"ははにへやをそうじさせられました。",en:"I was made to clean my room by my mother."},
+{l:59,t:"受身・使役",ja:"母は私に部屋を掃除させました。",kn:"はははわたしにへやをそうじさせました。",en:"My mother made me clean my room."},
+{l:59,t:"〜てほしいものだ",ja:"男性にも、もっと家事をしてほしいものです。",kn:"だんせいにも、もっとかじをしてほしいものです。",en:"One would like men, too, to do more housework."},
+{l:60,t:"Nによって（手段）",ja:"問題は話し合いによって解決しました。",kn:"もんだいははなしあいによってかいけつしました。",en:"The problem was resolved through discussion."},
+{l:60,t:"Nの代わりに",ja:"コーヒーの代わりに、お茶を飲みます。",kn:"コーヒーのかわりに、おちゃをのみます。",en:"Instead of coffee, I drink tea."},
+{l:60,t:"Vる代わりに",ja:"電話する代わりに、メールを送りました。",kn:"でんわするかわりに、メールをおくりました。",en:"Instead of phoning, I sent an email."},
+{l:60,t:"〜てくる（方向）",ja:"犬がこっちへ走ってきました。",kn:"いぬがこっちへはしってきました。",en:"The dog came running this way."},
+{l:60,t:"〜ていく（方向）",ja:"鳥が海のほうへ飛んでいきました。",kn:"とりがうみのほうへとんでいきました。",en:"The bird flew off toward the sea."},
+{l:60,t:"〜べきだ",ja:"約束は守るべきです。",kn:"やくそくはまもるべきです。",en:"Promises should be kept."},
+{l:60,t:"〜べきだ",ja:"目上の人には敬語を使うべきです。",kn:"めうえのひとにはけいごをつかうべきです。",en:"One should use keigo with people above you."},
+{l:60,t:"敬語",ja:"先生はもうお帰りになりました。",kn:"せんせいはもうおかえりになりました。",en:"The teacher has already returned home. (honorific)"},
+{l:60,t:"敬語",ja:"明日、私からお電話します。",kn:"あした、わたしからおでんわします。",en:"Tomorrow, I will humbly phone you."},
+{l:60,t:"Vずに",ja:"朝ごはんを食べずに、家を出ました。",kn:"あさごはんをたべずに、いえをでました。",en:"I left home without eating breakfast."}
+];
+
 /* =====================================================================
    試験の糸 — non-SRS cram flashcards.
    Sister app to 文型の糸 (which owns the spaced-repetition side).
@@ -2965,6 +3134,11 @@ function toggleStar(k){ if(S.star[k]) delete S.star[k]; else S.star[k]=1; save()
 /* ================= data ================= */
 const WORDS = WORDS_RAW.map(s=>{ const [w,r,m,l,n] = s.split("|");
   return { w, r, m, l: l?+l:null, n: n?+n:null }; });
+/* 中級へ行こう overlay: tag words we already have, append the rest (WORDS_RAW stays an untouched mirror) */
+IKO_RAW.forEach(s=>{const[w,r,m,ik]=s.split("|");
+  const hit=WORDS.find(x=>x.w===w&&x.r===r)||WORDS.find(x=>x.w===w&&!x.ik);
+  if(hit) hit.ik=+ik; else WORDS.push({w,r,m,l:null,n:null,ik:+ik});});
+
 
 const VERBS = VERBS_RAW.map(s=>{ const [w,r,m,g,l,p] = s.split("|");
   return { w, r, m, g:+g, l:+l, p: p||"" }; });
@@ -2975,9 +3149,9 @@ VERBS.forEach(v => (BYREAD[v.r] ??= []).push(v));
 VERBS.forEach(v => { v.trap = BYREAD[v.r].length > 1; });
 
 /* adverbs slot in by level + 課 (stable sort keeps every original card's order) */
-const GRAM = [].concat(GRAM_S1, GRAM_S2, GRAM_CH, GRAM_ADV)
+const GRAM = [].concat(GRAM_S1, GRAM_S2, GRAM_CH, GRAM_ADV, GRAM_IK)
   .map((g,i)=>[g,i]).sort((a,b)=>a[0].lv-b[0].lv || a[0].l-b[0].l || a[1]-b[1]).map(x=>x[0]);
-const DRILL = [].concat(DRILL_A, DRILL_B, DRILL_C, DRILL_D, DRILL_E, DRILL_F);
+const DRILL = [].concat(DRILL_A, DRILL_B, DRILL_C, DRILL_D, DRILL_E, DRILL_F, DRILL_IK);
 
 /* ================= conjugation ================= */
 const U_OF={"い":"う","き":"く","ぎ":"ぐ","し":"す","ち":"つ","に":"ぬ","び":"ぶ","み":"む","り":"る"};
@@ -3252,16 +3426,18 @@ function paintPill(){
 /* =====================================================================
    語彙 — vocabulary
    ===================================================================== */
-const VF = { s1:false, s2:false, n:new Set(), lr:null, lrText:"", q:"", sort:"lesson", star:false };
+const VF = { s1:false, s2:false, ik:false, n:new Set(), lr:null, lrText:"", q:"", sort:"lesson", star:false };
 function vocabPass(w){
   if(VF.star) return starred("V:"+w.w+"|"+w.r);
-  const any = VF.s1 || VF.s2 || VF.n.size || VF.lr;
+  const any = VF.s1 || VF.s2 || VF.ik || VF.n.size || VF.lr;
   if(!any) return false;
   const inR = !VF.lr || inRanges(w.l, VF.lr);
   if(VF.s1 && w.l>=1  && w.l<=25 && inR) return true;
   if(VF.s2 && w.l>=26 && w.l<=50 && inR) return true;
+  /* 行こう chip: with no 初級 chip on, the 課 box means BOOK lessons 1–10 */
+  if(VF.ik && w.ik && (!VF.lr || VF.s1 || VF.s2 || inRanges(w.ik, VF.lr))) return true;
   if(w.n && VF.n.has(w.n) && (!VF.lr || inR)) return true;
-  if(VF.lr && !VF.s1 && !VF.s2 && !VF.n.size && inRanges(w.l, VF.lr)) return true;
+  if(VF.lr && !VF.s1 && !VF.s2 && !VF.ik && !VF.n.size && inRanges(w.l, VF.lr)) return true;
   return false;
 }
 function vocabSel(){
@@ -3276,7 +3452,7 @@ function vocabSel(){
 function renderVocab(){
   const m = $("#main");
   const SHO = RB("初級","しょきゅう");
-  const lv = [{labelH:SHO+"I（L1–25）"+E("beginner I"),k:"s1"},{labelH:SHO+"II（L26–50）"+E("beginner II"),k:"s2"}];
+  const lv = [{labelH:SHO+"I（L1–25）"+E("beginner I"),k:"s1"},{labelH:SHO+"II（L26–50）"+E("beginner II"),k:"s2"},{labelH:RB("中級","ちゅうきゅう")+"へ"+RB("行","い")+"こう（1–10）"+E("bridge textbook"),k:"ik"}];
   const ns = [5,4,3,2,1];
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Pick a slice of the word list, then flip through it. Nothing here is scheduled — it's a cram pile, not a queue.</p>
@@ -3328,7 +3504,7 @@ function paintVocab(){
     const k = "V:"+w.w+"|"+w.r;
     return `<div class="lrow"><div class="lft">
       <div class="lj">${esc(w.w)}</div><div class="lk">${esc(w.r)}</div><div class="lm">${esc(w.m)}</div></div>
-      <div class="rgt"><div>${w.l?`<span class="tag">L${w.l}</span>`:""}${w.n?`<span class="tag">N${w.n}</span>`:""}</div>
+      <div class="rgt"><div>${w.l?`<span class="tag">L${w.l}</span>`:""}${w.ik?`<span class="tag">行こう${w.ik}</span>`:""}${w.n?`<span class="tag">N${w.n}</span>`:""}</div>
       <div><button class="mini" data-say="${esc(w.r)}">▶</button>
       <button class="star ${starred(k)?"on":""}" data-star="${esc(k)}">★</button></div></div></div>`; }).join("")
     + (sel.length>300 ? `<div class="count">…showing the first 300. All ${sel.length} go into the flashcards.</div>` : "");
@@ -3342,7 +3518,7 @@ function wireRows(root){
 function vocabCards(sel){
   const dir = S.cfg.vdir;
   return sel.map(w => {
-    const tags = (w.l?`L${w.l}`:"") + (w.l&&w.n?" · ":"") + (w.n?`N${w.n}`:"");
+    const tags = [w.l?`L${w.l}`:"", w.ik?`行こう${w.ik}`:"", w.n?`N${w.n}`:""].filter(Boolean).join(" · ");
     return dir==="ja"
       ? { key:"V:"+w.w+"|"+w.r, cueH:RB("日本語","にほんご")+" → "+RB("意味","いみ"),
           front:w.w, frontEn:false, sub:tags, ans:w.m, ansEn:true, kana:w.r,
@@ -3509,7 +3685,8 @@ function gramPass(g){
   if(GF.star) return starred("G:"+g.id);
   if(GF.lv.size && !GF.lv.has(g.lv)) return false;
   if(GF.t.size && !GF.t.has(g.t)) return false;
-  if(GF.lr && !inRanges(g.l, GF.lr)) return false;
+  /* 中級へ行こう cards (lv 4) carry their book lesson in ik: with only that chip on, the 課 box means book lessons 1–10 */
+  if(GF.lr && !inRanges(g.ik && GF.lv.size===1 && GF.lv.has(4) ? g.ik : g.l, GF.lr)) return false;
   return true;
 }
 function gramSel(){
@@ -3525,12 +3702,13 @@ function gramSel(){
 function renderGram(){
   const m = $("#main");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
-  <p class="hint">Patterns, and the contrasts that decide test questions. Every card carries an example and a note on what trips people up — 副詞 (adverb) cards carry three examples, because adverbs stick in context.</p>
+  <p class="hint">Patterns, and the contrasts that decide test questions. Every card carries an example and a note on what trips people up — 副詞 (adverb) cards carry three examples, because adverbs stick in context. 中級へ行こう = all 55 headings of that book, by its lessons 1–10 (round-up 整理 cards show three contrasting examples).</p>
   <div class="sec">レベル${ES("textbook level")}</div>
   <div class="chips" id="g-lv">
     <button class="chip ${GF.lv.has(1)?"on":""}" data-l="1">${RB("初級","しょきゅう")}I${E("beginner I")}</button>
     <button class="chip ${GF.lv.has(2)?"on":""}" data-l="2">${RB("初級","しょきゅう")}II${E("beginner II")}</button>
     <button class="chip ${GF.lv.has(3)?"on":""}" data-l="3">${RB("中級","ちゅうきゅう")}・JLPT${E("intermediate")}</button>
+    <button class="chip ${GF.lv.has(4)?"on":""}" data-l="4">${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう${E("the bridge textbook, L1–10")}</button>
     <button class="chip warn ${GF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button></div>
   <div class="sec">タイプ${ES("type")}</div>
   <div class="chips" id="g-t">${GTAGS_META.map(g=>`<button class="chip sm two ${GF.t.has(g[0])?"on":""}" data-t="${g[0]}">${RB(g[0],g[1])}${E(g[2])}</button>`).join("")}</div>
@@ -3573,7 +3751,7 @@ function paintGram(){
       <div class="lj">${esc(g.jp)}<span class="tag">${esc(g.t)}</span>${g.xs&&g.xs.length?`<span class="tag">${RB("例文","れいぶん")} ${g.xs.length+1}</span>`:""}</div>
       <div class="lm">${esc(g.en)}</div>
       <div class="lk" style="margin-top:5px;font-family:'Shippori Mincho B1',serif;font-size:14px;color:var(--dim)">${esc(g.ja)}</div></div>
-      <div class="rgt"><div>${g.l?`<span class="tag">L${g.l}</span>`:`<span class="tag">中級</span>`}</div>
+      <div class="rgt"><div>${g.ik?`<span class="tag">行こう${g.ik}</span>`:g.l?`<span class="tag">L${g.l}</span>`:`<span class="tag">中級</span>`}</div>
       <div><button class="mini" data-say="${esc(g.kn)}">▶</button>
       <button class="star ${starred(k)?"on":""}" data-star="${esc(k)}">★</button></div></div></div>`; }).join("");
   wireRows(l);
@@ -3581,7 +3759,7 @@ function paintGram(){
 function gramCards(sel){
   const dir = S.cfg.gdir;
   return sel.map(g => {
-    const cueH = esc(g.t) + (g.l ? `　L${g.l}` : `　${RB("中級","ちゅうきゅう")}`);
+    const cueH = esc(g.t) + (g.ik ? `　${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ${g.ik}${RB("課","か")}` : g.l ? `　L${g.l}` : `　${RB("中級","ちゅうきゅう")}`);
     return dir==="jp"
       ? { key:"G:"+g.id, cueH, front:g.jp, frontEn:false, sub:"", ans:g.en, ansEn:true,
           kana:"", sf:"", sb:g.kn, ex:{ja:g.ja, kn:g.kn, en:g.ee}, xs:g.xs, note:g.n }
@@ -3750,9 +3928,15 @@ function renderDrill(){
     <button class="chip sm" data-r="36-40">L36–40</button>
     <button class="chip sm" data-r="41-45">L41–45</button>
     <button class="chip sm" data-r="46-50">L46–50</button>
+  </div>
+  <div class="chips" id="d-quick3" style="margin-top:7px">
+    <button class="chip sm" data-r="51-60">${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ぜんぶ${E("bridge textbook — box: 51–60 = book L1–10")}</button>
+    <button class="chip sm" data-r="51-53">行こう 1–3</button>
+    <button class="chip sm" data-r="54-56">行こう 4–6</button>
+    <button class="chip sm" data-r="57-60">行こう 7–10</button>
     <button class="chip sm warn ${DF.star?"on":""}" data-star="1">★ キープだけ${E("starred only")}</button>
   </div>
-  <input type="text" id="d-lr" placeholder="課（か） e.g. 16-20, 33" value="${esc(DF.lrText)}" style="margin-top:9px">
+  <input type="text" id="d-lr" placeholder="課（か） e.g. 16-20, 33 ・ 51–60 = 行こう" value="${esc(DF.lrText)}" style="margin-top:9px">
   <div class="sec">${RB("文型","ぶんけい")}（${RB("選","えら")}ばなければ${RB("全部","ぜんぶ")}）${ES("patterns — none picked = all")}</div>
   <div class="chips" id="d-t">${tags.map(t=>
     `<button class="chip sm ${DF.t.has(t)?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")
@@ -3791,12 +3975,12 @@ function renderDrill(){
   <div class="list" id="d-list"></div>`;
   $("#d-gap").value = String(DF.gap);
   $("#d-twice").value = DF.twice ? "1" : "0";
-  document.querySelectorAll("#d-quick button, #d-quick2 button").forEach(b => b.onclick = ()=>{
+  document.querySelectorAll("#d-quick button, #d-quick2 button, #d-quick3 button").forEach(b => b.onclick = ()=>{
     dPaused = false; dList = []; dIdx = 0;
     if(b.dataset.star){ DF.star = !DF.star; }
-    else { DF.lrText = b.dataset.r; DF.lr = parseRanges(b.dataset.r, 50); DF.t = new Set(); DF.star = false; }
+    else { DF.lrText = b.dataset.r; DF.lr = parseRanges(b.dataset.r, 60); DF.t = new Set(); DF.star = false; }
     renderDrill(); });
-  $("#d-lr").oninput = e => { DF.lrText = e.target.value; DF.lr = parseRanges(e.target.value, 50);
+  $("#d-lr").oninput = e => { DF.lrText = e.target.value; DF.lr = parseRanges(e.target.value, 60);
     DF.t = new Set(); dPaused = false; dList = []; dIdx = 0; renderDrill(); $("#d-lr").focus(); };
   $("#d-t").querySelectorAll("button").forEach(b => b.onclick = ()=>{
     const t = b.dataset.t; DF.t.has(t) ? DF.t.delete(t) : DF.t.add(t); dPaused = false; dList = []; dIdx = 0; renderDrill(); });
@@ -3838,7 +4022,7 @@ function paintDrill(){
   const byL = {};
   sel.forEach(c => (byL[c.l] ??= []).push(c));
   l.innerHTML = Object.keys(byL).sort((a,b)=>a-b).map(k =>
-    `<div class="sec">${RB("第","だい")}${k}${RB("課","か")}</div>` + byL[k].map(c =>
+    `<div class="sec">${k>50 ? `${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ${k-50}${RB("課","か")}` : `${RB("第","だい")}${k}${RB("課","か")}`}</div>` + byL[k].map(c =>
       `<div class="lrow"><div class="lft">
         <div class="lj" style="font-size:16px">${esc(c.ja)}</div>
         <div class="lk">${esc(c.kn)}</div>
@@ -4001,7 +4185,7 @@ function renderSettings(){
     separate key. Use this before a test; use 文型の糸 to actually remember things.<br><br>
     語彙 mirrors the word list from <b>漢字の糸</b> — ${WORDS.length.toLocaleString()} words,
     Minna I &amp; II plus JLPT N5–N1. 動詞 covers ${VERBS.length} Minna verbs with
-    hand-checked conjugation groups. 文法 holds ${GRAM.length} patterns. 口ドリル has ${DRILL.length} speaking sentences across Minna 初級 I &amp; II (L1–50), each checked so it uses nothing taught after its own 課.<br><br>
+    hand-checked conjugation groups. 文法 holds ${GRAM.length} patterns. 口ドリル has ${DRILL.length} speaking sentences across Minna 初級 I &amp; II (L1–50) plus 中級へ行こう 1–10, each checked so it uses nothing taught after its own 課.<br><br>
     <b>Note on 中級 vocabulary:</b> the word list carries 課 tags only for
     Minna 初級 I &amp; II (L1–50). Chuukyuu vocabulary isn't lesson-tagged
     anywhere in the data, so for that range use the JLPT chips — N3 and N2
@@ -4085,7 +4269,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.11.29-1";
+(function(){var APPV="2026.11.29-4";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
