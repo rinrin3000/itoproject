@@ -40,40 +40,42 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 <body>
 <h1>糸<b>。</b></h1>
 <div class="sub">ARLIN ・ NIHONGO ・ THREADS</div>
+<div class="sub" style="margin-top:6px;letter-spacing:.06em">みんなの日本語 初級 → 中級へ行こう → JLPT</div>
 
 <div class="wrap">
 <div class="bx" style="margin-bottom:13px">
   <button id="newbie" style="width:100%;text-align:left;border-radius:10px">🔰 はじめての方へ — new here? where to start</button>
   <div class="note" id="newbox" style="display:none;margin-top:10px">
-    Everything follows the <b>Minna no Nihongo</b> textbook lesson by lesson (初級 = beginner, L1–50).<br>
+    Everything follows the <b>Minna no Nihongo</b> textbook lesson by lesson (初級 = beginner, L1–50), then <b>中級へ行こう</b>.<br>
     1. <b>語彙の糸 words</b> — open 一覧, pick the lesson you're on, tap ＋ and 追加. Review every day.<br>
     2. <b>文型の糸 patterns</b> — a few sentence patterns a day. Say each one out loud before you reveal it.<br>
     3. <b>読解の糸 reading</b> — set the slider to your lesson; every story stays inside what you've learned.<br>
     4. <b>試験の糸 cram</b> — the week before a test. No schedule, nothing to fall behind on.<br>
     5. <b>漢字の糸 kanji</b> — look up any kanji or word and see what it connects to.<br><br>
+    <b>Finished Minna 初級?</b> Every app carries on with <b>中級へ行こう</b> (the bridge textbook many classes use next, lessons 1–10) — look for the 行こう chips and levels. After that come JLPT-based 中級 tiers.<br><br>
     The small grey English under the buttons can be switched off in each app's 設定 (settings) → 英語ラベル once you don't need it.
     🔊 No sound on an iPhone? Check Silent Mode first, then 設定 → 🩺 チェック in any app.
   </div>
 </div>
 <a class="app" href="kanji-web.html">
   <div class="jj">漢字<b>の</b>糸</div>
-  <div class="dd">2,001 kanji ・ 7,319 words ・ Minna I &amp; II + JLPT N5–N1. Look up, filter, follow the threads.</div>
+  <div class="dd">2,001 kanji ・ 7,405 words ・ Minna 初級 I &amp; II, 中級へ行こう and JLPT N5–N1. Look up, filter by textbook lesson or JLPT level, follow the threads.</div>
 </a>
 <a class="app" href="bunkei-no-ito.html">
   <div class="jj">文型<b>の</b>糸</div>
-  <div class="dd">Anchor-sentence SRS ・ re-thread the slot ・ hands-free 型ドリル with gaps for speaking.</div>
+  <div class="dd">Anchor-sentence SRS ・ 181 sentence patterns from Minna 初級 through 中級へ行こう, plus everyday set phrases ・ re-thread the slot ・ hands-free 型ドリル with gaps for speaking.</div>
 </a>
 <a class="app" href="goi-no-ito.html">
   <div class="jj">語彙<b>の</b>糸</div>
-  <div class="dd">Word SRS for every Minna 初級 word, L1–50 ・ you choose what goes in: sort each word 🌳 ○ △ and add it — no daily quota ・ textbook meanings, example sentences with audio ・ フラッシュ cram mode with shuffle and a 苦手 list.</div>
+  <div class="dd">Word SRS for every Minna 初級 word (L1–50) and the 中級へ行こう word lists (lessons 1–10) ・ you choose what goes in: sort each word 🌳 ○ △ and add it — no daily quota ・ textbook meanings, example sentences with audio ・ フラッシュ cram mode with shuffle and a 苦手 list.</div>
 </a>
 <a class="app" href="shiken-no-ito.html">
   <div class="jj">試験<b>の</b>糸</div>
-  <div class="dd">Cram flashcards, no schedule ・ words, grammar, every Minna verb in all its forms, and a Pimsleur-style speaking drill. Filter by 課, JLPT level or verb group.</div>
+  <div class="dd">Cram flashcards, no schedule ・ words, 208 grammar points, every Minna verb in all its forms, and 655 Pimsleur-style speaking drills — Minna 初級 through 中級へ行こう. Filter by 課, book lesson, JLPT level or verb group.</div>
 </a>
 <a class="app" href="dokkai-no-ito.html">
   <div class="jj">読解<b>の</b>糸</div>
-  <div class="dd">Leveled reading ・ original stories that never step past the Minna lesson you're on ・ furigana on tap, read aloud from any sentence, ★ words and phrases, 🔖 bookmarks.</div>
+  <div class="dd">Leveled reading ・ 71 original stories that never step past the lesson you're on — Minna L5–50, 中級へ行こう 1–10, then JLPT N3 / N2 tiers ・ furigana on tap, read aloud from any sentence, ★ words and phrases, 🔖 bookmarks.</div>
 </a>
 
 <div class="sec">バックアップ BACKUP</div>
@@ -208,7 +210,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.11.29-1";
+(function(){var APPV="2026.11.29-2";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
