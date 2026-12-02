@@ -2683,11 +2683,12 @@ function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math
    right TWICE in a row (the second check ~8 cards later) before it's cleared. A word you get
    right first time is cleared at once. Misses also feed 苦手 (and a clean pass eases it). */
 const FSET={src:"all",kind:"all",n:0};
+const flv=()=>{const v=S.cfg.flv;return Array.isArray(v)&&v.length?v:["s","n"];};   /* フラッシュ: 追加したレベル multi-select */
 let F=null;
 function flashPool(){const lo=Math.min(S.cfg.flo,S.cfg.fhi),hi=Math.max(S.cfg.flo,S.cfg.fhi);
   return W.filter(w=>(FSET.src==="mine"?w.u:inRange(w,lo,hi))&&shown(w)
     &&(FSET.kind==="all"||(FSET.kind==="adj"?(w.t==="い"||w.t==="な"):FSET.kind==="other"?!["動","い","な","表"].includes(w.t):w.t===FSET.kind))
-    &&(FSET.src==="all"||FSET.src==="mine"||(FSET.src==="added"&&added(w.id))||(FSET.src==="star"&&S.star[w.id])||(FSET.src==="nigate"&&(nigate(w.id)||S.star[w.id]))||(FSET.src==="shaky"&&famOf(w.id)==="s")));}
+    &&(FSET.src==="all"||FSET.src==="mine"||(FSET.src==="added"&&added(w.id))||(FSET.src==="star"&&S.star[w.id])||(FSET.src==="nigate"&&(nigate(w.id)||S.star[w.id]))||(FSET.src==="lv"&&flv().includes(famOf(w.id)))));}
 function renderFlash(){pill();const m=$("#main");
   if(F&&F.q.length){flashCard();return;}
   const pool=flashPool(), ng=W.filter(w=>nigate(w.id)).length, ns=Object.keys(S.star).length;
@@ -2695,11 +2696,13 @@ function renderFlash(){pill();const m=$("#main");
   <p class="hint">Cram mode: pick a slice, shuffle, flip fast. Misses come back a few cards later until you get them twice in a row. Your 今日の復習 schedule isn't touched.</p>
   <div class="box">
     <div class="controls"><label>課${ES("lessons")}</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="f-lo" min="1" max="60" value="${S.cfg.flo}"> – <input type="number" inputmode="numeric" pattern="[0-9]*" id="f-hi" min="1" max="60" value="${S.cfg.fhi}"></div>
-    <div class="chips" id="f-src">${[["all","ぜんぶ","all words"],["added","追加済み","added to SRS"],["shaky",`△ うろ覚え ${W.filter(w=>famOf(w.id)==="s").length}`,"added as shaky"],["nigate",`✗ 苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`,"missed lately + starred"],["star",`★ ${ns}`,"starred"],["mine",`マイ ${myWords().length}`,"my own cards (any 課)"]].map(([k,v,e])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <div class="chips" id="f-src">${[["all","ぜんぶ","all words"],["added","追加済み","added to SRS"],["lv",`追加したレベル ${flv().map(k=>FAMX[k][0]).join("")}`,"by how you added them"],["nigate",`✗ 苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`,"missed lately + starred"],["star",`★ ${ns}`,"starred"],["mine",`マイ ${myWords().length}`,"my own cards (any 課)"]].map(([k,v,e])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
     <div class="hint" style="font-size:11.5px;margin:2px 0 8px">${{all:"Every word in the 課 range.",added:"Words in the 課 range that are in your SRS.",
-      shaky:"Words you sorted as △ うろ覚え (shaky) in 一覧 when you added them.",
+      lv:"Words by how YOU sorted them when you added them in 一覧 — pick one or several. △ + ＋ is a good shaky-words pile. (It's the sort you chose, not how well you know them today.)",
       nigate:"苦手 = words you've got wrong lately — もう一回 in 今日の復習 or ✗ in フラッシュ. Each correct answer takes one off the count; at zero the word leaves the list. Plus every ★ word.",
       star:"Words you've starred ☆ on a card.",mine:"Your own マイカード, whatever the 課 range."}[FSET.src]||""}</div>
+    ${FSET.src==="lv"?`<div class="chips" id="f-lv" style="margin-bottom:8px">${["w","m","s","n","q"].map(k=>{const c=W.filter(w=>shown(w)&&famOf(w.id)===k).length;
+      return (k==="q"&&!c)?"":`<button class="chip ${flv().includes(k)?"on":""}" data-lv="${k}">${FAMX[k][0]} ${FAMX[k][1]} ${c}${E(FAMX[k][2])}</button>`}).join("")}</div>`:""}
     <div class="chips" id="f-kind">${[["all","全種類","all kinds"],["動","動詞","verbs"],["adj","形容詞","adjectives"],["表","表現","expressions"],["other","名詞など","nouns etc."]].map(([k,v,e])=>`<button class="chip ${FSET.kind===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
     <div class="controls"><label>向き${ES("direction")}</label><select id="f-dir"><option value="je" ${S.cfg.fdir==="je"?"selected":""}>日→英${OE("read")}</option><option value="ej" ${S.cfg.fdir==="ej"?"selected":""}>英→日${OE("say")}</option><option value="mix" ${S.cfg.fdir==="mix"?"selected":""}>まぜる${OE("mixed")}</option></select>
       <label>枚数${ES("how many")}</label><select id="f-n">${[[0,"ぜんぶ"+OE("all")],[20,"20"],[50,"50"],[100,"100"]].map(([v,l])=>`<option value="${v}" ${FSET.n==v?"selected":""}>${l}</option>`).join("")}</select></div>
@@ -2709,6 +2712,9 @@ function renderFlash(){pill();const m=$("#main");
   $("#f-lo").onchange=()=>{S.cfg.flo=num("#f-lo",1);save();renderFlash();};
   $("#f-hi").onchange=()=>{S.cfg.fhi=num("#f-hi",50);save();renderFlash();};
   document.querySelectorAll("#f-src .chip").forEach(b=>b.onclick=()=>{FSET.src=b.dataset.v;renderFlash();});
+  document.querySelectorAll("#f-lv .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.lv,v=flv().slice(),i=v.indexOf(k);
+    if(i>=0){if(v.length>1)v.splice(i,1);}else v.push(k);   /* at least one level stays on */
+    S.cfg.flv=v;save();renderFlash();});
   document.querySelectorAll("#f-kind .chip").forEach(b=>b.onclick=()=>{FSET.kind=b.dataset.v;renderFlash();});
   $("#f-dir").onchange=e=>{S.cfg.fdir=e.target.value;save();};
   $("#f-n").onchange=e=>{FSET.n=+e.target.value;};
@@ -2979,7 +2985,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.02-3";
+(function(){var APPV="2026.12.02-4";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
