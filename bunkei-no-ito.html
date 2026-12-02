@@ -369,7 +369,6 @@ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="Mac
 const TTSLOG=[];
 function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
 function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
-audioSessionPlayback();
 function ttsDiagHTML(){
   let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
   const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
@@ -380,7 +379,7 @@ function ttsDiagHTML(){
    +row("voices:",vs.length+" total ・ "+ja.length+" Japanese")
    +row("using:",(JV?JV.name:"<b style='color:var(--akane)'>none</b>")+" / "+(EV?EV.name:"—"))
    +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
-   +row("unlocked by a tap:",unlocked?"yes":"not yet — tap anything")
+   +row("audio claimed:",unlocked?"yes":"not yet — happens on the first ▶ (scrolling never touches your music)")
    +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
    +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
 function unlock(){if(unlocked)return;
@@ -390,11 +389,10 @@ function unlock(){if(unlocked)return;
     const u=new SpeechSynthesisUtterance("。");u.volume=0;u.lang="ja-JP";
     speechSynthesis.speak(u);unlocked=true;ttsNote("unlocked (tap)");
   }catch(e){}}
-/* touchstart is NOT a user gesture for audio on iOS — touchend / click are. */
-["touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
-/* coming back from the background (lock screen, app switch) can leave iOS speech wedged:
-   re-arm so the next tap primes it again */
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){unlocked=false;audioSessionPlayback();}});
+/* 2026-12-02: NO page-wide priming. Priming on every touchend (= the end of every scroll) took
+   iOS's non-mixable "playback" audio session and paused Spotify / Music. Audio is claimed only
+   when something is actually spoken: speak() runs inside the tap; drill/reader starts call unlock(). */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")unlocked=false;});
 window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
 function speak(text,jp=true,rate=0.92,_retry=false){
   const myToken=++speakToken;
@@ -427,6 +425,7 @@ function speak(text,jp=true,rate=0.92,_retry=false){
             setTimeout(()=>speak(text,jp,1.0,true).then(res),IOS?400:160);}
         },IOS?2600:1400);
         const kick=setInterval(()=>{try{speechSynthesis.resume()}catch(e){}},2500);
+        audioSessionPlayback();unlocked=true;   /* only now: real speech */
         speechSynthesis.speak(u);
         setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}},120);
       };
@@ -658,7 +657,7 @@ setTab("rev");
    dies on "already been declared". Own sessionStorage key so a version string
    set by a sibling app can never mask an update here.
    Same origin either way, so localStorage/SRS progress is untouched. */
-(function(){var APPV="2026.11.29-2";
+(function(){var APPV="2026.12.02-1";
 try{if(sessionStorage.getItem("itoUpdBunkei")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
