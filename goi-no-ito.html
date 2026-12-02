@@ -100,6 +100,15 @@ input[type=number]{width:70px}
 .seg button.on.s-s{background:var(--kuchiba);color:var(--ink)}
 .seg button.on.s-n{background:var(--thread);color:var(--ink)}
 .seg button.on.s-x{background:var(--akane);color:var(--ink)}
+/* 2026-12-02b: tinted = what an added word was added as; bright = a pending change */
+.seg button.was{color:var(--thread)}
+.seg button.was.s-w{background:rgba(125,156,201,.30)}.seg button.was.s-m{background:rgba(147,176,107,.30)}
+.seg button.was.s-s{background:rgba(201,179,112,.30)}.seg button.was.s-n{background:rgba(232,224,206,.22)}
+.famrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.famrow button{background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:12.5px;padding:5px 11px;border-radius:999px}
+.famrow button.on{border-color:var(--akane);color:var(--akane)}
+.famrow .zero{opacity:.45}
+.fam-w{color:var(--ai)}.fam-m{color:var(--moegi)}.fam-s{color:var(--kuchiba)}.fam-n,.fam-q{color:var(--thread)}
 .chip.full{border-color:var(--moegi)}.chip.part{border-style:dashed;border-color:var(--moegi)}.chip.pend{border-color:var(--kuchiba);color:var(--kuchiba)}
 .bars .stk{flex:1;display:flex;flex-direction:column-reverse;height:100%;background:none}
 .bars .stk i{display:block;background:var(--ai);border-radius:2px 2px 0 0}
@@ -2438,8 +2447,8 @@ function planAdds(){
     if(!FAM[f])return;
     const F=FAM[f], age=(N-BY[id].l)*P+Math.random()*P, a=BY[id].u?0:Math.min(1,age/maxAge);   /* マイカード: as if just met */
     const d=F.lo+(F.hi-F.lo)*(0.1+0.9*a)*(0.8+0.2*Math.random());
-    plan[id]={due:d,e:F.e};
-    plan[EK(id)]={due:Math.max(1,d*0.6*(0.85+0.15*Math.random())),e:F.e};});   /* saying it is harder than reading it */
+    plan[id]={due:d,e:F.e,f};
+    plan[EK(id)]={due:Math.max(1,d*0.6*(0.85+0.15*Math.random())),e:F.e,f};});   /* saying it is harder than reading it */
   /* leveling against reviews you already have */
   const loadMap={}, t0=eod()-DAY;
   for(const id in S.cards){const w0=wid(id);if(plan[id]||rm.includes(w0)||fresh.includes(w0))continue;
@@ -2451,9 +2460,9 @@ function planAdds(){
   return{plan,rm,fresh,n:pend.length,base,N};
 }
 function applyAdds(p){const t=now(),t0=eod()-DAY;
-  for(const id in p.plan){const c=p.plan[id];S.cards[id]={iv:c.iv,e:c.e,r:1,due:t0+c.due*DAY,at:t,imp:1};}
+  for(const id in p.plan){const c=p.plan[id];S.cards[id]={iv:c.iv,e:c.e,r:1,due:t0+c.due*DAY,at:t,imp:1,f:c.f};}
   /* ＋ new: 日→英 today, 英→日 from tomorrow (meet the word before producing it) */
-  p.fresh.forEach(id=>{S.cards[id]={iv:0,e:2.4,r:0,due:t,at:t};S.cards[EK(id)]={iv:0,e:2.4,r:0,due:eod()+1,at:t};});
+  p.fresh.forEach(id=>{S.cards[id]={iv:0,e:2.4,r:0,due:t,at:t,f:"n"};S.cards[EK(id)]={iv:0,e:2.4,r:0,due:eod()+1,at:t,f:"n"};});
   p.rm.forEach(id=>{delete S.cards[id];delete S.cards[EK(id)];});
   S.sort={};save();}
 function histo(p,days){const h=new Array(days).fill(0).map(()=>[0,0]);
@@ -2678,7 +2687,7 @@ let F=null;
 function flashPool(){const lo=Math.min(S.cfg.flo,S.cfg.fhi),hi=Math.max(S.cfg.flo,S.cfg.fhi);
   return W.filter(w=>(FSET.src==="mine"?w.u:inRange(w,lo,hi))&&shown(w)
     &&(FSET.kind==="all"||(FSET.kind==="adj"?(w.t==="い"||w.t==="な"):FSET.kind==="other"?!["動","い","な","表"].includes(w.t):w.t===FSET.kind))
-    &&(FSET.src==="all"||FSET.src==="mine"||(FSET.src==="added"&&added(w.id))||(FSET.src==="star"&&S.star[w.id])||(FSET.src==="nigate"&&(nigate(w.id)||S.star[w.id]))));}
+    &&(FSET.src==="all"||FSET.src==="mine"||(FSET.src==="added"&&added(w.id))||(FSET.src==="star"&&S.star[w.id])||(FSET.src==="nigate"&&(nigate(w.id)||S.star[w.id]))||(FSET.src==="shaky"&&famOf(w.id)==="s")));}
 function renderFlash(){pill();const m=$("#main");
   if(F&&F.q.length){flashCard();return;}
   const pool=flashPool(), ng=W.filter(w=>nigate(w.id)).length, ns=Object.keys(S.star).length;
@@ -2686,7 +2695,11 @@ function renderFlash(){pill();const m=$("#main");
   <p class="hint">Cram mode: pick a slice, shuffle, flip fast. Misses come back a few cards later until you get them twice in a row. Your 今日の復習 schedule isn't touched.</p>
   <div class="box">
     <div class="controls"><label>課${ES("lessons")}</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="f-lo" min="1" max="60" value="${S.cfg.flo}"> – <input type="number" inputmode="numeric" pattern="[0-9]*" id="f-hi" min="1" max="60" value="${S.cfg.fhi}"></div>
-    <div class="chips" id="f-src">${[["all","ぜんぶ","all words"],["added","追加済み","added to SRS"],["nigate",`苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`,"weak + starred"],["star",`★ ${ns}`,"starred"],["mine",`マイ ${myWords().length}`,"my own cards (any 課)"]].map(([k,v,e])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <div class="chips" id="f-src">${[["all","ぜんぶ","all words"],["added","追加済み","added to SRS"],["shaky",`△ うろ覚え ${W.filter(w=>famOf(w.id)==="s").length}`,"added as shaky"],["nigate",`✗ 苦手+★ ${W.filter(w=>nigate(w.id)||S.star[w.id]).length}`,"missed lately + starred"],["star",`★ ${ns}`,"starred"],["mine",`マイ ${myWords().length}`,"my own cards (any 課)"]].map(([k,v,e])=>`<button class="chip ${FSET.src===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <div class="hint" style="font-size:11.5px;margin:2px 0 8px">${{all:"Every word in the 課 range.",added:"Words in the 課 range that are in your SRS.",
+      shaky:"Words you sorted as △ うろ覚え (shaky) in 一覧 when you added them.",
+      nigate:"苦手 = words you've got wrong lately — もう一回 in 今日の復習 or ✗ in フラッシュ. Each correct answer takes one off the count; at zero the word leaves the list. Plus every ★ word.",
+      star:"Words you've starred ☆ on a card.",mine:"Your own マイカード, whatever the 課 range."}[FSET.src]||""}</div>
     <div class="chips" id="f-kind">${[["all","全種類","all kinds"],["動","動詞","verbs"],["adj","形容詞","adjectives"],["表","表現","expressions"],["other","名詞など","nouns etc."]].map(([k,v,e])=>`<button class="chip ${FSET.kind===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
     <div class="controls"><label>向き${ES("direction")}</label><select id="f-dir"><option value="je" ${S.cfg.fdir==="je"?"selected":""}>日→英${OE("read")}</option><option value="ej" ${S.cfg.fdir==="ej"?"selected":""}>英→日${OE("say")}</option><option value="mix" ${S.cfg.fdir==="mix"?"selected":""}>まぜる${OE("mixed")}</option></select>
       <label>枚数${ES("how many")}</label><select id="f-n">${[[0,"ぜんぶ"+OE("all")],[20,"20"],[50,"50"],[100,"100"]].map(([v,l])=>`<option value="${v}" ${FSET.n==v?"selected":""}>${l}</option>`).join("")}</select></div>
@@ -2739,13 +2752,16 @@ function flashEnd(quit){const m=$("#main"),miss=Object.keys(F.missed).filter(id=
   F={q:[],need:{},missed:F.missed,done:F.done,total:F.total};}
 
 /* ================= LIST = sorting & adding ================= */
-let listL=1,listQ="";
+let listL=1,listQ="",listF=null,listInc=false;
 function renderList(){pill();const m=$("#main");
   m.innerHTML=`
   <div class="controls"><input id="l-q" placeholder="検索 search (かな・漢字・English)" style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px" value="${esc(listQ)}"></div>
   <div class="chips" id="l-les">${Array.from({length:50},(_,i)=>i+1).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">${l}</button>`).join("")}</div>
   <div class="hint" style="margin-top:10px;font-size:11.5px">中級へ行こう${ES("the bridge textbook — book lessons 1–10 (dictionary-form verbs, as the book lists them)")}</div>
   <div class="chips" id="l-ik">${Array.from({length:10},(_,i)=>i+51).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">行${l-50}</button>`).join("")}</div>
+  <div class="hint" style="margin-top:12px;font-size:12px">追加済みをレベル別に${ES("everything you've added, by level — all lessons")}</div>
+  <div class="chips" id="l-lv" style="margin-top:6px">${(()=>{const n={w:0,m:0,s:0,n:0,q:0};W.forEach(w=>{if(shown(w)){const f=famOf(w.id);if(f)n[f]++;}});
+    return ["w","m","s","n","q"].filter(k=>k!=="q"||n.q).map(k=>`<button class="chip ${listL===-1&&listF===k?"on":""}" data-lv="${k}">${FAMX[k][0]} ${FAMX[k][1]} ${n[k]}${E(FAMX[k][2])}</button>`).join("")})()}</div>
   <div class="chips" id="l-my" style="margin-top:8px"><button class="chip ${listL===MY&&!listQ?"on":""} ${lessonDot(MY)}" data-l="0">✏️ マイカード ${myWords().length}${E("my own cards — make your own")}</button></div>
   <details class="box" style="margin-top:10px"><summary class="hint" style="color:var(--thread)">まとめて仕分け — sort a range of lessons at once</summary>
     <div class="controls"><label>第</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="r-a" min="1" max="60" value="1"> – <input type="number" inputmode="numeric" pattern="[0-9]*" id="r-b" min="1" max="60" value="10"><label>課</label>
@@ -2754,7 +2770,9 @@ function renderList(){pill();const m=$("#main");
     <div class="hint" style="font-size:11px;margin-top:6px">51–60 = 中級へ行こう 1–10. Only words you haven't added or sorted yet are changed. Then open single lessons to tap the exceptions, and press 追加 at the bottom.</div></details>
   <div id="l-body"></div>${storeNote()}`;
   $("#l-q").oninput=e=>{listQ=e.target.value.trim();paintList();};
-  document.querySelectorAll("#l-les .chip,#l-ik .chip,#l-my .chip").forEach(b=>b.onclick=()=>{listL=+b.dataset.l;listQ="";$("#l-q").value="";renderList();});
+  document.querySelectorAll("#l-les .chip,#l-ik .chip,#l-my .chip").forEach(b=>b.onclick=()=>{listL=+b.dataset.l;listQ="";listF=null;listInc=false;$("#l-q").value="";renderList();});
+  document.querySelectorAll("#l-lv .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.lv;
+    if(listL===-1&&listF===k){listL=1;listF=null;}else{listL=-1;listF=k;}listQ="";listInc=false;$("#l-q").value="";renderList();});
   $("#r-go").onclick=()=>{const a=Math.max(1,Math.min(MAXL,+$("#r-a").value||1)),b=Math.max(1,Math.min(MAXL,+$("#r-b").value||1)),f=$("#r-f").value;
     let n=0;W.forEach(w=>{if(!inRange(w,Math.min(a,b),Math.max(a,b))||!shown(w))return;
       if(f==="clear"){if(S.sort[w.id]){delete S.sort[w.id];n++;}return;}
@@ -2764,29 +2782,58 @@ function renderList(){pill();const m=$("#main");
 function lessonDot(l){const ws=W.filter(w=>inLes(w,l)&&shown(w));
   if(ws.some(w=>S.sort[w.id]))return "pend";if(ws.length&&ws.every(w=>added(w.id)))return "full";if(ws.some(w=>added(w.id)))return "part";return "";}
 function when(c){return c.due<=eod()?"今日":Math.ceil((c.due-eod())/DAY)+"日後"}
-function statusTxt(id){return [[id,"読"],[EK(id),"言"]].filter(([k])=>st(k)).map(([k,l])=>{const c=st(k),sg=stage(c);
-  return `${l} <span class="st${sg}">${STAGE[sg]}</span> ${when(c)}`}).join(" ・ ")}
-function sortBtns(id){const cur=S.sort[id];
-  return `<span class="seg">${SORTS.map(([k,ic])=>`<button data-s="${k}" data-id="${id}" class="${cur===k?"on":""} s-${k}">${ic}</button>`).join("")}</span>`}
+/* What was this word added as? (2026-12-02b) Cards added from now on carry f. Older cards: an
+   unreviewed import still has imp + its band's exact ease; an unseen ＋ card has r===0. Anything
+   reviewed before f existed can't be told apart (○ and ＋ both sit at ease 2.4) → "?" — never guessed. */
+const FAMX={w:["🌳","しっかり","know it well"],m:["○","だいたい","mostly know it"],s:["△","うろ覚え","shaky"],n:["＋","新しく","learning as new"],q:["?","不明","added before this was recorded"]};
+function famOf(id){const c=st(id)||st(EK(id));if(!c)return null;
+  if(c.f&&FAMX[c.f])return c.f;
+  if(c.r===0)return "n";
+  if(c.imp){for(const k in FAM)if(Math.abs(c.e-FAM[k].e)<0.01)return k;}
+  return "q";}
+function famTxt(id){const f=famOf(id);if(!f)return "";const x=FAMX[f];
+  return `<b class="fam-${f}">${x[0]} ${x[1]}</b>${ES(f==="q"?x[2]:"added as: "+x[2])}`}
+function statusTxt(id){const parts=[[id,"読"],[EK(id),"言"]].filter(([k])=>st(k)).map(([k,l])=>{const c=st(k),sg=stage(c);
+  return `${l} <span class="st${sg}">${when(c)}</span>`});   /* timing only — the 🌳 stage icon read like the 🌳 choice */
+  return [famTxt(id)].concat(parts).filter(Boolean).join(" ・ ")}
+function sortBtns(id){const cur=S.sort[id], was=cur?null:famOf(id);
+  return `<span class="seg">${SORTS.map(([k,ic])=>`<button data-s="${k}" data-id="${id}" class="${cur===k?"on":""}${was===k?" was":""} s-${k}">${ic}</button>`).join("")}</span>`}
 function paintList(){
   const qq=listQ.toLowerCase();
-  const ws=listQ?W.filter(w=>shown(w)&&((w.k+w.r+w.g).toLowerCase().includes(qq))).slice(0,120):W.filter(w=>inLes(w,listL)&&shown(w));
-  const nAdded=ws.filter(w=>added(w.id)).length;
-  const head=listQ?`<div class="note">${ws.length} hits${ws.length>=120?" (first 120)":""}</div>`:listL===MY?
+  const ALL=listL===-1&&!listQ;   /* 追加済みをレベル別に: every added word, all lessons */
+  const all=listQ?W.filter(w=>shown(w)&&((w.k+w.r+w.g).toLowerCase().includes(qq))).slice(0,120):ALL?W.filter(w=>shown(w)&&added(w.id)):W.filter(w=>inLes(w,listL)&&shown(w));
+  const nAdded=all.filter(w=>added(w.id)).length;
+  /* breakdown of what this lesson's words were added as; tap one to show only those (2026-12-02b) */
+  const cnt={w:0,m:0,s:0,n:0,q:0,u:0};all.forEach(w=>{const f=famOf(w.id);cnt[f||"u"]++;});
+  if(listF&&!cnt[listF]&&!ALL)listF=null;
+  const ws=listF?all.filter(w=>(famOf(w.id)||"u")===listF):ALL?[]:all;
+  const famRow=`<div class="famrow">${["w","m","s","n","q","u"].filter(k=>(k!=="q"||cnt.q)&&!(k==="u"&&ALL)).map(k=>{const x=k==="u"?["・","未追加","not added"]:FAMX[k];
+    return `<button data-fam="${k}" class="${listF===k?"on":""} ${cnt[k]?"":"zero"}">${x[0]} ${x[1]} <b>${cnt[k]}</b>${E(x[2])}</button>`}).join("")}</div>
+    ${listF?`<div class="hint" style="font-size:11px;margin-top:4px">Showing only ${FAMX[listF]?FAMX[listF][1]:"未追加"} — tap it again to show all.</div>`:""}`;
+  const head=listQ?`<div class="note">${ws.length} hits${ws.length>=120?" (first 120)":""}</div>`:ALL?
+   `<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">${listF?FAMX[listF][0]+" "+FAMX[listF][1]:"追加済み"}</b> <span class="hint">${ws.length} words, all lessons</span>
+    ${famRow}
+    <div class="hint" style="font-size:11px;margin-top:8px">Every word you've added at this level, in lesson order. Re-sort any of them with its buttons (it gets rescheduled when you press 追加). ${FAMX.q[0]} = added before the app recorded your choice.</div></div>`:listL===MY?
    `<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">マイカード</b> <span class="hint">${ws.length} cards ・ ${nAdded} added</span>
     <div class="controls"><button class="go" id="my-new">＋ 新しいカード${E("make a card")}</button></div>
+    ${ws.length?famRow:""}
     <div class="hint" style="font-size:11px;margin-top:8px">${ws.length?"Tap a card to see, edit or delete it. The 🌳 ○ △ ＋ ✕ buttons work like in any lesson.":"Words from class, signs, shows — anything not in the lists. A new card goes straight into 今日の復習 as ＋ new (読む today, 言う from tomorrow), with the same two-direction SRS as every other word."}</div></div>`:
-   `<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">${isIk(listL)?"中級へ行こう "+(listL-50)+"課":"第"+listL+"課"}</b> <span class="hint">${ws.length} words ・ ${nAdded} added</span>
-    <div class="hint" style="margin-top:8px">まだ追加していない語をまとめて: <span style="font-size:11px">(sets every word not yet added)</span></div>
+   `<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">${isIk(listL)?"中級へ行こう "+(listL-50)+"課":"第"+listL+"課"}</b> <span class="hint">${all.length} words ・ ${nAdded} added</span>
+    ${famRow}
+    <div class="hint" style="margin-top:10px">${listInc?"この課の語をぜんぶまとめて:":"まだ追加していない語をまとめて:"} <span style="font-size:11px">(${listInc?"sets every word"+(listF?" shown":"")+", added ones too — they get rescheduled":"sets every word not yet added"+(listF?" that's shown":"")})</span></div>
     <div class="controls">${SORTS.map(([k,ic])=>`<button data-all="${k}">${ic} ${k==="x"?"消す":FAM[k]?FAM[k].lab:"新"}${E(FAM_EN[k])}</button>`).join("")}</div>
-    <div class="hint" style="font-size:11px;margin-top:6px">🌳 しっかり ・ ○ だいたい ・ △ うろ覚え ・ ＋ learn as new ・ ✕ clear (on an added word: remove it). Tap a word itself for its card. Nothing changes until you press 追加.</div></div>`;
+    ${nAdded?`<label class="hint" style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" id="l-inc" ${listInc?"checked":""}> 追加済みの語も変える${ES("also re-sort words already added")}</label>`:""}
+    <div class="hint" style="font-size:11px;margin-top:6px">🌳 しっかり ・ ○ だいたい ・ △ うろ覚え ・ ＋ learn as new ・ ✕ clear (on an added word: remove it). A tinted button = what an added word was added as; a bright one = a change waiting for 追加. Re-sorting an added word reschedules it. Tap a word itself for its card. Nothing changes until you press 追加.</div></div>`;
   $("#l-body").innerHTML=head+ws.map(w=>{
-    const meta=added(w.id)?statusTxt(w.id)+(nigate(w.id)?" ・ 苦手":""):"";
+    const meta=(ALL||listQ?`<span class="st0">${lesLab(w.l)}</span> ・ `:"")+(added(w.id)?statusTxt(w.id)+(nigate(w.id)?" ・ 苦手":""):"");
     return `<div class="brow lrow"><div class="w" data-open="${w.id}">${esc(w.k||w.r)}<small>${w.k?esc(w.r)+" ・ ":""}${esc(gloss1(w))}</small>${meta?`<small class="meta">${meta}</small>`:""}</div>${sortBtns(w.id)}</div>`}).join("");
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSheet(b.dataset.open));
   const mn=$("#my-new");if(mn)mn.onclick=()=>openEditor(null);
   document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{const k=b.dataset.all;
-    ws.forEach(w=>{if(added(w.id))return;if(k==="x")delete S.sort[w.id];else S.sort[w.id]=k;});save();paintList();pendBar();});
+    /* header ✕ only ever clears pending choices — it never queues removals of added words */
+    ws.forEach(w=>{if(k==="x"){delete S.sort[w.id];return;}if(added(w.id)&&!listInc)return;S.sort[w.id]=k;});save();paintList();pendBar();});
+  document.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{const k=b.dataset.fam;listF=listF===k?null:k;paintList();});
+  const inc=$("#l-inc");if(inc)inc.onchange=e=>{listInc=e.target.checked;paintList();};
   paintListWire();}
 function paintListWire(){document.querySelectorAll(".seg button").forEach(b=>{b.onclick=()=>{const id=b.dataset.id,k=b.dataset.s;
     if(S.sort[id]===k||(k==="x"&&!added(id)))delete S.sort[id];else S.sort[id]=k;save();
@@ -2799,9 +2846,9 @@ function pendBar(){const bar=$("#pend"),ent=Object.values(S.sort);
   $("#p-prev").onclick=()=>previewAdds(false);$("#p-add").onclick=()=>previewAdds(true);}
 function previewAdds(direct){const p=planAdds();if(!p.n)return;
   const h=histo(p,60),mx=Math.max(1,...h.map(x=>x[0]+x[1]));
-  const nAdd=Object.keys(p.plan).filter(k=>!k.endsWith("e")).length;
+  const nAdd=Object.keys(p.plan).filter(k=>!k.endsWith("e")).length, nRe=Object.keys(S.sort).filter(id=>BY[id]&&S.sort[id]!=="x"&&added(id)).length;
   $("#sheet-in").innerHTML=`<button class="x" id="sh-x">×</button><div style="font-family:'Shippori Mincho B1',serif;font-size:20px">追加プレビュー${ES("preview")}</div>
-    <div class="hint" style="margin-top:6px">${nAdd?`${nAdd} words (×2 cards: 読む + 言う) scheduled by familiarity`:""}${p.fresh.length?`${nAdd?" ・ ":""}${p.fresh.length} new (due now)`:""}${p.rm.length?` ・ ${p.rm.length} removed`:""} ・ spacing measured back from 第${p.N}課, one lesson per ${S.cfg.pace} days, ${S.cfg.cap>=9999?"no daily cap":"max "+S.cfg.cap+" reviews/day"}.</div>
+    <div class="hint" style="margin-top:6px">${nAdd?`${nAdd} words (×2 cards: 読む + 言う) scheduled by familiarity`:""}${p.fresh.length?`${nAdd?" ・ ":""}${p.fresh.length} new (due now)`:""}${p.rm.length?` ・ ${p.rm.length} removed`:""}${nRe?` ・ ${nRe} already-added words get a fresh schedule`:""} ・ spacing measured back from 第${p.N}課, one lesson per ${S.cfg.pace} days, ${S.cfg.cap>=9999?"no daily cap":"max "+S.cfg.cap+" reviews/day"}.</div>
     <div class="bars">${h.map((x,i)=>`<div class="stk" title="day ${i}: ${x[0]} + ${x[1]}"><i style="height:${Math.round(x[1]/mx*100)}%"></i><u style="height:${Math.round(x[0]/mx*100)}%"></u></div>`).join("")}</div>
     <div class="barlab"><span>今日</span><span>30日</span><span>60日</span></div>
     <div class="hint" style="margin-top:4px"><span style="color:var(--ai)">■</span> new adds ・ <span style="color:var(--line)">■</span> reviews you already have${Object.values(p.plan).filter(c=>c.due>=60).length?` ・ ${Object.values(p.plan).filter(c=>c.due>=60).length} land after 60 days`:""}</div>
@@ -2849,7 +2896,7 @@ function openEditor(id){const c=id?S.custom[id]:{k:"",r:"",g:"",t:"",grp:"",x:[]
     const nid=id||("U."+Date.now()), t0=now();
     S.custom[nid]={k,r,g,t,grp:t==="動"?$("#c-grp").value:"",x,at:t0};
     putCustom(nid);
-    if(!id&&$("#c-add").checked){S.cards[nid]={iv:0,e:2.4,r:0,due:t0,at:t0};S.cards[EK(nid)]={iv:0,e:2.4,r:0,due:eod()+1,at:t0};}
+    if(!id&&$("#c-add").checked){S.cards[nid]={iv:0,e:2.4,r:0,due:t0,at:t0,f:"n"};S.cards[EK(nid)]={iv:0,e:2.4,r:0,due:eod()+1,at:t0,f:"n"};}
     save();closeSheet();pill();if(curTab==="list"){listL=MY;listQ="";renderList();}pendBar();
     toast(id?"保存しました！":"できました！ Card made.");};
   if(!id)setTimeout(()=>{try{$("#c-k").focus()}catch(e){}},60);}
@@ -2932,7 +2979,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.02-1";
+(function(){var APPV="2026.12.02-3";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
