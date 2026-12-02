@@ -2758,9 +2758,25 @@ function flashEnd(quit){const m=$("#main"),miss=Object.keys(F.missed).filter(id=
   F={q:[],need:{},missed:F.missed,done:F.done,total:F.total};}
 
 /* ================= LIST = sorting & adding ================= */
-let listL=1,listQ="",listF=null,listInc=false;
+let listL=1,listQ="",listF=null,listInc=false,listHelp=false;
 function renderList(){pill();const m=$("#main");
+  const capTxt=(+S.cfg.cap||25)>=9999?"no cap":(+S.cfg.cap||25)+" reviews a day";
   m.innerHTML=`
+  <details class="box" id="l-help" ${listHelp?"open":""}><summary style="color:var(--thread);font-size:14px">🔰 はじめての方へ${ES("new here? how adding words works")}</summary>
+    <div class="hint lhelp" style="font-size:12.5px;line-height:1.85;margin-top:8px">
+    <b>1. Pick a lesson, sort its words.</b> Every word has five buttons: 🌳 しっかり (know it well) ・ ○ だいたい (mostly) ・ △ うろ覚え (shaky) ・ ＋ learn it as new ・ ✕ clear. Not sure? △ is the safe pick. Too many to tap one by one? The buttons at the top of a lesson set every word you haven't added yet, then fix the exceptions.<br>
+    <b>2. Press 追加 (bottom bar).</b> Nothing is saved until you do. The preview shows the next 60 days: grey = reviews you already have, blue = what you're adding.<br>
+    <b>3. Review in 今日の復習 every day.</b> Each word gets two cards: 読む (see Japanese → say the meaning) and 言う (see English → say it in Japanese), on separate days.<br><br>
+    <b>How the spacing works:</b> 🌳 words come back in 40–120 days, ○ in 4–40, △ in 1–8. Inside each band, older lessons go further out — measured back from the <i>highest</i> lesson you've added, one lesson every ${+S.cfg.pace||3} days (設定 → ペース). ＋ words start today.<br>
+    <b>Adding a bit at a time is fine.</b> One lesson or ten, every 追加 fits around the reviews you already have and won't add to a day that's already at your daily cap (now: ${capTxt}, 設定 → 1日の上限). Tip: add your highest lesson early so the spacing has its reference point.<br>
+    <b>Heads-up — ＋ isn't capped.</b> Every ＋ word is due right away (読む today, 言う tomorrow), so 80 ＋ words = 80 new cards today. Use ＋ for words you truly don't know; △ for "I've seen it".<br><br>
+    <b>What did I add it as?</b> On an added word the button you picked is <i>tinted</i>; a <i>bright</i> button is a change waiting for 追加. Each lesson's header counts 🌳 ○ △ ＋ ・ 未追加 — tap one to see just those. <b>追加済みをレベル別に</b> (below the lesson chips) lists every added word at one level, all lessons.<br>
+    <b>Changed your mind?</b> Tap a different button on an added word, press 追加, and it gets a fresh schedule. For a whole lesson: tick <b>追加済みの語も変える</b> in its header first. ✕ on an added word removes it from your reviews (the header ✕ only clears choices you haven't added).<br>
+    <b>Lesson chip colours:</b> green = every word added ・ dashed green = some ・ gold = choices waiting for 追加.<br>
+    <b>Cramming</b> (フラッシュ tab) never changes your schedule — use it before a test, or for 追加したレベル △ + ＋ when words feel shaky.<br>
+    <b>Your own words:</b> ✏️ マイカード → ＋ 新しいカード.<br>
+    <b>Backup:</b> progress lives only in this browser — 設定 → 進捗をコピー now and then, or use the 糸。 hub's ぜんぶコピー.
+    </div></details>
   <div class="controls"><input id="l-q" placeholder="検索 search (かな・漢字・English)" style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px" value="${esc(listQ)}"></div>
   <div class="chips" id="l-les">${Array.from({length:50},(_,i)=>i+1).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">${l}</button>`).join("")}</div>
   <div class="hint" style="margin-top:10px;font-size:11.5px">中級へ行こう${ES("the bridge textbook — book lessons 1–10 (dictionary-form verbs, as the book lists them)")}</div>
@@ -2776,6 +2792,7 @@ function renderList(){pill();const m=$("#main");
     <div class="hint" style="font-size:11px;margin-top:6px">51–60 = 中級へ行こう 1–10. Only words you haven't added or sorted yet are changed. Then open single lessons to tap the exceptions, and press 追加 at the bottom.</div></details>
   <div id="l-body"></div>${storeNote()}`;
   $("#l-q").oninput=e=>{listQ=e.target.value.trim();paintList();};
+  $("#l-help").ontoggle=e=>{listHelp=e.target.open;};   /* stays open while you hop between lessons */
   document.querySelectorAll("#l-les .chip,#l-ik .chip,#l-my .chip").forEach(b=>b.onclick=()=>{listL=+b.dataset.l;listQ="";listF=null;listInc=false;$("#l-q").value="";renderList();});
   document.querySelectorAll("#l-lv .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.lv;
     if(listL===-1&&listF===k){listL=1;listF=null;}else{listL=-1;listF=k;}listQ="";listInc=false;$("#l-q").value="";renderList();});
@@ -2985,7 +3002,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.02-4";
+(function(){var APPV="2026.12.02-5";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
