@@ -3299,7 +3299,8 @@ if (typeof speechSynthesis !== "undefined"){
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const TTSLOG=[];
 function ttsNote(s){try{TTSLOG.push(new Date().toTimeString().slice(0,8)+" "+s);if(TTSLOG.length>10)TTSLOG.shift();}catch(e){}}
-function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+/* 2026-12-03: "ambient" = mix with other apps' audio. "playback" (11-29) paused Spotify and still lost to the Silent switch. */
+function audioSessionPlayback(){try{if(navigator.audioSession&&navigator.audioSession.type!=="ambient")navigator.audioSession.type="ambient";}catch(e){}}
 function ttsDiagHTML(){
   let vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(e){}
   const ja=vs.filter(v=>v.lang.replace("_","-").startsWith("ja"));
@@ -3312,7 +3313,7 @@ function ttsDiagHTML(){
    +row("audio session:",navigator.audioSession?navigator.audioSession.type:"n/a")
    +row("audio claimed:",unlocked?"yes":"not yet — happens on the first ▶ (scrolling never touches your music)")
    +row("recent:",TTSLOG.length?TTSLOG.slice(-6).join("<br>"):"(nothing played yet)")
-   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> Check Silent Mode first (side switch / Action button / the bell in Control Center) and the volume buttons. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
+   +`<div style="margin-top:6px">🔇 <b>iPhone, no sound at all?</b> iPhones mute web speech in Silent / vibrate mode — switch the ringer on, or use headphones (side switch / Action button / the bell in Control Center), and check the volume buttons. Music from other apps keeps playing; iOS just turns it down while the voice talks. Then tap <b>音声リセット</b>, and if it's still quiet, close the tab or home-screen app completely and reopen it.</div></div>`;}
 function unlock(){if(unlocked)return;
   audioSessionPlayback();
   try{
@@ -4274,7 +4275,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.12.02-1";
+(function(){var APPV="2026.12.03-1";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
