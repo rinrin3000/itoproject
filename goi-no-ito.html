@@ -2597,12 +2597,59 @@ function speak(text,jp=true,rate=0.92,_retry=false,estLen=0){
     }catch(e){res();}
   });
 }
+/* ===== 🎧 voice files (2026-12-04) =====
+   iOS Safari's speechSynthesis interrupts other apps' audio whatever the page asks (WebKit bugs 218815 / 278598), so
+   Spotify paused on every ▶. Words and example sentences now play from pre-made neural-voice clips (Nanami / Keita,
+   the audio-lesson voices) through Web Audio, which mixes with music under the "ambient" session. Packs: one per lesson,
+   audio/goi/L{n}.bin = "ITOA" + u32 header length + JSON {fnv(kind:text): [offset, length]} + concatenated MP3s.
+   Built by goi/audiobuild (collect.js → gen.py). kind = w (word) / ws (slow word) / x (sentence). A clip is found by the
+   hash of the exact text the app would speak, so an edited sentence or a マイカード simply falls back to the device voice. */
+const AUDV="2026.12.04";
+const AUD={ctx:null,ready:{},loading:{},src:null,fails:0};
+function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(16).padStart(8,"0");}
+const neuralOn=()=>S.cfg.neural!==false;
+function audioCtx(){   /* call inside the tap: creates / resumes the context while the gesture counts */
+  try{audioSessionPlayback();
+    if(!AUD.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AUD.ctx=new C();}
+    if(AUD.ctx.state!=="running")AUD.ctx.resume();
+  }catch(e){}return AUD.ctx;}
+function packURL(l){return `audio/goi/L${l}.bin?v=${AUDV}`;}
+function parsePack(ab){const v=new DataView(ab);if(v.getUint32(0)!==0x49544f41)throw new Error("not a pack");
+  const n=v.getUint32(4,true);return {hdr:JSON.parse(new TextDecoder().decode(new Uint8Array(ab,8,n))),base:8+n,buf:ab};}
+function loadPack(l){if(!l||!neuralOn())return Promise.resolve(null);
+  if(AUD.ready[l])return Promise.resolve(AUD.ready[l]);
+  if(AUD.loading[l])return AUD.loading[l];
+  const url=packURL(l);
+  AUD.loading[l]=(async()=>{let r=null,cache=null;
+      try{cache=await caches.open("ito-goi-audio");r=await cache.match(url);}catch(e){}
+      if(!r){r=await fetch(url);if(!r.ok)throw new Error(r.status);if(cache)try{await cache.put(url,r.clone());}catch(e){}}
+      const pk=parsePack(await r.arrayBuffer());AUD.ready[l]=pk;return pk;})()
+    .catch(e=>{AUD.fails++;ttsNote("voice file pack L"+l+": "+(e.message||e));return null;})
+    .finally(()=>{delete AUD.loading[l];});
+  return AUD.loading[l];}
+const prefetchPack=l=>{if(l&&neuralOn()&&!AUD.ready[l])loadPack(l);};
+function stopClip(){try{if(AUD.src){AUD.src.onended=null;AUD.src.stop();}}catch(e){}AUD.src=null;}
+function decode(ab){return new Promise((res,rej)=>{try{const p=AUD.ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej);}catch(e){rej(e)}});}
+async function playClip(pk,e){const ab=pk.buf.slice(pk.base+e[0],pk.base+e[0]+e[1]);const b=await decode(ab);
+  stopClip();try{speechSynthesis.cancel()}catch(x){}
+  const src=AUD.ctx.createBufferSource();src.buffer=b;src.connect(AUD.ctx.destination);AUD.src=src;unlocked=true;
+  ttsNote("▶ voice file");
+  return new Promise(res=>{src.onended=()=>{if(AUD.src===src)AUD.src=null;res();};src.start();setTimeout(res,b.duration*1000+800);});}
+/* play the clip for (lesson, kind:text); anything missing → the device voice, unchanged */
+function sayAudio(l,key,fallback){
+  if(!l||!neuralOn())return fallback();
+  const ctx=audioCtx();if(!ctx)return fallback();
+  const h=fnv(key),pk=AUD.ready[l];
+  if(pk){const e=pk.hdr[h];return e?playClip(pk,e).catch(()=>fallback()):fallback();}   /* pack in memory: decide inside the tap */
+  return loadPack(l).then(p=>{const e=p&&p.hdr[h];return e?playClip(p,e):fallback();}).catch(()=>fallback());}
+async function cacheAllPacks(onStep){let ok=0;for(let l=1;l<=60;l++){const p=await loadPack(l);if(p)ok++;onStep&&onStep(l,ok);}return ok;}
 /* what gets spoken */
 const kanaOf=m=>m.replace(/\{([^|}]+)\|([^|}]+)(\|!)?\}/g,"$2");
 const stripSpk=s=>s.replace(/(^|[。？！」])\s*[AB]：/g,"$1、").replace(/^、/,"");
-function sayEx(m,rate){const spoken=S.cfg.kana?kanaOf(m):m.replace(/\{([^|}]+)\|([^|}]+)\|!\}/g,"$2").replace(/\{([^|}]+)\|([^|}]+)\}/g,"$1");
-  return speak(stripSpk(spoken),true,rate||0.92,false,stripSpk(kanaOf(m)).length);}
-const sayWord=(w,rate)=>speak(w.s,true,rate||0.9);
+function sayEx(m,rate,l){const spoken=S.cfg.kana?kanaOf(m):m.replace(/\{([^|}]+)\|([^|}]+)\|!\}/g,"$2").replace(/\{([^|}]+)\|([^|}]+)\}/g,"$1");
+  const dev=()=>speak(stripSpk(spoken),true,rate||0.92,false,stripSpk(kanaOf(m)).length);
+  return S.cfg.kana?dev():sayAudio(l,"x:"+stripSpk(spoken),dev);}   /* かなで読む = device voice (the files read the kanji text) */
+const sayWord=(w,rate)=>{const slow=rate&&rate<0.8;return sayAudio(w.u?0:w.l,(slow?"ws:":"w:")+w.s,()=>speak(w.s,true,rate||0.9));};
 function enCue(g){return g.split(" ／ also:")[0].replace(/\([^)]*\)/g,"").replace(/[\[\]]/g,"").replace(/[^\x00-\x7F]+/g," ").replace(/\//g,", ").replace(/\s+/g," ").replace(/\s([,.])/g,"$1").trim()}
 
 /* ================= UI helpers ================= */
@@ -2641,7 +2688,7 @@ function verbList(rest){const parts=[];let depth=0,cur="";
 const xKey=(w,i)=>w.id+"|"+w.x[i][0];   /* keyed by the sentence text: a reworded sentence simply drops its ★ */
 const xOn=(w,i)=>!!S.xstar[xKey(w,i)];
 function exHTML(w,max){return w.x.slice(0,max||4).map((e,i)=>`<div class="ex"><div class="ex-body"><div class="jx">${rubyHTML(e[0])}</div><div class="ex-en">${esc(e[1])}</div></div><div class="exb"><button data-ex="${i}" aria-label="play sentence">▶</button><button class="xs ${xOn(w,i)?"on":""}" data-xs="${i}" aria-label="star sentence">${xOn(w,i)?"★":"☆"}</button></div></div>`).join("")}
-function wireEx(root,w){root.querySelectorAll("[data-ex]").forEach(b=>b.onclick=e=>{e.stopPropagation();sayEx(w.x[+b.dataset.ex][0]);});
+function wireEx(root,w){root.querySelectorAll("[data-ex]").forEach(b=>b.onclick=e=>{e.stopPropagation();sayEx(w.x[+b.dataset.ex][0],0,w.u?0:w.l);});
   root.querySelectorAll("[data-xs]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=xKey(w,+b.dataset.xs);
     if(S.xstar[k])delete S.xstar[k];else S.xstar[k]=now();save();const on=!!S.xstar[k];b.textContent=on?"★":"☆";b.classList.toggle("on",on);});}
 function starredSentences(){return Object.keys(S.xstar).map(k=>{const i=k.indexOf("|"),w=BY[k.slice(0,i)],ja=k.slice(i+1);
@@ -2651,7 +2698,7 @@ const starBtn=id=>`<button class="starb" data-star="${id}">${S.star[id]?"★":"�
 function wireStars(root){root.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.star;
   if(S.star[id])delete S.star[id];else S.star[id]=now();save();b.textContent=S.star[id]?"★":"☆";});}
 let curTab="rev";
-function setTab(t){curTab=t;UNDO=[];["rev","flash","list","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
+function setTab(t){curTab=t;UNDO=[];stopClip();["rev","flash","list","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
   try{speechSynthesis.cancel()}catch(e){}
   if(t=="rev")renderReview();if(t=="flash")renderFlash();if(t=="list")renderList();if(t=="set")renderSettings();pendBar();}
 ["rev","flash","list","set"].forEach(x=>$("#tab-"+x).onclick=()=>setTab(x));
@@ -2720,7 +2767,7 @@ function cardHTML(w,dir,tag,noKnow){
     <button class="reveal-btn" id="b-rev">答えを見る${ES("show answer")}</button>
   </div>`;}
 function wireCard(w,dir,onReveal){
-  const pc=$("#pc");
+  const pc=$("#pc");if(!w.u)prefetchPack(w.l);
   if(dir==="je"&&(!w.k||S.cfg.ff)&&S.cfg.auto)setTimeout(()=>sayWord(w),150);   /* reading already visible: hearing it gives nothing away */
   $("#b-rev").onclick=()=>{pc.classList.remove("veil");$("#b-rev").style.display="none";onReveal();if(S.cfg.auto)sayWord(w);};
   const ff=$("#b-ff");if(ff)ff.onclick=()=>{S.cfg.ff=S.cfg.ff?0:1;save();$("#fr").innerHTML=headHTML(w,S.cfg.ff);ff.textContent=S.cfg.ff?"あ ✓":"あ";
@@ -2827,6 +2874,7 @@ function renderList(){pill();const m=$("#main");
     <b>Hints on the cards:</b> on 言う cards verbs read "to …" so you know it's a verb; "(of a glass) to break" = the glass breaks by itself. A blue line in italics tells apart words that share an English meaning ("break" a glass vs a machine vs a branch). Verbs carry <b>他</b> (transitive: you do it TO something, ～を) or <b>自</b> (intransitive: it happens, no object), plus the particle that matters. ～を (route) / (place you leave) = still 自, the を just marks the path or the starting point.<br>
     <b>Lesson chip colours:</b> green = every word added ・ dashed green = some ・ gold = choices waiting for 追加.<br>
     <b>Cramming</b> (フラッシュ tab) never changes your schedule — use it before a test, or for 追加したレベル △ + ＋ when words feel shaky.<br>
+    <b>🎧 Voices:</b> words and sentences play recorded natural voices that mix with your music (設定 → 音声ファイル). 設定 → 📥 saves them all for offline use.<br>
     <b>Tapped the wrong grade?</b> ↩ 前のカードに戻す at the top of the next card undoes it — the card goes back exactly as it was.<br>
     <b>★ sentences:</b> tap ☆ beside any example sentence; find them all under ★ 例文 (below the lesson chips).<br>
     <b>Your own words:</b> ✏️ マイカード → ＋ 新しいカード.<br>
@@ -2949,7 +2997,7 @@ function openSheet(id){const w=BY[id],c=added(id);
     ${w.u?`<div class="controls"><button id="sh-edit">✏️ 編集${E("edit")}</button><button id="sh-del">🗑 削除${E("delete")}</button></div>`:""}</div>`;
   $("#sheet").classList.add("open");
   $("#sh-x").onclick=closeSheet;$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet();};
-  $("#sh-w").onclick=()=>sayWord(w);$("#sh-ws").onclick=()=>sayWord(w,0.72);wireEx($("#sh-c"),w);wireStars($("#sh-c"));
+  if(!w.u)prefetchPack(w.l);$("#sh-w").onclick=()=>sayWord(w);$("#sh-ws").onclick=()=>sayWord(w,0.72);wireEx($("#sh-c"),w);wireStars($("#sh-c"));
   if(w.u){$("#sh-edit").onclick=()=>openEditor(id);$("#sh-del").onclick=()=>delCustom(id);}}
 /* ---- マイカード editor ---- */
 function openEditor(id){const c=id?S.custom[id]:{k:"",r:"",g:"",t:"",grp:"",x:[]},x=c.x||[];
@@ -3007,6 +3055,9 @@ function renderSettings(){pill();const m=$("#main");
       <label>1日の上限${ES("daily cap")}</label><select id="s-cap">${[15,25,40,60,100,200,9999].map(c=>`<option value="${c}" ${S.cfg.cap==c?"selected":""}>${c==9999?"なし"+OE("none"):c}</option>`).join("")}</select></div>
     <div class="note">Words only enter your reviews when you add them in <b>一覧</b>. Sorted words are spaced by how well you know them (🌳 40–120 days, ○ 4–40, △ 1–8; the 言う card a bit sooner), older lessons further out — measured back from the highest lesson you've added, as if you met one lesson every <b>ペース</b> days — and no day gets more than the <b>上限</b>. ＋ words come in as new cards right away. ${W.filter(w=>added(w.id)).length} / ${W.length} words added.</div>
     <div class="sec">音声設定 VOICE</div>
+    <div class="controls"><button id="s-neural" class="${neuralOn()?"go":""}">🎧 音声ファイル ${neuralOn()?"ON":"OFF"}${E(neuralOn()?"natural voices that play over your music":"device voice (pauses other apps' music on iPhone)")}</button>
+      ${neuralOn()?`<button id="s-dl">📥 オフライン用に保存${E("save all ~55 MB for the train")}</button>`:""}</div>
+    <div class="note" id="s-dlmsg">Words and example sentences play from recorded neural voices (Nanami / Keita), lesson by lesson as you need them, and mix with music from other apps. Your own マイカード words, and 例文をかなで読む, use the device voice below. Silent mode still mutes web audio on iPhone — use headphones or the ringer.</div>
     ${noJa?jaWarnHTML():""}
     <div class="controls"><select id="v-ja">${allVoices().filter(v=>v.lang.replace("_","-").startsWith("ja")).map(v=>`<option value="${v.voiceURI}" ${JV&&v.voiceURI===JV.voiceURI?"selected":""}>🇯🇵 ${v.name}</option>`).join("")||'<option value="">— no Japanese voices —</option>'}</select><button id="v-jtest">テスト${E("test")}</button></div>
     <div class="controls"><select id="v-en">${allVoices().filter(v=>v.lang.startsWith("en")).map(v=>`<option value="${v.voiceURI}" ${EV&&v.voiceURI===EV.voiceURI?"selected":""}>🎙 ${v.name}</option>`).join("")||'<option value="">— no English voices —</option>'}</select><button id="v-etest">test</button><button id="v-reset">音声リセット${E("reset voices")}</button><button id="v-diag">🩺 チェック${E("voice check")}</button></div><div id="v-diagbox"></div>
@@ -3021,6 +3072,10 @@ function renderSettings(){pill();const m=$("#main");
   $("#s-ff").onchange=e=>{S.cfg.ff=e.target.checked?1:0;save();};
   $("#s-furi").onchange=e=>{S.cfg.furi=e.target.checked?1:0;save();};
   $("#s-kana").onchange=e=>{S.cfg.kana=e.target.checked?1:0;save();};
+  $("#s-neural").onclick=()=>{S.cfg.neural=!neuralOn();save();stopClip();renderSettings();};
+  const dl=$("#s-dl");if(dl)dl.onclick=async()=>{dl.disabled=true;const msg=$("#s-dlmsg");
+    const ok=await cacheAllPacks((l,n)=>{msg.textContent=`Saving voice files… lesson pack ${l}/60`;});
+    msg.textContent=ok===60?"✓ All 60 lesson packs saved on this device — voices work offline.":`Saved ${ok}/60 packs. Try again with a better connection for the rest.`;dl.disabled=false;};
   $("#s-auto").onchange=e=>{S.cfg.auto=e.target.checked?1:0;save();};
   $("#s-prop").onchange=e=>{S.cfg.proper=e.target.checked?1:0;save();};
   $("#s-pace").onchange=e=>{S.cfg.pace=+e.target.value;save();};
@@ -3065,7 +3120,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.04-1";
+(function(){var APPV="2026.12.04-2";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
