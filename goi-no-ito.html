@@ -43,6 +43,9 @@ main{padding:18px 16px;max-width:560px;margin:0 auto}
 .ex .jx{font-family:'Shippori Mincho B1',serif;font-size:18px;line-height:1.95}
 .ex .ex-en{font-size:13px;color:var(--dim);line-height:1.6;margin-top:2px}
 .ex .ex-body{flex:1}
+.ex .xs{font-size:15px;color:var(--dim);margin-top:6px}.ex .xs.on{color:var(--kuchiba);border-color:var(--kuchiba)}
+.ex .exb{display:flex;flex-direction:column;flex:none}
+#b-undo{margin:0 0 8px}
 .ex button{flex:none;background:var(--ink);border:1px solid var(--line);color:var(--thread);border-radius:999px;font-size:13px;width:36px;height:36px}
 ruby rt{font-size:.5em;color:var(--kuchiba);font-family:'Noto Sans JP',sans-serif}
 .nofuri ruby rt{visibility:hidden}
@@ -2367,7 +2370,7 @@ let canStore=true;
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):{}}catch(e){canStore=false;return{}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}}
 let S=load();
-S.cards=S.cards||{}; S.cfg=S.cfg||{}; S.sort=S.sort||{}; S.star=S.star||{}; S.miss=S.miss||{}; S.custom=S.custom||{};
+S.cards=S.cards||{}; S.cfg=S.cfg||{}; S.sort=S.sort||{}; S.star=S.star||{}; S.miss=S.miss||{}; S.custom=S.custom||{}; S.xstar=S.xstar||{};   /* xstar (2026-12-04): ★ example sentences, key "wordId|sentence" */
 const DEF={dir:"both",furi:1,ff:0,proper:0,kana:0,auto:1,pace:3,cap:100,fdir:"je",flo:1,fhi:50};
 for(const k in DEF) if(S.cfg[k]===undefined) S.cfg[k]=DEF[k];
 if(!S.cfg.v||S.cfg.v<2){S.cfg.dir="both";S.cfg.v=2;}   /* 2026-11-15: both directions are real SRS cards */
@@ -2635,14 +2638,20 @@ function verbList(rest){const parts=[];let depth=0,cur="";
     if(depth===0&&(ch===","||ch==="/")){parts.push([cur,ch]);cur="";}else cur+=ch;}
   parts.push([cur,""]);
   return parts.map(([p,sep])=>{const t=p.trim();return ((/^[a-z]/i.test(t)&&!/^(to|can|must|may|will) /i.test(t))||/^\((take|get|do|make)\)/.test(t)?"to "+t:t)+(sep===","?", ":sep);}).join("");}
-function exHTML(w,max){return w.x.slice(0,max||4).map((e,i)=>`<div class="ex"><div class="ex-body"><div class="jx">${rubyHTML(e[0])}</div><div class="ex-en">${esc(e[1])}</div></div><button data-ex="${i}" aria-label="play sentence">▶</button></div>`).join("")}
-function wireEx(root,w){root.querySelectorAll("[data-ex]").forEach(b=>b.onclick=e=>{e.stopPropagation();sayEx(w.x[+b.dataset.ex][0]);});}
+const xKey=(w,i)=>w.id+"|"+w.x[i][0];   /* keyed by the sentence text: a reworded sentence simply drops its ★ */
+const xOn=(w,i)=>!!S.xstar[xKey(w,i)];
+function exHTML(w,max){return w.x.slice(0,max||4).map((e,i)=>`<div class="ex"><div class="ex-body"><div class="jx">${rubyHTML(e[0])}</div><div class="ex-en">${esc(e[1])}</div></div><div class="exb"><button data-ex="${i}" aria-label="play sentence">▶</button><button class="xs ${xOn(w,i)?"on":""}" data-xs="${i}" aria-label="star sentence">${xOn(w,i)?"★":"☆"}</button></div></div>`).join("")}
+function wireEx(root,w){root.querySelectorAll("[data-ex]").forEach(b=>b.onclick=e=>{e.stopPropagation();sayEx(w.x[+b.dataset.ex][0]);});
+  root.querySelectorAll("[data-xs]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=xKey(w,+b.dataset.xs);
+    if(S.xstar[k])delete S.xstar[k];else S.xstar[k]=now();save();const on=!!S.xstar[k];b.textContent=on?"★":"☆";b.classList.toggle("on",on);});}
+function starredSentences(){return Object.keys(S.xstar).map(k=>{const i=k.indexOf("|"),w=BY[k.slice(0,i)],ja=k.slice(i+1);
+  if(!w)return null;const n=w.x.findIndex(e=>e[0]===ja);return n<0?null:{w,n,at:S.xstar[k]};}).filter(Boolean).sort((a,b)=>b.at-a.at);}
 const furiClass=()=>S.cfg.furi?"":"nofuri";
 const starBtn=id=>`<button class="starb" data-star="${id}">${S.star[id]?"★":"☆"}</button>`;
 function wireStars(root){root.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.star;
   if(S.star[id])delete S.star[id];else S.star[id]=now();save();b.textContent=S.star[id]?"★":"☆";});}
 let curTab="rev";
-function setTab(t){curTab=t;["rev","flash","list","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
+function setTab(t){curTab=t;UNDO=[];["rev","flash","list","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
   try{speechSynthesis.cancel()}catch(e){}
   if(t=="rev")renderReview();if(t=="flash")renderFlash();if(t=="list")renderList();if(t=="set")renderSettings();pendBar();}
 ["rev","flash","list","set"].forEach(x=>$("#tab-"+x).onclick=()=>setTab(x));
@@ -2651,6 +2660,18 @@ function pill(){const ids=dueIds(),n=ids.filter(id=>st(id).r===0).length;
 
 /* ================= REVIEW ================= */
 let q=[],qi=0;
+/* ↩ undo (2026-12-04): before every grade, snapshot that card + its 苦手 entry + the queue. Undo puts all three back
+   exactly (so the schedule is as if the tap never happened) and shows the card again, unrevealed. Several steps deep;
+   cleared when you leave the tab, so an old snapshot can never overwrite changes made elsewhere. */
+let UNDO=[];
+const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
+function snap(key){const id=wid(key);UNDO.push({key,card:clone(S.cards[key]),miss:clone(S.miss[id]),q:q.slice(),qi});if(UNDO.length>30)UNDO.shift();}
+function undoLast(){const u=UNDO.pop();if(!u)return;const id=wid(u.key);
+  if(u.card===undefined)delete S.cards[u.key];else S.cards[u.key]=u.card;
+  if(u.miss===undefined)delete S.miss[id];else S.miss[id]=u.miss;
+  save();q=u.q;qi=u.qi;showCard();toast("戻しました — back to that card");}
+const undoBtn=()=>UNDO.length?`<button class="mini" id="b-undo">↩ 前のカードに戻す${ES("undo the last grade")}</button>`:"";
+function wireUndo(){const b=$("#b-undo");if(b)b.onclick=undoLast;}
 function sibNote(){if(!dirOn("ej"))return"";const n=W.filter(w=>S.cards[w.id]&&!S.cards[EK(w.id)]).length;
   return n?`<div class="note" style="border-color:var(--ai)">🔁 <b>${n} words</b> you added earlier only have a 日→英 card. 英→日 (saying it) is now a card of its own. <button class="mini" id="sib-go" style="color:var(--thread)">英→日カードを作る${ES("create them")}</button></div>`:""}
 function wireSib(){const b=$("#sib-go");if(!b)return;b.onclick=()=>{const p=siblingPlan();
@@ -2659,14 +2680,14 @@ function wireSib(){const b=$("#sib-go");if(!b)return;b.onclick=()=>{const p=sibl
 function renderReview(){pill();q=dueIds();qi=0;const m=$("#main");
   if(!q.length){const none=!Object.keys(S.cards).length;
     m.innerHTML=backupNote()+(none?`<div class="note" style="border-color:var(--kuchiba)">🧵 <b>Nothing added yet.</b> Words only come in when you add them: go to <b>一覧</b>, open a lesson, set the whole lesson with one tap (🌳 / ○ / △ / ＋), tap the exceptions, then press <b>追加</b>. You can do one word or fifty lessons — your call.</div>`:"")+
-    sibNote()+`<div class="done">今日の糸は<br>すべて結びました。<small>All words tied off for today.<br>Want more? Add some in 一覧, or cram in フラッシュ.</small></div>${storeNote()}`;wireSib();return;}
+    sibNote()+undoBtn()+`<div class="done">今日の糸は<br>すべて結びました。<small>All words tied off for today.<br>Want more? Add some in 一覧, or cram in フラッシュ.</small></div>${storeNote()}`;wireSib();wireUndo();return;}
   showCard();}
 function showCard(){pill();const m=$("#main");
   if(qi>=q.length){renderReview();return;}
   const key=q[qi],id=wid(key),w=BY[id];if(!w||!st(key)){qi++;showCard();return;}
   const isNew=st(key).r===0;
   const dir=kdir(key);
-  m.innerHTML=backupNote()+(qi===0?sibNote():"")+`
+  m.innerHTML=backupNote()+(qi===0?sibNote():"")+undoBtn()+`
   <p class="hint">${dir==="je"?"Read it, say the meaning — then reveal.":w.u?"Say it in Japanese — then reveal.":(w.l>50?"Say it in Japanese (dictionary form, as the book lists it) — then reveal.":"Say it in Japanese (ます form) — then reveal.")}</p>
   ${cardHTML(w,dir,(isNew?"新":"復習")+(dir==="je"?" ・ 読む":" ・ 言う"))}
   <div class="grades" id="gr" style="display:none">
@@ -2675,13 +2696,13 @@ function showCard(){pill();const m=$("#main");
     <button class="g-good">できた<span class="gsub">good</span></button>
     <button class="g-easy">余裕<span class="gsub">easy</span></button>
   </div>${storeNote()}`;
-  wireCard(w,dir,()=>{$("#gr").style.display="flex";});wireSib();
-  $("#b-know").onclick=()=>{grade(key,4);qi++;showCard();};
+  wireCard(w,dir,()=>{$("#gr").style.display="flex";});wireSib();wireUndo();
+  $("#b-know").onclick=()=>{snap(key);grade(key,4);qi++;showCard();};
   const gr=$("#gr");
-  gr.children[0].onclick=()=>{grade(key,0);q.push(key);qi++;showCard();};
-  gr.children[1].onclick=()=>{grade(key,1);qi++;showCard();};
-  gr.children[2].onclick=()=>{grade(key,2);qi++;showCard();};
-  gr.children[3].onclick=()=>{grade(key,3);qi++;showCard();};
+  gr.children[0].onclick=()=>{snap(key);grade(key,0);q.push(key);qi++;showCard();};
+  gr.children[1].onclick=()=>{snap(key);grade(key,1);qi++;showCard();};
+  gr.children[2].onclick=()=>{snap(key);grade(key,2);qi++;showCard();};
+  gr.children[3].onclick=()=>{snap(key);grade(key,3);qi++;showCard();};
 }
 /* one card layout shared by 今日の復習 and フラッシュ */
 function cardHTML(w,dir,tag,noKnow){
@@ -2806,6 +2827,8 @@ function renderList(){pill();const m=$("#main");
     <b>Hints on the cards:</b> on 言う cards verbs read "to …" so you know it's a verb; "(of a glass) to break" = the glass breaks by itself. A blue line in italics tells apart words that share an English meaning ("break" a glass vs a machine vs a branch). Verbs carry <b>他</b> (transitive: you do it TO something, ～を) or <b>自</b> (intransitive: it happens, no object), plus the particle that matters. ～を (route) / (place you leave) = still 自, the を just marks the path or the starting point.<br>
     <b>Lesson chip colours:</b> green = every word added ・ dashed green = some ・ gold = choices waiting for 追加.<br>
     <b>Cramming</b> (フラッシュ tab) never changes your schedule — use it before a test, or for 追加したレベル △ + ＋ when words feel shaky.<br>
+    <b>Tapped the wrong grade?</b> ↩ 前のカードに戻す at the top of the next card undoes it — the card goes back exactly as it was.<br>
+    <b>★ sentences:</b> tap ☆ beside any example sentence; find them all under ★ 例文 (below the lesson chips).<br>
     <b>Your own words:</b> ✏️ マイカード → ＋ 新しいカード.<br>
     <b>Backup:</b> progress lives only in this browser — 設定 → 進捗をコピー now and then, or use the 糸。 hub's ぜんぶコピー.
     </div></details>
@@ -2816,7 +2839,7 @@ function renderList(){pill();const m=$("#main");
   <div class="hint" style="margin-top:12px;font-size:12px">追加済みをレベル別に${ES("everything you've added, by level — all lessons")}</div>
   <div class="chips" id="l-lv" style="margin-top:6px">${(()=>{const n={w:0,m:0,s:0,n:0,q:0};W.forEach(w=>{if(shown(w)){const f=famOf(w.id);if(f)n[f]++;}});
     return ["w","m","s","n","q"].filter(k=>k!=="q"||n.q).map(k=>`<button class="chip ${listL===-1&&listF===k?"on":""}" data-lv="${k}">${FAMX[k][0]} ${FAMX[k][1]} ${n[k]}${E(FAMX[k][2])}</button>`).join("")})()}</div>
-  <div class="chips" id="l-my" style="margin-top:8px"><button class="chip ${listL===MY&&!listQ?"on":""} ${lessonDot(MY)}" data-l="0">✏️ マイカード ${myWords().length}${E("my own cards — make your own")}</button></div>
+  <div class="chips" id="l-my" style="margin-top:8px"><button class="chip ${listL===-2&&!listQ?"on":""}" data-l="-2">★ 例文 ${starredSentences().length}${E("starred sentences")}</button><button class="chip ${listL===MY&&!listQ?"on":""} ${lessonDot(MY)}" data-l="0">✏️ マイカード ${myWords().length}${E("my own cards — make your own")}</button></div>
   <details class="box" style="margin-top:10px"><summary class="hint" style="color:var(--thread)">まとめて仕分け — sort a range of lessons at once</summary>
     <div class="controls"><label>第</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="r-a" min="1" max="60" value="1"> – <input type="number" inputmode="numeric" pattern="[0-9]*" id="r-b" min="1" max="60" value="10"><label>課</label>
       <select id="r-f">${SORTS.filter(s=>s[0]!=="x").map(([k,ic])=>`<option value="${k}" ${k==="m"?"selected":""}>${ic} ${FAM[k]?FAM[k].lab:"新しく覚える"}${OE(FAM_EN[k])}</option>`).join("")}<option value="clear">✕ 仕分けを消す${OE("clear sorting")}</option></select>
@@ -2854,6 +2877,13 @@ function statusTxt(id){const parts=[[id,"読"],[EK(id),"言"]].filter(([k])=>st(
 function sortBtns(id){const cur=S.sort[id], was=cur?null:famOf(id);
   return `<span class="seg">${SORTS.map(([k,ic])=>`<button data-s="${k}" data-id="${id}" class="${cur===k?"on":""}${was===k?" was":""} s-${k}">${ic}</button>`).join("")}</span>`}
 function paintList(){
+  if(listL===-2&&!listQ){const xs=starredSentences();   /* ★ 例文 (2026-12-04) */
+    $("#l-body").innerHTML=`<div class="box"><b style="font-family:'Shippori Mincho B1',serif;font-size:18px">★ 例文</b> <span class="hint">${xs.length} sentences</span>
+      <div class="hint" style="font-size:11px;margin-top:6px">${xs.length?"Newest first. ▶ plays it, ★ removes it, the word opens its card.":"Tap ☆ next to any example sentence (on a review card or a word's card) to keep it here."}</div></div>`+
+      xs.map(({w,n},j)=>`<div class="brow" style="display:block"><div class="w" data-open="${w.id}" style="margin-bottom:-4px">${esc(w.k||w.r)}<small>${w.k?esc(w.r)+" ・ ":""}${esc(sayGloss(w))} ・ ${lesLab(w.l)}</small></div><div class="xrow" data-xw="${j}">${exHTML({...w,x:[w.x[n]]})}</div></div>`).join("");
+    document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSheet(b.dataset.open));
+    document.querySelectorAll("[data-xw]").forEach(r=>{const {w,n}=xs[+r.dataset.xw];wireEx(r,{...w,x:[w.x[n]]});});
+    return;}
   const qq=listQ.toLowerCase();
   const ALL=listL===-1&&!listQ;   /* 追加済みをレベル別に: every added word, all lessons */
   const all=listQ?W.filter(w=>shown(w)&&((w.k+w.r+w.g).toLowerCase().includes(qq))).slice(0,120):ALL?W.filter(w=>shown(w)&&added(w.id)):W.filter(w=>inLes(w,listL)&&shown(w));
@@ -3016,6 +3046,7 @@ function mergeIn(p){
     if(newer(S.cards[id],p.cards[id]))S.cards[id]=p.cards[id];}
   for(const id in (p.miss||{}))if(newer(S.miss[id],p.miss[id]))S.miss[id]=p.miss[id];
   for(const id in (p.star||{}))S.star[id]=S.star[id]||p.star[id];
+  for(const k in (p.xstar||{}))S.xstar[k]=S.xstar[k]||p.xstar[k];
   S.cfg=Object.assign({},p.cfg||{},S.cfg);}
 
 function storeNote(){return canStore?"":`<div class="note">⚠ This preview can't save progress. Open the hosted site so your schedule persists.</div>`}
@@ -3034,7 +3065,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.03-3";
+(function(){var APPV="2026.12.04-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

@@ -184,6 +184,8 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
         for(var ck in cur.cards){ var cw = ck.replace(/e$/, ""); if(cur.custom[cw] && cur.custom[cw].del) delete cur.cards[ck]; }   /* deleted マイカード stay deleted */
         cur.star   = cur.star || {};
         for(var gs in (incoming.star || {})) if(!cur.star[gs]) cur.star[gs] = incoming.star[gs];
+        cur.xstar  = cur.xstar || {};   /* ★ example sentences (2026-12-04) */
+        for(var gx in (incoming.xstar || {})) if(!cur.xstar[gx]) cur.xstar[gx] = incoming.xstar[gx];
       }
       if(d.k === "shiken_v1" && incoming.star){
         cur.star = cur.star || {};
@@ -212,7 +214,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.02-1";
+(function(){var APPV="2026.12.04-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
