@@ -82,16 +82,28 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 <div class="bx">
   <div class="stat" id="stat">…</div>
   <div class="chips">
-    <button id="exp">ぜんぶコピー — copy everything</button>
-    <button id="imp">貼り付け — paste</button>
+    <button id="fsave">📄 ファイルに保存 — save to a file</button>
+    <button id="fload">📂 ファイルから復元 — restore from a file</button>
+    <button id="exp">ぜんぶコピー — copy as text</button>
+    <button id="imp">貼り付け — paste text</button>
     <button id="help">❓ くわしく — how it works</button>
   </div>
+  <input type="file" id="fpick" style="display:none">
+  <div id="pastebox" style="display:none;margin-top:12px">
+    <textarea id="pastetxt" rows="5" placeholder="Paste the backup text here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+      style="width:100%;background:var(--card2);color:var(--thread);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px;font-family:monospace"></textarea>
+    <div class="chips" style="margin-top:8px"><button id="pastego">復元する — restore</button><button id="pastex">やめる — cancel</button></div>
+  </div>
   <div class="note" id="helpbox" style="display:none">
-    <b>📲 Moving to a new phone, or just keeping a safety copy:</b><br>
-    1. On the <b>old</b> device, tap <b>ぜんぶコピー</b>. Everything from every app on this
-    site is copied as one piece of text — your 文型の糸 and 語彙の糸 SRS schedules (and your own 語彙 マイカード), your 試験の糸 ★ list
-    and your 読解の糸 ★ / 🔖 together. Send it to yourself: message, email, notes app, anywhere.<br>
-    2. On the <b>new</b> device, open this same page → <b>貼り付け</b> → paste → done.<br><br>
+    <b>📲 Moving to another device, or keeping a safety copy — easiest way, a file:</b><br>
+    1. On the <b>old</b> device, tap <b>📄 ファイルに保存</b>. Everything from every app on this site goes into one small
+    file — your 文型の糸 and 語彙の糸 SRS schedules (and your 語彙 マイカード / ★ sentences), your 試験の糸 ★ list and your
+    読解の糸 ★ / 🔖. On iPhone the share sheet opens: <b>AirDrop</b> it to the other device, <b>Save to Files</b>, or send it to
+    yourself. On a computer it lands in Downloads.<br>
+    2. On the <b>new</b> device, open this same page → <b>📂 ファイルから復元</b> → pick the file → done.<br><br>
+    <b>Text works too:</b> ぜんぶコピー copies the same thing as text; 貼り付け opens a box to paste it into. Avoid passing it
+    through Google Docs / Word / Pages if you can — they change the quote marks (this page now repairs that, but a file is safer).
+    A backup copied from a single app's 設定 can be pasted here as well.<br><br>
     <span style="color:var(--kuchiba)">Pasting MERGES.</span> An older backup can add things
     back but will never wipe newer progress, so importing the wrong copy can't cost you
     anything.<br><br>
@@ -149,22 +161,100 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     h.style.display = h.style.display === "none" ? "block" : "none";
   };
   document.getElementById("exp").onclick = function(){
-    var bundle = { ito:1, at:Date.now(), data:{} }, any = false;
-    KEYS.forEach(function(d){ var o = read(d.k); if(o){ bundle.data[d.k] = o; any = true; } });
-    if(!any){ alert("まだ保存するものがありません。No progress saved on this device yet."); return; }
-    var t = JSON.stringify(bundle);
-    try{ localStorage.setItem("ito_lastBackup", String(Date.now())); }catch(e){}
+    var t = bundleText();
+    if(!t){ alert("まだ保存するものがありません。No progress saved on this device yet."); return; }
+    stamp();
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(t).then(function(){ alert("コピーしました！ Everything copied."); paint(); },
                                             function(){ prompt("Copy this:", t); paint(); });
     } else { prompt("Copy this:", t); paint(); }
   };
+  /* 2026-12-06: file backup + forgiving paste. People lost pastes on iPhone and via Google Docs, which turns " into “ ” —
+     so: strip invisible characters, cut to the outermost { … }, and only if that still fails, straighten curly quotes.
+     A single app's backup (its 設定 → 進捗をコピー) is recognised by shape and wrapped as a site backup. */
+  function bundleText(){
+    var bundle = { ito:1, at:Date.now(), data:{} }, any = false;
+    KEYS.forEach(function(d){ var o = read(d.k); if(o){ bundle.data[d.k] = o; any = true; } });
+    return any ? JSON.stringify(bundle) : null;
+  }
+  /* Word processors turn the JSON's " into “ ”. Walk the text: outside a string any quote-like mark opens one; inside a
+     string a curly mark only closes it when what follows is JSON punctuation (: , } ]). Curly quotes that are really part
+     of the data (a マイカード meaning written “like this”) stay as they are. */
+  function fixQuotes(t){
+    var Q = /[\u201C\u201D\u201E\u201F\u2033\uFF02]/, out = "", inStr = false;
+    for(var i = 0; i < t.length; i++){
+      var ch = t[i];
+      if(inStr){
+        if(ch === "\\"){ var nx = t[i+1] || ""; out += "\\" + (Q.test(nx) ? '"' : nx); i++; continue; }
+        if(ch === '"'){ inStr = false; out += ch; continue; }
+        if(Q.test(ch)){
+          var rest = t.slice(i+1).replace(/^[\s\u00A0]+/, "");
+          var after = rest.charAt(0) === "," ? rest.slice(1).replace(/^[\s\u00A0]+/, "") : "";
+          if(!rest || /^[:}\]]/.test(rest) || (rest.charAt(0) === "," && (!after || /^(["\u201C\u201D\u201E\u201F\uFF02{\[\-0-9]|true\b|false\b|null\b)/.test(after)))){ inStr = false; out += '"'; continue; }
+          out += ch; continue;
+        }
+        out += ch; continue;
+      }
+      if(ch === '"' || Q.test(ch)){ inStr = true; out += '"'; continue; }
+      out += ch === "\u00A0" ? " " : ch;
+    }
+    return out;
+  }
+  function parseBackup(t){
+    t = String(t || "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "").trim();
+    var a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if(a < 0 || b < a) return null;
+    t = t.slice(a, b + 1);
+    var p = null;
+    try{ p = JSON.parse(t); }catch(e){
+      try{ p = JSON.parse(fixQuotes(t)); }catch(e2){ return null; }
+    }
+    if(!p || typeof p !== "object") return null;
+    if(p.data) return p;
+    var c = p.cfg || {};   /* one app's own backup */
+    if(p.cards && (p.sort || "pace" in c || "cap" in c || p.custom)) return { data:{ goi_v1:p } };
+    if(p.cards) return { data:{ bunkei_v2:p } };
+    if(p.bm || p.done || p.pos) return { data:{ dokkai_v1:p } };
+    if(p.star) return { data:{ shiken_v1:p } };
+    return null;
+  }
+  function importText(t){
+    var p = parseBackup(t);
+    if(!p){ alert("読み込めませんでした。Couldn't read that — try 📄 save to a file / 📂 restore from a file instead."); return false; }
+    doImport(p); return true;
+  }
+  function stamp(){ try{ localStorage.setItem("ito_lastBackup", String(Date.now())); }catch(e){} }
+  document.getElementById("fsave").onclick = function(){
+    var t = bundleText();
+    if(!t){ alert("まだ保存するものがありません。No progress saved on this device yet."); return; }
+    var name = "ito-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    var file = null; try{ file = new File([t], name, { type:"application/json" }); }catch(e){}
+    var touch = navigator.maxTouchPoints > 0 && /iP(hone|ad|od)|Android|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
+    if(file && touch && navigator.canShare && navigator.canShare({ files:[file] })){
+      navigator.share({ files:[file], title:"糸。 backup" }).then(function(){ stamp(); paint(); }, function(){});
+      return;
+    }
+    var url = URL.createObjectURL(new Blob([t], { type:"application/json" }));
+    var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    stamp(); paint();
+  };
+  document.getElementById("fload").onclick = function(){ var f = document.getElementById("fpick"); f.value = ""; f.click(); };
+  document.getElementById("fpick").onchange = function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader(); r.onload = function(){ importText(r.result); }; r.onerror = function(){ alert("ファイルを読めませんでした。Couldn't open that file."); };
+    r.readAsText(f);
+  };
   document.getElementById("imp").onclick = function(){
-    var t = prompt("Paste your saved progress:");
-    if(!t) return;
-    var p;
-    try{ p = JSON.parse(t); }catch(e){ alert("読み込めませんでした。Couldn't read that."); return; }
-    if(!p || !p.data){ alert("形式が違うみたいです。That doesn't look like an 糸。 backup."); return; }
+    var b = document.getElementById("pastebox"); b.style.display = "block"; document.getElementById("pastetxt").focus();
+  };
+  document.getElementById("pastex").onclick = function(){ document.getElementById("pastebox").style.display = "none"; document.getElementById("pastetxt").value = ""; };
+  document.getElementById("pastego").onclick = function(){
+    var el = document.getElementById("pastetxt");
+    if(!el.value.trim()){ el.focus(); return; }
+    if(importText(el.value)){ el.value = ""; document.getElementById("pastebox").style.display = "none"; }
+  };
+  function doImport(p){
     var report = [];
     KEYS.forEach(function(d){
       var incoming = p.data[d.k];
@@ -214,7 +304,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.04-1";
+(function(){var APPV="2026.12.06-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

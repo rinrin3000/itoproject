@@ -101,6 +101,40 @@ body.noen .en,body.noen .ens{display:none}
 body:not(.noen) .row2,body:not(.noen) .gorow{flex-wrap:wrap}
 body:not(.noen) .row2>*,body:not(.noen) .gorow>*{flex:1 1 100%}
 body:not(.noen) .gorow select{padding:12px 13px}
+/* lesson picker (2026-12-06): every lesson is a button, multi-select, synced with the typed box */
+.lgh{display:flex;align-items:center;justify-content:space-between;margin:10px 0 5px;font-size:12px;color:var(--dim)}
+.lgh .lgn{letter-spacing:.06em;color:var(--thread)}
+.lgh button{background:none;border:1px solid var(--line);color:var(--dim);font-family:inherit;font-size:11.5px;padding:4px 11px;border-radius:999px}
+.lgh button.on{border-color:var(--akane);color:var(--akane)}
+.lgr{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.lgr button{background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;
+  font-size:13px;padding:8px 0;border-radius:8px;min-width:0}
+.lgr button.on{border-color:var(--akane);color:var(--akane);background:#2a1f22}
+/* folding panels (pattern list, options) */
+details.fold{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px}
+details.fold>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";color:var(--dim);font-size:12px;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold>summary .fs{font-size:11.5px;color:var(--ai);text-align:right;flex:1;min-width:0;line-height:1.5;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details.fold[open]>summary .fs{visibility:hidden}
+.foldin{padding:0 14px 13px}
+.tlist .tl{font-size:11px;color:var(--ai);letter-spacing:.14em;margin:13px 0 3px}
+.tlist button.tr{display:flex;width:100%;text-align:left;background:none;border:none;border-bottom:1px dashed #2a3342;
+  color:var(--thread);font-family:inherit;font-size:14px;padding:9px 2px;gap:10px;align-items:center}
+.tlist button.tr .ck{width:19px;height:19px;border:1px solid var(--line);border-radius:5px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.tlist button.tr.on{color:var(--akane)}
+.tlist button.tr.on .ck{border-color:var(--akane);background:#2a1f22}
+.tlist button.tr .n{margin-left:auto;font-size:11px;color:var(--dim)}
+/* furigana OVER example sentences (cfg.furi, 2026-12-06). Off = hidden until you tap the word;
+   visibility (not display) so the line never jumps. */
+ruby.fr{cursor:pointer}
+ruby.fr rt{color:var(--dim);font-family:'Noto Sans JP',sans-serif}
+body.nofuri ruby.fr rt{visibility:hidden}
+body.nofuri ruby.fr.on rt{visibility:visible}
+body.nofuri .kfb{display:none}
 /* 口ドリル */
 .drillbox{background:var(--card);border:1px solid var(--line);border-radius:14px;
   padding:20px 17px;margin-top:14px;min-height:190px;position:relative}
@@ -3126,7 +3160,7 @@ function load(){ try{ const r = localStorage.getItem("shiken_v1"); return r ? JS
 function save(){ try{ localStorage.setItem("shiken_v1", JSON.stringify(S)); }catch(e){ canStore = false; } }
 const S = Object.assign({ cfg:{}, star:{} }, load());
 S.cfg = Object.assign({ jvURI:"", evURI:"", autoplay:true, shuffle:true,
-                        vdir:"ja", gdir:"jp", en:true }, S.cfg||{});
+                        vdir:"ja", gdir:"jp", en:true, furi:true }, S.cfg||{});
 S.star = S.star || {};
 const starred = k => !!S.star[k];
 function toggleStar(k){ if(S.star[k]) delete S.star[k]; else S.star[k]=1; save(); paintPill(); }
@@ -3386,6 +3420,142 @@ function parseRanges(str, max){
   return out.length ? out : null;
 }
 const inRanges = (v,rs) => v != null && rs.some(([lo,hi]) => v>=lo && v<=hi);
+
+/* ---- lesson picker (2026-12-06) ----
+   Every lesson is a button (multi-select) and the typed box stays: both edit the
+   same F.lr ranges and each repaints the other. 51–60 = 中級へ行こう 1–10. */
+function lesSet(lr){ const s = new Set(); (lr||[]).forEach(([a,b]) => { for(let i=a;i<=b;i++) s.add(i); }); return s; }
+function setToRanges(s){
+  const out = [];
+  [...s].sort((x,y)=>x-y).forEach(n => { const l = out[out.length-1]; if(l && n === l[1]+1) l[1] = n; else out.push([n,n]); });
+  return out.length ? out : null;
+}
+const rangesText = rs => (rs||[]).map(([a,b]) => a===b ? String(a) : a+"-"+b).join(", ");
+const LGROUPS = [
+  { lo:1,  hi:25, h:()=>RB("初級","しょきゅう")+" I",  en:"beginner I, L1–25" },
+  { lo:26, hi:50, h:()=>RB("初級","しょきゅう")+" II", en:"beginner II, L26–50" },
+  { lo:51, hi:60, h:()=>RB("中級","ちゅうきゅう")+"へ"+RB("行","い")+"こう", en:"bridge textbook, L1–10" }];
+const lesName = l => l > 50 ? `${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ${l-50}${RB("課","か")}` : `${RB("第","だい")}${l}${RB("課","か")}`;
+function lessonPickerHTML(p, F, max, ph){
+  return `<div class="lgrid" id="${p}-lg">` + LGROUPS.filter(g => g.hi <= max).map(g => `
+    <div class="lgh"><span class="lgn">${g.h()}${ES(g.en)}</span><button data-grp="${g.lo}-${g.hi}">ぜんぶ${ES("all")}</button></div>
+    <div class="lgr">${Array.from({length:g.hi-g.lo+1}, (_,i) => g.lo+i).map(n =>
+      `<button data-l="${n}">${n > 50 ? n-50 : n}</button>`).join("")}</div>`).join("") + `</div>
+  <input type="text" id="${p}-lr" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="${ph}" value="${esc(F.lrText||"")}" style="margin-top:10px">`;
+}
+function paintLessonPicker(p, F){
+  const g = $("#"+p+"-lg"); if(!g) return;
+  const s = lesSet(F.lr);
+  g.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", s.has(+b.dataset.l)));
+  g.querySelectorAll("[data-grp]").forEach(b => { const [lo,hi] = b.dataset.grp.split("-").map(Number);
+    let all = true; for(let i=lo;i<=hi;i++) if(!s.has(i)){ all = false; break; }
+    b.classList.toggle("on", all); });
+}
+function wireLessonPicker(p, F, max, onChange){
+  const box = $("#"+p+"-lr"), g = $("#"+p+"-lg");
+  const commit = s => { F.lr = setToRanges(s); F.lrText = rangesText(F.lr); box.value = F.lrText;
+                        paintLessonPicker(p, F); onChange(); };
+  g.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
+    const s = lesSet(F.lr), n = +b.dataset.l; s.has(n) ? s.delete(n) : s.add(n); commit(s); });
+  g.querySelectorAll("[data-grp]").forEach(b => b.onclick = () => {
+    const s = lesSet(F.lr), [lo,hi] = b.dataset.grp.split("-").map(Number);
+    let all = true; for(let i=lo;i<=hi;i++) if(!s.has(i)) all = false;
+    for(let i=lo;i<=hi;i++) all ? s.delete(i) : s.add(i); commit(s); });
+  /* typing repaints the buttons only — never rebuild the panel that holds the <input>
+     (iOS reopens its keyboard on letters, 2026-12-02) */
+  box.oninput = e => { F.lrText = e.target.value; F.lr = parseRanges(e.target.value, max);
+                       paintLessonPicker(p, F); onChange(); };
+  paintLessonPicker(p, F);
+}
+
+/* ---- furigana over example sentences (2026-12-06) ----
+   The data carries each sentence twice (ja + kn). Kanji runs become groups, kana
+   runs are anchors; of every split that fits, pick the one whose readings the
+   app's own word lists confirm, then the most plausible (1–3 kana per kanji, no
+   reading starting on ん/っ/small kana, balanced). Checked over all 999 drill +
+   grammar sentences 2026-12-06: every one aligns. If one ever doesn't, the old
+   kana line under the sentence comes back for it (class kfb). */
+const FK = /[㐀-鿿豈-﫿々〆ヶA-Za-zＡ-Ｚａ-ｚ]/;
+const hira = t => t.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+function furiSegs(ja){
+  const segs = []; let cur = "", isK = null;
+  for(const ch of ja){ const k = FK.test(ch);
+    if(isK === null || k === isK) cur += ch; else { segs.push([cur, isK]); cur = ch; }
+    isK = k; }
+  if(cur) segs.push([cur, isK]);
+  return segs;
+}
+function furiAlign(ja, kn, LX){
+  const segs = furiSegs(ja);
+  if(!segs.some(s => s[1])) return null;
+  const kh = hira(kn), N = kh.length, sols = [];
+  (function walk(si, pos, acc){
+    if(sols.length > 400) return;
+    if(si === segs.length){ if(pos === N) sols.push(acc.slice()); return; }
+    const [t, k] = segs[si];
+    if(!k){ if(kh.startsWith(hira(t), pos)) walk(si + 1, pos + t.length, acc); return; }
+    for(let e = pos + 1; e <= N; e++){ acc.push([pos, e]); walk(si + 1, e, acc); acc.pop(); }
+  })(0, 0, []);
+  if(!sols.length) return null;
+  const score = sol => { let p = 0, gi = 0;
+    segs.forEach(s => { if(!s[1]) return;
+      const [a, b] = sol[gi++], r = (b - a) / [...s[0]].length, y = kh.slice(a, b);
+      if(r > 3) p += r - 3; if(r < 1) p += 1 - r;
+      p += 0.05 * (r - 2) * (r - 2);
+      if(/^[んっゃゅょぁぃぅぇぉゎー]/.test(y)) p += 2;
+      if(LX && LX[s[0]] && LX[s[0]].has(y)) p -= 1.5; });
+    return p; };
+  let best = sols[0], bs = score(best);
+  for(const s of sols){ const v = score(s); if(v < bs - 1e-9){ best = s; bs = v; } }
+  let gi = 0;
+  return segs.map(s => s[1] ? (([a, b]) => [s[0], kn.slice(a, b)])(best[gi++]) : [s[0], null]);
+}
+let FLEX = null;
+function furiLex(){
+  if(FLEX) return FLEX;
+  const LX = {}, items = [];
+  const add = (t, y) => { if(y) (LX[t] = LX[t] || new Set()).add(hira(y)); };
+  WORDS.map(w => [w.w, w.r]).concat(VERBS.map(v => [v.w, v.r])).forEach(([w, r]) =>
+    String(w).split(/[；;・、]/).forEach(sf => {
+      sf = sf.replace(/[～〜\s［\]［］()（）]/g, ""); if(!sf || !FK.test(sf)) return;
+      String(r).split(/[；;・、]/).forEach(rr => items.push([sf, rr.replace(/[～〜\s]/g, "")])); }));
+  for(const pass of [1, 2]) items.forEach(([sf, r]) => {
+    const n = furiSegs(sf).filter(x => x[1]).length;
+    if(pass === 1 ? n !== 1 : n < 2) return;
+    const a = furiAlign(sf, r, pass === 2 ? LX : null); if(!a) return;
+    a.forEach(([t, y]) => { if(y) add(t, y); }); });
+  return FLEX = LX;
+}
+const FURI_MEMO = new Map();
+function furiHTML(ja, kn){
+  const key = ja + "\u0000" + kn;
+  if(FURI_MEMO.has(key)) return FURI_MEMO.get(key);
+  let h = null;
+  try{ const a = furiAlign(ja, kn, furiLex());
+       if(a) h = a.map(([t, y]) => y ? `<ruby class="fr">${esc(t)}<rt>${esc(y)}</rt></ruby>` : esc(t)).join(""); }catch(e){}
+  FURI_MEMO.set(key, h);
+  return h;
+}
+/* a sentence line with furigana over it; if it can't be aligned, the kana line
+   underneath as before (hidden when ふりがな is off). Kana-only sentences need neither. */
+function jaLine(ja, kn, jc, kc, jstyle, kstyle){
+  const f = furiHTML(ja, kn);
+  if(f) return `<div class="${jc}"${jstyle?` style="${jstyle}"`:""}>${f}</div>`;
+  return `<div class="${jc}"${jstyle?` style="${jstyle}"`:""}>${esc(ja)}</div>`
+    + (ja !== kn ? `<div class="${kc} kfb"${kstyle?` style="${kstyle}"`:""}>${esc(kn)}</div>` : "");
+}
+function paintFuri(){ document.body.classList.toggle("nofuri", S.cfg.furi === false); }
+const furiChip = id => `<button class="chip sm ${S.cfg.furi!==false?"on":""}" id="${id}">あ ふりがな${E(S.cfg.furi!==false ? "readings shown — tap to hide" : "hidden — tap a word to peek")}</button>`;
+function wireFuriChip(id, after){
+  const b = $("#"+id); if(!b) return;
+  b.onclick = () => { S.cfg.furi = S.cfg.furi === false; save(); paintFuri(); after(); };
+}
+/* ふりがな off: tapping a word shows just that reading (and doesn't flip the card underneath) */
+document.addEventListener("click", e => {
+  if(!document.body.classList.contains("nofuri")) return;
+  const r = e.target.closest && e.target.closest("ruby.fr");
+  if(r){ r.classList.toggle("on"); e.stopPropagation(); }
+}, true);
 function shuffled(a){ const b = a.slice();
   for(let i=b.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
   return b; }
@@ -3401,7 +3571,7 @@ let TAB = "vocab";
 function setTab(t){
   TAB = t;
   ["vocab","verb","gram","drill","set"].forEach(x => $("#tab-"+x).classList.toggle("on", x===t));
-  drilling = false; dPaused = false; dList = []; dIdx = 0;
+  drilling = false; dPaused = false; dList = []; dIdx = 0; dResume = null; dRun++;
   try{ speechSynthesis.cancel(); }catch(e){}
   if(t==="vocab") renderVocab();
   if(t==="verb")  renderVerb();
@@ -3426,18 +3596,14 @@ function paintPill(){
 /* =====================================================================
    語彙 — vocabulary
    ===================================================================== */
-const VF = { s1:false, s2:false, ik:false, n:new Set(), lr:null, lrText:"", q:"", sort:"lesson", star:false };
+const VF = { n:new Set(), lr:null, lrText:"", q:"", sort:"lesson", star:false };
+/* 2026-12-06: lessons come from the button grid / typed box (51–60 = 中級へ行こう 1–10);
+   lessons and JLPT levels ADD together (L1–5 + N3 = those lessons' words plus every N3 word). */
 function vocabPass(w){
   if(VF.star) return starred("V:"+w.w+"|"+w.r);
-  const any = VF.s1 || VF.s2 || VF.ik || VF.n.size || VF.lr;
-  if(!any) return false;
-  const inR = !VF.lr || inRanges(w.l, VF.lr);
-  if(VF.s1 && w.l>=1  && w.l<=25 && inR) return true;
-  if(VF.s2 && w.l>=26 && w.l<=50 && inR) return true;
-  /* 行こう chip: with no 初級 chip on, the 課 box means BOOK lessons 1–10 */
-  if(VF.ik && w.ik && (!VF.lr || VF.s1 || VF.s2 || inRanges(w.ik, VF.lr))) return true;
-  if(w.n && VF.n.has(w.n) && (!VF.lr || inR)) return true;
-  if(VF.lr && !VF.s1 && !VF.s2 && !VF.ik && !VF.n.size && inRanges(w.l, VF.lr)) return true;
+  if(!VF.lr && !VF.n.size) return false;
+  if(VF.lr && (inRanges(w.l, VF.lr) || (w.ik && inRanges(50 + w.ik, VF.lr)))) return true;
+  if(w.n && VF.n.has(w.n)) return true;
   return false;
 }
 function vocabSel(){
@@ -3451,19 +3617,17 @@ function vocabSel(){
 }
 function renderVocab(){
   const m = $("#main");
-  const SHO = RB("初級","しょきゅう");
-  const lv = [{labelH:SHO+"I（L1–25）"+E("beginner I"),k:"s1"},{labelH:SHO+"II（L26–50）"+E("beginner II"),k:"s2"},{labelH:RB("中級","ちゅうきゅう")+"へ"+RB("行","い")+"こう（1–10）"+E("bridge textbook"),k:"ik"}];
   const ns = [5,4,3,2,1];
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Pick a slice of the word list, then flip through it. Nothing here is scheduled — it's a cram pile, not a queue.</p>
-  <div class="sec">みんなの${RB("日本語","にほんご")}${ES("Minna textbook level")}</div>
-  <div class="chips" id="v-lv">${lv.map(x=>`<button class="chip ${VF[x.k]?"on":""}" data-k="${x.k}">${x.labelH}</button>`).join("")}</div>
-  <div class="sec">JLPT${ES("exam level")}</div>
+  <div class="sec">みんなの${RB("日本語","にほんご")}の${RB("課","か")}${ES("Minna lessons — tap any, or type them")}</div>
+  ${lessonPickerHTML("v", VF, 60, "またはタイプ or type: 12-16, 20 ・ 51–60 = 行こう 1–10")}
+  <div class="sec">JLPT${ES("exam level — adds to the lessons")}</div>
   <div class="chips" id="v-n">${ns.map(n=>`<button class="chip ${VF.n.has(n)?"on":""}" data-n="${n}">N${n}</button>`).join("")}
-    <button class="chip warn ${VF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button></div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
-  <div class="row2">
-    <input type="text" id="v-lr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="課（か） e.g. 12-16, 20" value="${esc(VF.lrText||"")}">
+    <button class="chip warn ${VF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button>
+    <button class="chip sm" id="v-clear">✕ クリア${E("clear")}</button></div>
+  <input type="search" id="v-q" placeholder="検索 search — 漢字・かな・English" value="${esc(VF.q)}" style="margin-top:12px">
+  <div class="row2" style="margin-top:8px">
     <select id="v-sort">
       <option value="lesson">課（か）・レベル順（じゅん）${OE("by lesson")}</option>
       <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
@@ -3471,7 +3635,6 @@ function renderVocab(){
       <option value="random">ランダム${OE("random")}</option>
     </select>
   </div>
-  <input type="search" id="v-q" placeholder="検索 — 漢字・かな・English" value="${esc(VF.q)}" style="margin-top:8px">
   <div class="count" id="v-count"></div>
   <div class="gorow">
     <button class="go" id="v-go">▶ めくる${ES("flip")}</button>
@@ -3482,12 +3645,12 @@ function renderVocab(){
   </div>
   <div class="list" id="v-list"></div>`;
   $("#v-sort").value = VF.sort; $("#v-dir").value = S.cfg.vdir;
-  $("#v-lv").querySelectorAll("button").forEach(b => b.onclick = ()=>{ VF[b.dataset.k] = !VF[b.dataset.k]; VF.star=false; renderVocab(); });
-  $("#v-n").querySelectorAll("button").forEach(b => b.onclick = ()=>{
+  wireLessonPicker("v", VF, 60, () => { if(VF.star){ VF.star = false; renderVocab(); } else paintVocab(); });
+  $("#v-n").querySelectorAll("[data-n],[data-star]").forEach(b => b.onclick = ()=>{
     if(b.dataset.star){ VF.star = !VF.star; }
     else { const n = +b.dataset.n; VF.n.has(n) ? VF.n.delete(n) : VF.n.add(n); VF.star = false; }
     renderVocab(); });
-  $("#v-lr").oninput = e => { VF.lrText = e.target.value; VF.lr = parseRanges(e.target.value, 50); paintVocab(); };
+  $("#v-clear").onclick = () => { VF.lr = null; VF.lrText = ""; VF.n = new Set(); VF.star = false; renderVocab(); };
   $("#v-q").oninput  = e => { VF.q = e.target.value.trim(); paintVocab(); };
   $("#v-sort").onchange = e => { VF.sort = e.target.value; paintVocab(); };
   $("#v-dir").onchange  = e => { S.cfg.vdir = e.target.value; save(); };
@@ -3499,7 +3662,7 @@ function paintVocab(){
   $("#v-count").innerHTML = `<b>${sel.length}</b> ${RB("語","ご")} selected` + (sel.length>400 ? ` — that's a long sitting; consider narrowing.` : "");
   $("#v-go").disabled = !sel.length;
   const l = $("#v-list");
-  if(!sel.length){ l.innerHTML = `<div class="empty">Choose a level or a 課 range above<br>to build a pile.</div>`; return; }
+  if(!sel.length){ l.innerHTML = `<div class="empty">Tap some lessons or a JLPT level above<br>to build a pile.</div>`; return; }
   l.innerHTML = sel.slice(0,300).map(w => {
     const k = "V:"+w.w+"|"+w.r;
     return `<div class="lrow"><div class="lft">
@@ -3532,7 +3695,7 @@ function vocabCards(sel){
 /* =====================================================================
    動詞 — verb groups and conjugation
    ===================================================================== */
-const BF = { g:new Set(), s1:false, s2:false, lr:null, lrText:"", q:"",
+const BF = { g:new Set(), lr:null, lrText:"", q:"",
              trap:false, pair:false, star:false, sort:"lesson",
              forms:new Set(["group","dict","nai","te"]) };
 function verbPass(v){
@@ -3540,13 +3703,7 @@ function verbPass(v){
   if(BF.g.size && !BF.g.has(v.g)) return false;
   if(BF.trap && !v.trap) return false;
   if(BF.pair && !v.p) return false;
-  const lvAny = BF.s1 || BF.s2;
-  const inR = !BF.lr || inRanges(v.l, BF.lr);
-  if(!inR) return false;
-  if(!lvAny) return true;
-  if(BF.s1 && v.l<=25) return true;
-  if(BF.s2 && v.l>=26) return true;
-  return false;
+  return !BF.lr || inRanges(v.l, BF.lr);   /* no lessons picked = every verb */
 }
 function verbSel(){
   let out = VERBS.filter(verbPass);
@@ -3564,10 +3721,8 @@ function renderVerb(){
   <div class="sec">グループ${ES("verb group")}</div>
   <div class="chips" id="b-g">
     ${[1,2,3].map(g=>`<button class="chip ${BF.g.has(g)?"on":""}" data-g="${g}">${GRP_RUBY[g]}${E(GRP_EN[g])}</button>`).join("")}</div>
-  <div class="sec">レベル${ES("textbook level")}</div>
-  <div class="chips" id="b-lv">
-    <button class="chip ${BF.s1?"on":""}" data-k="s1">${RB("初級","しょきゅう")}I（L1–25）${E("beginner I")}</button>
-    <button class="chip ${BF.s2?"on":""}" data-k="s2">${RB("初級","しょきゅう")}II（L26–50）${E("beginner II")}</button></div>
+  <div class="sec">${RB("課","か")}${ES("lessons — none picked = all verbs")}</div>
+  ${lessonPickerHTML("b", BF, 50, "またはタイプ or type: 14-19")}
   <div class="sec">${RB("特訓","とっくん")}${ES("special drills")}</div>
   <div class="chips" id="b-sp">
     <button class="chip warn ${BF.trap?"on":""}" data-k="trap">⚠ ${RB("同音","どうおん")}の${RB("罠","わな")}${E("same-sound traps")}</button>
@@ -3581,9 +3736,8 @@ function renderVerb(){
     <button class="chip sm" id="b-all">${RB("全部","ぜんぶ")}${E("all forms")}</button>
     <button class="chip sm" id="b-none">${RB("全部","ぜんぶ")}はずす${E("clear")}</button>
   </div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
-  <div class="row2">
-    <input type="text" id="b-lr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="課（か） e.g. 14-19" value="${esc(BF.lrText)}">
+  <input type="search" id="b-q" placeholder="検索 search — 漢字・かな・English" value="${esc(BF.q)}" style="margin-top:12px">
+  <div class="row2" style="margin-top:8px">
     <select id="b-sort">
       <option value="lesson">課順（かじゅん）${OE("by lesson")}</option>
       <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
@@ -3591,20 +3745,18 @@ function renderVerb(){
       <option value="random">ランダム${OE("random")}</option>
     </select>
   </div>
-  <input type="search" id="b-q" placeholder="検索 — 漢字・かな・English" value="${esc(BF.q)}" style="margin-top:8px">
   <div class="count" id="b-count"></div>
   <button class="go" id="b-go">▶ めくる${ES("flip")}</button>
   <div class="list" id="b-list"></div>`;
   $("#b-sort").value = BF.sort;
   $("#b-g").querySelectorAll("button").forEach(b => b.onclick = ()=>{
     const g = +b.dataset.g; BF.g.has(g)?BF.g.delete(g):BF.g.add(g); BF.star=false; renderVerb(); });
-  $("#b-lv").querySelectorAll("button").forEach(b => b.onclick = ()=>{ BF[b.dataset.k]=!BF[b.dataset.k]; BF.star=false; renderVerb(); });
+  wireLessonPicker("b", BF, 50, () => { if(BF.star){ BF.star = false; renderVerb(); } else paintVerb(); });
   $("#b-sp").querySelectorAll("button").forEach(b => b.onclick = ()=>{ BF[b.dataset.k]=!BF[b.dataset.k]; renderVerb(); });
   $("#b-f").querySelectorAll("button").forEach(b => b.onclick = ()=>{
     const f = b.dataset.f; BF.forms.has(f)?BF.forms.delete(f):BF.forms.add(f); renderVerb(); });
   $("#b-all").onclick  = () => { BF.forms = new Set(FORMS.map(f=>f[0])); renderVerb(); };
   $("#b-none").onclick = () => { BF.forms = new Set(); renderVerb(); };
-  $("#b-lr").oninput = e => { BF.lrText = e.target.value; BF.lr = parseRanges(e.target.value,50); paintVerb(); };
   $("#b-q").oninput  = e => { BF.q = e.target.value.trim(); paintVerb(); };
   $("#b-sort").onchange = e => { BF.sort = e.target.value; paintVerb(); };
   $("#b-go").onclick = () => startFlash(verbCards(verbSel()));
@@ -3680,14 +3832,16 @@ const GTAGS_META = [
   ["敬語","けいご","polite & humble"], ["自他","じた","transitive vs intransitive"],
   ["伝聞","でんぶん","hearsay & appearance"], ["副詞","ふくし","adverbs"]];
 const GTAGS = GTAGS_META.map(g => g[0]);
-const GF = { lv:new Set(), t:new Set(), lr:null, lrText:"", q:"", star:false, sort:"lesson" };
+const GF = { mid:false, t:new Set(), lr:null, lrText:"", q:"", star:false, sort:"lesson" };
 function gramPass(g){
   if(GF.star) return starred("G:"+g.id);
-  if(GF.lv.size && !GF.lv.has(g.lv)) return false;
   if(GF.t.size && !GF.t.has(g.t)) return false;
-  /* 中級へ行こう cards (lv 4) carry their book lesson in ik: with only that chip on, the 課 box means book lessons 1–10 */
-  if(GF.lr && !inRanges(g.ik && GF.lv.size===1 && GF.lv.has(4) ? g.ik : g.l, GF.lr)) return false;
-  return true;
+  /* 2026-12-06: lesson grid (51–60 = 中級へ行こう 1–10, read from g.ik) + a 中級・JLPT chip for the
+     cards with no textbook lesson. Nothing picked = every card. */
+  if(!GF.lr && !GF.mid) return true;
+  if(GF.mid && g.lv === 3) return true;
+  if(GF.lr && (g.ik ? inRanges(50 + g.ik, GF.lr) : (g.lv !== 3 && inRanges(g.l, GF.lr)))) return true;
+  return false;
 }
 function gramSel(){
   let out = GRAM.filter(gramPass);
@@ -3703,21 +3857,19 @@ function renderGram(){
   const m = $("#main");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Patterns, and the contrasts that decide test questions. Every card carries an example and a note on what trips people up — 副詞 (adverb) cards carry three examples, because adverbs stick in context. 中級へ行こう = all 55 headings of that book, by its lessons 1–10 (round-up 整理 cards show three contrasting examples).</p>
-  <div class="sec">レベル${ES("textbook level")}</div>
-  <div class="chips" id="g-lv">
-    <button class="chip ${GF.lv.has(1)?"on":""}" data-l="1">${RB("初級","しょきゅう")}I${E("beginner I")}</button>
-    <button class="chip ${GF.lv.has(2)?"on":""}" data-l="2">${RB("初級","しょきゅう")}II${E("beginner II")}</button>
-    <button class="chip ${GF.lv.has(3)?"on":""}" data-l="3">${RB("中級","ちゅうきゅう")}・JLPT${E("intermediate")}</button>
-    <button class="chip ${GF.lv.has(4)?"on":""}" data-l="4">${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう${E("the bridge textbook, L1–10")}</button>
-    <button class="chip warn ${GF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button></div>
+  <div class="sec">${RB("課","か")}${ES("lessons — none picked = all")}</div>
+  ${lessonPickerHTML("g", GF, 60, "またはタイプ or type: 26-30 ・ 51–60 = 行こう 1–10")}
+  <div class="chips" id="g-lv" style="margin-top:9px">
+    <button class="chip ${GF.mid?"on":""}" data-mid="1">${RB("中級","ちゅうきゅう")}・JLPT${E("intermediate, no lesson")}</button>
+    <button class="chip warn ${GF.star?"on":""}" data-star="1">★ キープ${E("starred")}</button>
+    <button class="chip sm" id="g-clear">✕ クリア${E("clear")}</button>
+    ${furiChip("g-furi")}</div>
   <div class="sec">タイプ${ES("type")}</div>
   <div class="chips" id="g-t">${GTAGS_META.map(g=>`<button class="chip sm two ${GF.t.has(g[0])?"on":""}" data-t="${g[0]}">${RB(g[0],g[1])}${E(g[2])}</button>`).join("")}</div>
-  <div class="sec">${RB("絞","しぼ")}り${RB("込","こ")}み${ES("narrow down · lesson range · sort")}</div>
-  <div class="row2">
-    <input type="text" id="g-lr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="課（か） e.g. 26-30" value="${esc(GF.lrText)}">
+  <input type="search" id="g-q" placeholder="検索 search — 文型・例文・English" value="${esc(GF.q)}" style="margin-top:12px">
+  <div class="row2" style="margin-top:8px">
     <select id="g-sort"><option value="lesson">課順（かじゅん）${OE("by lesson")}</option><option value="random">ランダム${OE("random")}</option></select>
   </div>
-  <input type="search" id="g-q" placeholder="検索 — 文型・例文・English" value="${esc(GF.q)}" style="margin-top:8px">
   <div class="count" id="g-count"></div>
   <div class="gorow"><button class="go" id="g-go">▶ めくる${ES("flip")}</button>
     <select id="g-dir" style="flex:1">
@@ -3726,13 +3878,15 @@ function renderGram(){
     </select></div>
   <div class="list" id="g-list"></div>`;
   $("#g-sort").value = GF.sort; $("#g-dir").value = S.cfg.gdir;
-  $("#g-lv").querySelectorAll("button").forEach(b => b.onclick = ()=>{
+  wireLessonPicker("g", GF, 60, () => { if(GF.star){ GF.star = false; renderGram(); } else paintGram(); });
+  $("#g-lv").querySelectorAll("[data-mid],[data-star]").forEach(b => b.onclick = ()=>{
     if(b.dataset.star){ GF.star = !GF.star; }
-    else { const l = +b.dataset.l; GF.lv.has(l)?GF.lv.delete(l):GF.lv.add(l); GF.star=false; }
+    else { GF.mid = !GF.mid; GF.star = false; }
     renderGram(); });
+  $("#g-clear").onclick = () => { GF.lr = null; GF.lrText = ""; GF.mid = false; GF.star = false; GF.t = new Set(); renderGram(); };
+  wireFuriChip("g-furi", renderGram);
   $("#g-t").querySelectorAll("button").forEach(b => b.onclick = ()=>{
     const t = b.dataset.t; GF.t.has(t)?GF.t.delete(t):GF.t.add(t); renderGram(); });
-  $("#g-lr").oninput = e => { GF.lrText = e.target.value; GF.lr = parseRanges(e.target.value,50); paintGram(); };
   $("#g-q").oninput  = e => { GF.q = e.target.value.trim(); paintGram(); };
   $("#g-sort").onchange = e => { GF.sort = e.target.value; paintGram(); };
   $("#g-dir").onchange  = e => { S.cfg.gdir = e.target.value; save(); };
@@ -3750,7 +3904,7 @@ function paintGram(){
     return `<div class="lrow"><div class="lft">
       <div class="lj">${esc(g.jp)}<span class="tag">${esc(g.t)}</span>${g.xs&&g.xs.length?`<span class="tag">${RB("例文","れいぶん")} ${g.xs.length+1}</span>`:""}</div>
       <div class="lm">${esc(g.en)}</div>
-      <div class="lk" style="margin-top:5px;font-family:'Shippori Mincho B1',serif;font-size:14px;color:var(--dim)">${esc(g.ja)}</div></div>
+      ${jaLine(g.ja, g.kn, "lk", "lk", "margin-top:5px;font-family:'Shippori Mincho B1',serif;font-size:14px;color:var(--dim);line-height:1.9", "font-size:11px")}</div>
       <div class="rgt"><div>${g.ik?`<span class="tag">行こう${g.ik}</span>`:g.l?`<span class="tag">L${g.l}</span>`:`<span class="tag">中級</span>`}</div>
       <div><button class="mini" data-say="${esc(g.kn)}">▶</button>
       <button class="star ${starred(k)?"on":""}" data-star="${esc(k)}">★</button></div></div></div>`; }).join("");
@@ -3847,10 +4001,9 @@ function flip(){
   $("#f-back").innerHTML = `<div class="fback">
     <div class="fans ${c.ansEn?"en":""}">${c.ansH || esc(c.ans)}</div>
     ${c.kana ? `<div class="fkana">${esc(c.kana)}</div>` : ""}
-    ${c.ex ? `<div class="fex"><div class="ej">${esc(c.ex.ja)}</div>
-      <div class="ek">${esc(c.ex.kn)}</div><div class="ee">${esc(c.ex.en)}</div></div>` : ""}
+    ${c.ex ? `<div class="fex">${jaLine(c.ex.ja, c.ex.kn, "ej", "ek")}<div class="ee">${esc(c.ex.en)}</div></div>` : ""}
     ${(c.xs||[]).map(x => `<div class="fex xs"><button class="mini xsay" data-say="${esc(x[1])}">▶</button>
-      <div class="ej">${esc(x[0])}</div><div class="ek">${esc(x[1])}</div><div class="ee">${esc(x[2])}</div></div>`).join("")}
+      ${jaLine(x[0], x[1], "ej", "ek")}<div class="ee">${esc(x[2])}</div></div>`).join("")}
     ${c.note ? `<div class="fnote">${esc(c.note)}</div>` : ""}
     <div class="ftap">タップして${RB("戻","もど")}る${ES("tap to flip back")}</div>
   </div>`;
@@ -3885,8 +4038,9 @@ function drawDone(){
    the exercise; everything else is scaffolding. Scoped to whichever 課 you
    pick so nothing you haven't met yet can turn up.
    ===================================================================== */
-const DF = { lr:null, lrText:"", t:new Set(), q:"", gap:1, twice:true, order:"random", star:false };
+const DF = { lr:null, lrText:"", t:new Set(), q:"", gap:1, twice:true, order:"random", star:false, tOpen:false, oOpen:false };
 let drilling = false, dPaused = false, dJump = null, dIdx = 0, dList = [];
+let dPhase = 0, dGapT0 = 0, dGapMs = 0, dResume = null, dRun = 0;   /* pause/resume state, see pauseDrill */
 const dKey = c => "D:" + c.ja;
 function drillPass(c){
   if(DF.star) return starred(dKey(c));          /* ★ overrides every other filter */
@@ -3912,49 +4066,42 @@ function renderDrill(){
   const m = $("#main");
   m.innerHTML = (noJa ? jaWarnHTML() : "") + backupNudge() + `
   <p class="hint">Hands-free. You hear the English, then a gap — say it out loud in Japanese — then the answer, slowly and then at speed. Put the phone down and talk.</p>
-  <div class="sec">${RB("課","か")}をえらぶ${ES("choose lessons")}</div>
-  <div class="chips" id="d-quick">
-    <button class="chip sm" data-r="1-25">${RB("初級","しょきゅう")}I ぜんぶ${E("all of beginner I")}</button>
-    <button class="chip sm" data-r="1-10">L1–10</button>
-    <button class="chip sm" data-r="11-15">L11–15</button>
-    <button class="chip sm" data-r="16-20">L16–20</button>
-    <button class="chip sm" data-r="21-25">L21–25</button>
-  </div>
-  <div class="chips" id="d-quick2" style="margin-top:7px">
-    <button class="chip sm" data-r="26-50">${RB("初級","しょきゅう")}II ぜんぶ${E("all of beginner II")}</button>
-    <button class="chip sm" data-r="26-30">L26–30</button>
-    <button class="chip sm" data-r="31-35">L31–35</button>
-    <button class="chip sm" data-r="36-40">L36–40</button>
-    <button class="chip sm" data-r="41-45">L41–45</button>
-    <button class="chip sm" data-r="46-50">L46–50</button>
-  </div>
-  <div class="chips" id="d-quick3" style="margin-top:7px">
-    <button class="chip sm" data-r="51-60">${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ぜんぶ${E("bridge textbook — box: 51–60 = book L1–10")}</button>
-    <button class="chip sm" data-r="51-53">行こう 1–3</button>
-    <button class="chip sm" data-r="54-56">行こう 4–6</button>
-    <button class="chip sm" data-r="57-60">行こう 7–10</button>
-    <button class="chip sm warn ${DF.star?"on":""}" data-star="1">★ キープだけ${E("starred only")}</button>
-  </div>
-  <input type="text" id="d-lr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="課（か） e.g. 16-20, 33 ・ 51–60 = 行こう" value="${esc(DF.lrText)}" style="margin-top:9px">
-  <div class="sec">${RB("文型","ぶんけい")}（${RB("選","えら")}ばなければ${RB("全部","ぜんぶ")}）${ES("patterns — none picked = all")}</div>
-  <div class="chips" id="d-t"></div>
-  <div class="sec">${RB("間","ま")}のとり${RB("方","かた")}${ES("pauses &amp; playback")}</div>
-  <div class="row2">
-    <select id="d-gap">
-      <option value="1">ふつうの間（standard gap）</option>
-      <option value="1.5">長めの間（more thinking time）</option>
-      <option value="0.75">短い間（tight, for review）</option>
-    </select>
-    <select id="d-twice">
-      <option value="1">ゆっくり＋ふつう（slow then normal）</option>
-      <option value="0">ふつうだけ（normal only）</option>
-    </select>
-  </div>
+  <div class="sec">${RB("課","か")}をえらぶ${ES("tap any lessons — or type them in the box")}</div>
+  ${lessonPickerHTML("d", DF, 60, "またはタイプ or type: 16-20, 33 ・ 51–60 = 行こう 1–10")}
   <div class="chips" style="margin-top:9px">
-    <button class="chip sm ${DF.order==="random"?"on":""}" id="d-shuf">🔀 シャッフル${E("shuffle")}</button>
-    <button class="chip sm ${DF.order!=="random"?"on":""}" id="d-inorder">${RB("課","か")}のじゅん${E("lesson order")}</button>
+    <button class="chip sm warn ${DF.star?"on":""}" id="d-staronly">★ キープだけ${E("starred only")}</button>
+    <button class="chip sm" id="d-clear">✕ ${RB("課","か")}をクリア${E("clear lessons")}</button>
+    ${furiChip("d-furi")}
   </div>
-  <input type="search" id="d-q" placeholder="検索（けんさく） — 文型・例文・English" value="${esc(DF.q)}" style="margin-top:8px">
+  <details class="fold" id="d-tfold" ${DF.tOpen?"open":""}>
+    <summary>${RB("文型","ぶんけい")}でしぼる${ES("filter by pattern")}<span class="fs" id="d-tsum"></span></summary>
+    <div class="foldin">
+      <div class="hint" style="margin:2px 0 4px">Pick any to drill just those — none picked = every pattern in your lessons.</div>
+      <button class="chip sm" id="d-tclear" style="margin-top:6px">✕ ${RB("全部","ぜんぶ")}はずす${E("clear patterns")}</button>
+      <div class="tlist" id="d-t"></div>
+    </div>
+  </details>
+  <input type="search" id="d-q" placeholder="検索 search — 文型・例文・English" value="${esc(DF.q)}" style="margin-top:12px">
+  <details class="fold" id="d-ofold" ${DF.oOpen?"open":""}>
+    <summary>⚙ ${RB("間","ま")}・${RB("順番","じゅんばん")}${ES("gap · playback · order")}<span class="fs" id="d-osum"></span></summary>
+    <div class="foldin">
+      <div class="row2">
+        <select id="d-gap">
+          <option value="1">ふつうの間（standard gap）</option>
+          <option value="1.5">長めの間（more thinking time）</option>
+          <option value="0.75">短い間（tight, for review）</option>
+        </select>
+        <select id="d-twice">
+          <option value="1">ゆっくり＋ふつう（slow then normal）</option>
+          <option value="0">ふつうだけ（normal only）</option>
+        </select>
+      </div>
+      <div class="chips" style="margin-top:9px">
+        <button class="chip sm ${DF.order==="random"?"on":""}" id="d-shuf">🔀 シャッフル${E("shuffle")}</button>
+        <button class="chip sm ${DF.order!=="random"?"on":""}" id="d-inorder">${RB("課","か")}のじゅん${E("lesson order")}</button>
+      </div>
+    </div>
+  </details>
   <div class="count" id="d-count"></div>
   <button class="go" id="d-go">▶ はじめる${ES("start")}</button>
   <div class="transport">
@@ -3972,35 +4119,60 @@ function renderDrill(){
   <div class="list" id="d-list"></div>`;
   $("#d-gap").value = String(DF.gap);
   $("#d-twice").value = DF.twice ? "1" : "0";
-  document.querySelectorAll("#d-quick button, #d-quick2 button, #d-quick3 button").forEach(b => b.onclick = ()=>{
-    dPaused = false; dList = []; dIdx = 0;
-    if(b.dataset.star){ DF.star = !DF.star; }
-    else { DF.lrText = b.dataset.r; DF.lr = parseRanges(b.dataset.r, 60); DF.t = new Set(); DF.star = false; }
-    renderDrill(); });
-  /* 2026-12-02: typing a 課 number repaints only the pattern chips + list. It used to rebuild the
-     whole panel (a brand-new <input> every keystroke), which made iOS reopen the keyboard on letters. */
-  $("#d-lr").oninput = e => { DF.lrText = e.target.value; DF.lr = parseRanges(e.target.value, 60);
-    DF.t = new Set(); dPaused = false; dList = []; dIdx = 0; paintDrillTags(); paintDrill(); };
+  const fresh = () => { dPaused = false; dList = []; dIdx = 0; dResume = null; };
+  wireLessonPicker("d", DF, 60, () => {
+    /* keep picked patterns that still exist in the new lessons */
+    const have = new Set(drillTags()); DF.t.forEach(t => { if(!have.has(t)) DF.t.delete(t); });
+    if(DF.star){ DF.star = false; $("#d-staronly").classList.remove("on"); }
+    fresh(); paintDrillTags(); paintDrill(); });
+  $("#d-staronly").onclick = () => { DF.star = !DF.star; fresh(); renderDrill(); };
+  $("#d-clear").onclick = () => { DF.lr = null; DF.lrText = ""; DF.t = new Set(); fresh(); renderDrill(); };
+  wireFuriChip("d-furi", renderDrill);
+  $("#d-tfold").addEventListener("toggle", e => { DF.tOpen = e.target.open; });
+  $("#d-ofold").addEventListener("toggle", e => { DF.oOpen = e.target.open; });
+  $("#d-tclear").onclick = () => { DF.t = new Set(); fresh(); paintDrillTags(); paintDrill(); };
   paintDrillTags();
   $("#d-q").oninput = e => { DF.q = e.target.value.trim(); paintDrill(); };
-  $("#d-gap").onchange = e => { DF.gap = parseFloat(e.target.value); };
-  $("#d-shuf").onclick    = () => { DF.order = "random"; dPaused=false; dList=[]; dIdx=0; renderDrill(); };
-  $("#d-inorder").onclick = () => { DF.order = "lesson"; dPaused=false; dList=[]; dIdx=0; renderDrill(); };
-  $("#d-twice").onchange = e => { DF.twice = e.target.value === "1"; };
+  $("#d-gap").onchange = e => { DF.gap = parseFloat(e.target.value); paintDrillOpts(); paintDrill(); };
+  $("#d-shuf").onclick    = () => { DF.order = "random"; fresh(); renderDrill(); };
+  $("#d-inorder").onclick = () => { DF.order = "lesson"; fresh(); renderDrill(); };
+  $("#d-twice").onchange = e => { DF.twice = e.target.value === "1"; paintDrillOpts(); paintDrill(); };
   $("#d-go").onclick = startDrill;
   $("#d-pause").onclick = pauseDrill;
   $("#d-skip").onclick = skipDrill;
   $("#d-back").onclick = backDrill;
   $("#d-stop").onclick = resetDrill;
+  paintDrillOpts();
   paintDrill();
+  /* came back to the tab mid-pause: show the held sentence again */
+  if(dPaused && dList[dIdx]) showHeld();
 }
+function paintDrillOpts(){
+  const o = $("#d-osum"); if(!o) return;
+  o.textContent = [{1:"間ふつう",1.5:"間長め",0.75:"間短め"}[DF.gap] || "", DF.twice ? "2回" : "1回",
+                   DF.order === "random" ? "🔀" : "課順"].join("・");
+}
+/* patterns as a folded list, grouped by lesson (2026-12-06 — the wall of chips scared people
+   off before they reached the drill). A pattern drilled in several lessons is listed under
+   each and toggles everywhere. #d-t still holds one button per (lesson, pattern). */
 function paintDrillTags(){
-  const tags = drillTags(), box = $("#d-t");
-  box.innerHTML = tags.map(t=>
-    `<button class="chip sm ${DF.t.has(t)?"on":""}" data-t="${esc(t)}">${esc(t)}</button>`).join("")
-    || `<span class="hint">課をえらんでください。</span>`;
-  box.querySelectorAll("button").forEach(b => b.onclick = ()=>{
-    const t = b.dataset.t; DF.t.has(t) ? DF.t.delete(t) : DF.t.add(t); dPaused = false; dList = []; dIdx = 0; renderDrill(); });
+  const box = $("#d-t"); if(!box) return;
+  const byL = {}, cnt = {};
+  DRILL.forEach(c => { if(DF.lr && !inRanges(c.l, DF.lr)) return;
+    const a = (byL[c.l] ??= []); if(!a.includes(c.t)) a.push(c.t);
+    cnt[c.l+"|"+c.t] = (cnt[c.l+"|"+c.t] || 0) + 1; });
+  const ls = Object.keys(byL).map(Number).sort((a,b) => a-b);
+  box.innerHTML = ls.length ? ls.map(l => `<div class="tl">${lesName(l)}</div>` + byL[l].map(t =>
+      `<button class="tr ${DF.t.has(t)?"on":""}" data-t="${esc(t)}"><span class="ck">${DF.t.has(t)?"✓":""}</span><span>${esc(t)}</span><span class="n">${cnt[l+"|"+t]}${RB("文","ぶん")}</span></button>`).join("")).join("")
+    : `<span class="hint">課をえらんでください。</span>`;
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const t = b.dataset.t; DF.t.has(t) ? DF.t.delete(t) : DF.t.add(t);
+    dPaused = false; dList = []; dIdx = 0; dResume = null; paintDrillTags(); paintDrill(); });
+  const sum = $("#d-tsum");
+  if(sum){ const picked = [...DF.t];
+    sum.innerHTML = picked.length
+      ? `<b style="color:var(--akane)">${picked.length}</b> ${esc(picked.slice(0,2).join("・"))}${picked.length > 2 ? " …" : ""}`
+      : `${RB("全部","ぜんぶ")}（all）`; }
 }
 function paintDrillButtons(){
   const go = $("#d-go"), pz = $("#d-pause");
@@ -4024,14 +4196,13 @@ function paintDrill(){
   const l = $("#d-list");
   if(!sel.length){ l.innerHTML = `<div class="empty">${DF.star
     ? "★ をつけた文がまだありません。<br>下のリストの ★ をタップして集めてください。"
-    : "課をえらぶと文が出ます。"}</div>`; return; }
+    : "課をえらぶと文が出ます。<br><span style=\"font-size:12px\">Tap a lesson above to see its sentences.</span>"}</div>`; return; }
   const byL = {};
   sel.forEach(c => (byL[c.l] ??= []).push(c));
   l.innerHTML = Object.keys(byL).sort((a,b)=>a-b).map(k =>
-    `<div class="sec">${k>50 ? `${RB("中級","ちゅうきゅう")}へ${RB("行","い")}こう ${k-50}${RB("課","か")}` : `${RB("第","だい")}${k}${RB("課","か")}`}</div>` + byL[k].map(c =>
+    `<div class="sec">${lesName(+k)}</div>` + byL[k].map(c =>
       `<div class="lrow"><div class="lft">
-        <div class="lj" style="font-size:16px">${esc(c.ja)}</div>
-        <div class="lk">${esc(c.kn)}</div>
+        ${jaLine(c.ja, c.kn, "lj", "lk", "font-size:16px")}
         <div class="lm">${esc(c.en)}</div></div>
         <div class="rgt"><div><span class="tag">${esc(c.t)}</span></div>
         <div><button class="mini" data-say="${esc(c.kn)}">▶</button>
@@ -4051,52 +4222,71 @@ function paintDrillStar(c){
                      b.classList.toggle("on", starred(dKey(c))); };
 }
 
-/* pause keeps dList and dIdx, so ▶ つづける picks the same sentence back up.
-   A paused sentence restarts from its English cue rather than resuming
-   mid-utterance — you want the cue again before you try to say it. */
+/* Pause (2026-12-06): the English cue and (if it was already showing) the answer STAY on
+   screen, and ▶ つづける picks up where it stopped — the rest of the thinking gap, not a
+   fresh one. Paused during the English itself → the cue is said again (it was cut off).
+   Paused during the answer → the answer is said again. dResume = {phase, left}. */
+function drillCueHTML(c, i, held){
+  return (held ? `<span class="dnum" style="color:var(--kuchiba)">⏸ ${i+1}/${dList.length}</span> `
+               : `<span class="pulse"></span><span class="dnum">${i+1}/${dList.length}</span> `) + esc(c.en);
+}
+function showAnswer(c){
+  const ja = $("#d-ja"), kn = $("#d-kn"); if(!ja) return;
+  const f = furiHTML(c.ja, c.kn);
+  ja.innerHTML = f || esc(c.ja); ja.classList.add("shown");
+  kn.textContent = f || c.ja === c.kn ? "" : c.kn;
+  kn.classList.toggle("kfb", !f);
+}
+function hideAnswer(){
+  const ja = $("#d-ja"), kn = $("#d-kn"); if(!ja) return;
+  ja.textContent = ""; ja.classList.remove("shown"); kn.textContent = "";
+}
+function showHeld(){
+  const c = dList[dIdx]; if(!c) return;
+  const en = $("#d-en"); if(en) en.innerHTML = drillCueHTML(c, dIdx, true);
+  if(dResume && dResume.phase >= 2) showAnswer(c); else hideAnswer();
+  paintDrillStar(c);
+}
 function pauseDrill(){
   if(!drilling) return;
   drilling = false; dPaused = true;
+  dResume = { phase: dPhase, left: dPhase === 1 ? Math.max(0, dGapMs - (Date.now() - dGapT0)) : 0 };
   try{ speechSynthesis.cancel(); }catch(e){}
-  const en = $("#d-en");
-  if(en) en.innerHTML = `⏸ ${RB("一時停止","いちじていし")} — ${dIdx+1}/${dList.length}`;
+  showHeld();
   paintDrill();   /* refresh the count line so it names the paused position */
-  paintDrillStar(dList[dIdx]);   /* stays on the held sentence */
 }
 function resetDrill(){
-  drilling = false; dPaused = false; dJump = null; dIdx = 0; dList = [];
+  drilling = false; dPaused = false; dJump = null; dIdx = 0; dList = []; dResume = null; dRun++;
   try{ speechSynthesis.cancel(); }catch(e){}
   const en = $("#d-en"); if(en) en.textContent = "…";
-  const ja = $("#d-ja"); if(ja){ ja.textContent = ""; ja.classList.remove("shown"); }
-  const kn = $("#d-kn"); if(kn) kn.textContent = "";
+  hideAnswer();
   paintDrillStar(null);
   paintDrill();
 }
 /* a sleep that gives up early when you skip or pause — otherwise ⏭ during the
-   thinking gap would sit there for the rest of the gap before moving on */
-function waitMs(ms){
+   thinking gap would sit there for the rest of the gap before moving on.
+   `run` ties it to one ▶ press, so a quick pause→resume can't wake an old loop. */
+function waitMs(ms, run){
   return new Promise(res => {
     const t0 = Date.now();
     const iv = setInterval(() => {
-      if(!drilling || dJump || Date.now() - t0 >= ms){ clearInterval(iv); res(); }
+      if(!drilling || dJump || (run && run !== dRun) || Date.now() - t0 >= ms){ clearInterval(iv); res(); }
     }, 60);
   });
 }
 /* ⏭ already know it, move on.  ⏮ hang on, say that again.
    Mid-run either one aborts the rest of the current sentence; while paused
-   they just step the held position. ⏮ on the FIRST sentence replays it
-   rather than doing nothing — that is what you want after a mis-tap. */
+   they just step the held position (shown, cue and all). ⏮ on the FIRST sentence
+   replays it rather than doing nothing — that is what you want after a mis-tap. */
 function jumpDrill(dir){
   if(drilling){ dJump = dir; try{ speechSynthesis.cancel(); }catch(e){} return; }
   if(!dPaused || !dList.length) return;
   if(dir === "next" && dIdx < dList.length - 1) dIdx++;
   else if(dir === "prev" && dIdx > 0) dIdx--;
   else if(dir !== "prev") return;
-  const en = $("#d-en");
-  if(en) en.innerHTML = `⏸ ${RB("一時停止","いちじていし")} — ${dIdx+1}/${dList.length}`;
-  $("#d-ja").textContent = ""; $("#d-ja").classList.remove("shown");
-  $("#d-kn").textContent = "";
-  paintDrill(); paintDrillStar(dList[dIdx]);
+  dResume = null;                    /* a different (or replayed) sentence starts from its cue */
+  showHeld();
+  paintDrill();
 }
 const skipDrill = () => jumpDrill("next");
 const backDrill = () => jumpDrill("prev");
@@ -4104,33 +4294,39 @@ async function startDrill(){
   if(drilling) return;
   /* a fresh run ALWAYS rebuilds the list, which reshuffles when シャッフル is
      on. Only ▶ つづける keeps the existing order and position. */
+  const resume = dPaused && dList.length ? dResume : null;
   if(!dPaused || !dList.length){ dList = drillSel(); dIdx = 0; }
   if(!dList.length) return;
-  drilling = true; dPaused = false; dJump = null; unlock();
+  const run = ++dRun;
+  const live = () => drilling && run === dRun;
+  drilling = true; dPaused = false; dJump = null; dResume = null; unlock();
   paintDrillButtons();
+  let first = resume;
   for(; dIdx < dList.length; dIdx++){
-    const c = dList[dIdx], i = dIdx;
-    if(!drilling) break;
+    const c = dList[dIdx], i = dIdx, r = first; first = null;
+    if(!live()) break;
     dJump = null;
+    const st = r ? r.phase : 0;
+    const back = () => { if(dJump === "prev") dIdx = Math.max(-1, dIdx - 2); };
     /* gap scales with the length of what you have to produce */
     const gap = (2100 + c.kn.length * 135) * DF.gap;
-    $("#d-en").innerHTML = `<span class="pulse"></span><span class="dnum">${i+1}/${dList.length}</span> ${esc(c.en)}`;
+    $("#d-en").innerHTML = drillCueHTML(c, i, false);
     paintDrillStar(c);
-    $("#d-ja").textContent = ""; $("#d-ja").classList.remove("shown");
-    $("#d-kn").textContent = "";
-    await speak(c.en, false);       if(!drilling) break;  if(dJump){ if(dJump==="prev") dIdx = Math.max(-1, dIdx - 2); continue; }
-    await waitMs(gap);              if(!drilling) break;  if(dJump){ if(dJump==="prev") dIdx = Math.max(-1, dIdx - 2); continue; }
-    $("#d-ja").textContent = c.ja; $("#d-ja").classList.add("shown");
-    $("#d-kn").textContent = c.kn;
-    if(DF.twice){ await speak(c.kn, true, 0.72);  if(!drilling) break;  if(dJump){ if(dJump==="prev") dIdx = Math.max(-1, dIdx - 2); continue; }
-                  await waitMs(650);              if(!drilling) break;  if(dJump){ if(dJump==="prev") dIdx = Math.max(-1, dIdx - 2); continue; } }
-    await speak(c.kn, true, 0.95);  if(!drilling) break;  if(dJump){ if(dJump==="prev") dIdx = Math.max(-1, dIdx - 2); continue; }
-    await waitMs(1500);
+    if(st >= 2) showAnswer(c); else hideAnswer();
+    if(st <= 0){ dPhase = 0; await speak(c.en, false);   if(!live()) break;  if(dJump){ back(); continue; } }
+    if(st <= 1){ dPhase = 1; dGapMs = st === 1 ? Math.max(1200, r.left) : gap; dGapT0 = Date.now();
+                 await waitMs(dGapMs, run);              if(!live()) break;  if(dJump){ back(); continue; } }
+    showAnswer(c);
+    if(DF.twice && st <= 2){ dPhase = 2; await speak(c.kn, true, 0.72);  if(!live()) break;  if(dJump){ back(); continue; }
+                             await waitMs(650, run);                      if(!live()) break;  if(dJump){ back(); continue; } }
+    if(st <= 3){ dPhase = 3; await speak(c.kn, true, 0.95);  if(!live()) break;  if(dJump){ back(); continue; } }
+    dPhase = 4; await waitMs(st === 4 ? 500 : 1500, run);
   }
+  if(run !== dRun) return;            /* a newer ▶ took over */
   if(drilling){                       /* ran to the end rather than paused */
     $("#d-en").innerHTML = "おしまい — session complete.";
-    $("#d-ja").textContent = ""; $("#d-kn").textContent = "";
-    dIdx = 0; dPaused = false;
+    hideAnswer();
+    dIdx = 0; dPaused = false; dResume = null;
     paintDrillStar(null);
   }
   drilling = false;
@@ -4151,6 +4347,7 @@ function renderSettings(){
   <div class="sec">${RB("表示","ひょうじ")}${ES("display")}</div>
   <div class="chips">
     <button class="chip ${S.cfg.en?"on":""}" id="s-en">${RB("英語","えいご")}ラベル${E("small English under the buttons")}</button>
+    ${furiChip("s-furi")}
   </div>
   <div class="sec">${RB("音声設定","おんせいせってい")}${ES("voices")}</div>
   <div class="hint" style="margin-bottom:8px">Japanese is always spoken from kana, never kanji — so 行って can't come out as おこなって.</div>
@@ -4214,6 +4411,7 @@ function renderSettings(){
   $("#s-auto").onclick = e => { S.cfg.autoplay = !S.cfg.autoplay; save(); e.currentTarget.classList.toggle("on"); };
   $("#s-shuf").onclick = e => { S.cfg.shuffle = !S.cfg.shuffle; save(); e.currentTarget.classList.toggle("on"); };
   $("#s-en").onclick = () => { S.cfg.en = !S.cfg.en; save(); paintEn(); renderSettings(); };
+  wireFuriChip("s-furi", renderSettings);
   $("#s-clear").onclick = () => { if(confirm("★ marks will be cleared. Continue?")){ S.star = {}; save(); renderSettings(); paintPill(); } };
   $("#s-help").onclick = () => { const h = $("#s-helpbox");
     h.style.display = h.style.display === "none" ? "block" : "none"; };
@@ -4257,7 +4455,8 @@ window.__ito = { WORDS, VERBS, GRAM, DRILL, conjugate, FORMS, S, SPOKEN, SAY_FIX
                  get shown(){ return FSHOWN; } };
 paintPill();
 paintEn();
-VF.s1 = true;
+VF.lr = [[1,25]]; VF.lrText = "1-25";   /* first visit: 初級 I */
+paintFuri();
 renderVocab();
 ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
 
@@ -4275,7 +4474,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.12.03-1";
+(function(){var APPV="2026.12.06-1";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
