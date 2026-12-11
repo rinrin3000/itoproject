@@ -135,6 +135,13 @@ details summary{cursor:pointer}
 .fld input[type=text],.fld select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:16px;padding:9px 12px;border-radius:10px}
 .fld input+input{margin-top:6px}.fld .two{display:flex;gap:8px}.fld .two select{flex:1}
 .badge.my{border-color:var(--kuchiba);color:var(--kuchiba)}
+.badge.sec{border-style:dashed}
+/* 2026-12-11: section dividers in a lesson's word list (本文 / 練習C / 会話 / 名前・地名 / 読み物) */
+.secdiv{margin:16px 2px 2px;font-size:12.5px;color:var(--ai);letter-spacing:.06em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.secdiv b{font-family:'Shippori Mincho B1',serif;font-size:15px;color:var(--thread);letter-spacing:.04em}
+.secdiv i{font-style:normal;font-size:11px;color:var(--dim)}
+.lrow.offcore{opacity:.55}
+.sect{font-size:10px;border:1px dashed var(--line);border-radius:999px;padding:0 6px}
 /* English labels for beginners (2026-11-29, same idea as 試験の糸) — 設定 → 英語ラベル toggles */
 .lbl{display:block;font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.02em;font-weight:400;line-height:1.25;margin-top:1px;text-transform:none}
 .lbls{font-style:normal;font-size:10.5px;color:var(--dim);font-weight:400;letter-spacing:.03em;margin-left:6px;text-transform:none}
@@ -2676,10 +2683,23 @@ function headHTML(w,yomi){
   const h=esc(w.k||w.r).replace(/［([^］]*)］/g,'<span class="frame">［$1］</span>').replace(/（([^）]*）)/g,'<span class="frame">（$1</span>');
   return (yomi&&w.k?`<div class="yomi top">${esc(w.r)}</div>`:"")+`<div class="head">${h}</div>`;}
 const GRP={"1":"I類","2":"II類","3":"III類"}, KIND={"動":"動詞","い":"い形容詞","な":"な形容詞","表":"表現","名":"名前・地名"};
-function badges(w){return `<div class="badges"><span class="badge${w.u?" my":""}">${lesLab(w.l)}</span>${IK_ALSO[w.id]?`<span class="badge">行こう ${IK_ALSO[w.id]}課</span>`:""}${w.grp?`<span class="badge v">${GRP[w.grp]}</span>`:""}${vtBadge(w)}${KIND[w.t]?`<span class="badge">${KIND[w.t]}</span>`:""}</div>`}
+function badges(w){return `<div class="badges"><span class="badge${w.u?" my":""}">${lesLab(w.l)}</span>${IK_ALSO[w.id]?`<span class="badge">行こう ${IK_ALSO[w.id]}課</span>`:""}${w.grp?`<span class="badge v">${GRP[w.grp]}</span>`:""}${vtBadge(w)}${KIND[w.t]?`<span class="badge">${KIND[w.t]}</span>`:""}${secBadge(w)}</div>`}
 const gloss1=w=>w.g.split(" ／ also:")[0];
 function glossHTML(w){const b=w.g.split(" ／ also: ")[1];return `<div class="gloss">${esc(sayGloss(w))}${b?`<span class="also">also: ${esc(w.t==="動"?verbList(b):b)}</span>`:""}</div>${cueHTML(w)}`}
 const VTEN=t=>t.startsWith("他")?"transitive — you do it to something":t.startsWith("自")?"intransitive — it happens, no object":"particle it takes";
+/* 2026-12-11 — which part of the book's word list a word comes from. Each lesson's list is: the main
+   vocabulary, then 〈練習C〉 phrases, 〈会話〉 words from the dialogue, names & places (初級 I, under the dotted
+   line), and in 初級 II 〈読み物〉 words from the reading passage. Learners kept "not knowing" the 会話/読み物 words
+   (けむり, L41 読み物) — the book barely uses them again. SECB[lesson] = where each later section starts (item
+   number), read off Arlin's handout scans for L1–47; L48–50 aren't in the scans, so they count as main vocab.
+   Ids are in book order, so a word's section = the last start at or before its item number. */
+const SECB={1:"c22 n28",2:"c38 k45",3:"c37 k39 n43",4:"c49 k50 n53",5:"c52 k53 n60",6:"k49 n51",7:"c39 k40 n46",8:"c48 k50 n56",9:"c45 k48",10:"k44 n48",11:"c52 k53 n61",12:"k45 n49",13:"c23 k26",14:"c41 k43",15:"c20 k21 n23",16:"c42 k44 n52",17:"k30",18:"k22 n28",19:"k21 n25",20:"k21",21:"k37 n41",22:"c19 k21 n29",23:"n24",24:"k17 n18",25:"c10 k11 n17",26:"k31 y40",27:"k25 y30",28:"k43 y47",29:"k32 y43",30:"k36 y42",31:"k29 y32",32:"k44 y48",33:"k40 y44",34:"k28 y34",35:"k43 y51",36:"k23 y31",37:"k39 y49",38:"k33 y42",39:"k40 y43",40:"k44 y50",41:"k40 y45",42:"k41 y44",43:"y21",44:"k28 y36",45:"k16 y21",46:"k19 y26",47:"k25 y30"};
+const SECN={c:["練習C","practice phrases","Phrases from the 練習C drills"],k:["会話","from the conversation","From the lesson's conversation — the book uses them there and rarely again"],
+  n:["名前・地名","names & places","Names and places used in the lesson"],y:["読み物","from the reading","From the reading passage — usually used once"]};
+function secOf(w){if(!w||w.u)return "";const m=/^(\d+)\.(\d+)$/.exec(w.id);if(!m||!SECB[m[1]])return "";
+  const i=+m[2];let r="";SECB[m[1]].split(" ").forEach(t=>{if(i>=+t.slice(1))r=t[0];});return r;}
+const coreOK=w=>!S.cfg.coreOnly||!secOf(w);
+function secBadge(w){const k=secOf(w);return k?`<span class="badge sec" title="${SECN[k][2]}">${SECN[k][0]}${ES(SECN[k][1])}</span>`:""}
 function vtBadge(w){const t=VT[w.id];return t?`<span class="badge vt" title="${VTEN(t)}">${esc(t)}${ES(t.startsWith("他")?"transitive":t.startsWith("自")?"intransitive":"")}</span>`:""}
 function rowSub(w){const c=CUE[w.id];
   return `${w.k?`<small>${frm(w.r)}</small>`:""}<small class="gl">${esc(sayGloss(w))}${c?` <i>— ${esc(w.t==="動"&&/^[a-z]/i.test(c)&&!/^(to|there|can)\b/i.test(c)?"to "+c:c)}</i>`:""}</small>`}
@@ -2777,7 +2797,7 @@ function showCard(){pill();const m=$("#main");
 }
 /* one card layout shared by 今日の復習 and フラッシュ */
 function cardHTML(w,dir,tag,noKnow){
-  const front=dir==="je"?`<div id="fr">${headHTML(w,S.cfg.ff)}</div>`:`<div class="cue">${esc(sayGloss(w))}${cueHTML(w)}<small>${KIND[w.t]||""}${w.grp?" ・ "+GRP[w.grp]:""}${VT[w.id]?" ・ "+esc(VT[w.id]):""} ・ ${lesLab(w.l)}</small></div>`;
+  const front=dir==="je"?`<div id="fr">${headHTML(w,S.cfg.ff)}</div>`:`<div class="cue">${esc(sayGloss(w))}${cueHTML(w)}<small>${KIND[w.t]||""}${w.grp?" ・ "+GRP[w.grp]:""}${VT[w.id]?" ・ "+esc(VT[w.id]):""} ・ ${lesLab(w.l)}${secOf(w)?" ・ "+SECN[secOf(w)][0]:""}</small></div>`;
   const back=dir==="je"?"":headHTML(w,true);
   return `<div class="pcard veil ${furiClass()}" id="pc">
     <span class="tag">${tag} ・ ${lesLab(w.l)}</span>
@@ -2809,7 +2829,7 @@ const FSET={src:"all",kind:"all",n:0};
 const flv=()=>{const v=S.cfg.flv;return Array.isArray(v)&&v.length?v:["s","n"];};   /* フラッシュ: 追加したレベル multi-select */
 let F=null;
 function flashPool(){const lo=Math.min(S.cfg.flo,S.cfg.fhi),hi=Math.max(S.cfg.flo,S.cfg.fhi);
-  return W.filter(w=>(FSET.src==="mine"?w.u:inRange(w,lo,hi))&&shown(w)
+  return W.filter(w=>(FSET.src==="mine"?w.u:inRange(w,lo,hi))&&shown(w)&&(!["all","added","lv"].includes(FSET.src)||coreOK(w))
     &&(FSET.kind==="all"||(FSET.kind==="adj"?(w.t==="い"||w.t==="な"):FSET.kind==="other"?!["動","い","な","表"].includes(w.t):w.t===FSET.kind))
     &&(FSET.src==="all"||FSET.src==="mine"||(FSET.src==="added"&&added(w.id))||(FSET.src==="star"&&S.star[w.id])||(FSET.src==="nigate"&&(nigate(w.id)||S.star[w.id]))||(FSET.src==="lv"&&flv().includes(famOf(w.id)))));}
 function renderFlash(){pill();const m=$("#main");
@@ -2827,6 +2847,7 @@ function renderFlash(){pill();const m=$("#main");
     ${FSET.src==="lv"?`<div class="chips" id="f-lv" style="margin-bottom:8px">${["w","m","s","n","q"].map(k=>{const c=W.filter(w=>shown(w)&&famOf(w.id)===k).length;
       return (k==="q"&&!c)?"":`<button class="chip ${flv().includes(k)?"on":""}" data-lv="${k}">${FAMX[k][0]} ${FAMX[k][1]} ${c}${E(FAMX[k][2])}</button>`}).join("")}</div>`:""}
     <div class="chips" id="f-kind">${[["all","全種類","all kinds"],["動","動詞","verbs"],["adj","形容詞","adjectives"],["表","表現","expressions"],["other","名詞など","nouns etc."]].map(([k,v,e])=>`<button class="chip ${FSET.kind===k?"on":""}" data-v="${k}">${v}${E(e)}</button>`).join("")}</div>
+    <label class="hint" style="display:block;margin:2px 0 6px;font-size:12px"><input type="checkbox" id="f-core" ${S.cfg.coreOnly?"checked":""}> 本文の語だけ${ES("main vocab only — skip 練習C / 会話 / 読み物 / names")}</label>
     <div class="controls"><label>向き${ES("direction")}</label><select id="f-dir"><option value="je" ${S.cfg.fdir==="je"?"selected":""}>日→英${OE("read")}</option><option value="ej" ${S.cfg.fdir==="ej"?"selected":""}>英→日${OE("say")}</option><option value="mix" ${S.cfg.fdir==="mix"?"selected":""}>まぜる${OE("mixed")}</option></select>
       <label>枚数${ES("how many")}</label><select id="f-n">${[[0,"ぜんぶ"+OE("all")],[20,"20"],[50,"50"],[100,"100"]].map(([v,l])=>`<option value="${v}" ${FSET.n==v?"selected":""}>${l}</option>`).join("")}</select></div>
     <div class="controls"><button class="go" id="f-go">🔀 シャッフルして開始 (${pool.length})${E("shuffle & start")}</button><button id="f-ord">順番どおり${E("in order")}</button></div>
@@ -2840,6 +2861,7 @@ function renderFlash(){pill();const m=$("#main");
     S.cfg.flv=v;save();renderFlash();});
   document.querySelectorAll("#f-kind .chip").forEach(b=>b.onclick=()=>{FSET.kind=b.dataset.v;renderFlash();});
   $("#f-dir").onchange=e=>{S.cfg.fdir=e.target.value;save();};
+  $("#f-core").onchange=e=>{S.cfg.coreOnly=e.target.checked;save();renderFlash();};
   $("#f-n").onchange=e=>{FSET.n=+e.target.value;};
   $("#f-go").onclick=()=>startFlash(true);$("#f-ord").onclick=()=>startFlash(false);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
@@ -2902,6 +2924,7 @@ function renderList(){pill();const m=$("#main");
     <b>Tapped the wrong grade?</b> ↩ 前のカードに戻す at the top of the next card undoes it — the card goes back exactly as it was.<br>
     <b>★ sentences:</b> tap ☆ beside any example sentence; find them all under ★ 例文 (below the lesson chips).<br>
     <b>Your own words:</b> ✏️ マイカード → ＋ 新しいカード.<br>
+    <b>Lesson sections:</b> each lesson is split like the book's list — 本文 (main vocabulary) first, then 練習C phrases, 会話 (conversation) words, names & places, and 読み物 (reading passage) words. The 会話 and 読み物 words are used there and rarely again, so feel free to skip them: tick 本文の語だけ and the set-all buttons, まとめて仕分け and フラッシュ leave them out (you can still sort any of them by hand).<br>
     <b>Backup:</b> progress lives only in this browser — 設定 → 進捗をコピー now and then, or use the 糸。 hub's ぜんぶコピー.
     </div></details>
   <div class="controls"><input id="l-q" placeholder="検索 search (かな・漢字・English)" style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px" value="${esc(listQ)}"></div>
@@ -2916,15 +2939,17 @@ function renderList(){pill();const m=$("#main");
     <div class="controls"><label>第</label><input type="number" inputmode="numeric" pattern="[0-9]*" id="r-a" min="1" max="60" value="1"> – <input type="number" inputmode="numeric" pattern="[0-9]*" id="r-b" min="1" max="60" value="10"><label>課</label>
       <select id="r-f">${SORTS.filter(s=>s[0]!=="x").map(([k,ic])=>`<option value="${k}" ${k==="m"?"selected":""}>${ic} ${FAM[k]?FAM[k].lab:"新しく覚える"}${OE(FAM_EN[k])}</option>`).join("")}<option value="clear">✕ 仕分けを消す${OE("clear sorting")}</option></select>
       <button id="r-go">セット${ES("apply")}</button></div>
+    <label class="hint" style="display:block;margin-top:6px;font-size:12px"><input type="checkbox" class="core-only" id="r-core" ${S.cfg.coreOnly?"checked":""}> 本文の語だけ${ES("main vocab only — skip 練習C / 会話 / 読み物 / names")}</label>
     <div class="hint" style="font-size:11px;margin-top:6px">51–60 = 中級へ行こう 1–10. Only words you haven't added or sorted yet are changed. Then open single lessons to tap the exceptions, and press 追加 at the bottom.</div></details>
   <div id="l-body"></div>${storeNote()}`;
   $("#l-q").oninput=e=>{listQ=e.target.value.trim();paintList();};
-  $("#l-help").ontoggle=e=>{listHelp=e.target.open;};   /* stays open while you hop between lessons */
+  $("#l-help").ontoggle=e=>{listHelp=e.target.open;};
+  $("#r-core").onchange=e=>{S.cfg.coreOnly=e.target.checked;save();paintList();};   /* stays open while you hop between lessons */
   document.querySelectorAll("#l-les .chip,#l-ik .chip,#l-my .chip").forEach(b=>b.onclick=()=>{listL=+b.dataset.l;listQ="";listF=null;listInc=false;$("#l-q").value="";renderList();});
   document.querySelectorAll("#l-lv .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.lv;
     if(listL===-1&&listF===k){listL=1;listF=null;}else{listL=-1;listF=k;}listQ="";listInc=false;$("#l-q").value="";renderList();});
   $("#r-go").onclick=()=>{const a=Math.max(1,Math.min(MAXL,+$("#r-a").value||1)),b=Math.max(1,Math.min(MAXL,+$("#r-b").value||1)),f=$("#r-f").value;
-    let n=0;W.forEach(w=>{if(!inRange(w,Math.min(a,b),Math.max(a,b))||!shown(w))return;
+    let n=0;W.forEach(w=>{if(!inRange(w,Math.min(a,b),Math.max(a,b))||!shown(w)||(f!=="clear"&&!coreOK(w)))return;
       if(f==="clear"){if(S.sort[w.id]){delete S.sort[w.id];n++;}return;}
       if(!added(w.id)&&!S.sort[w.id]){S.sort[w.id]=f;n++;}});
     save();renderList();pendBar();toast(`${n} words`);};
@@ -2980,17 +3005,23 @@ function paintList(){
     <div class="hint" style="margin-top:10px">${listInc?"この課の語をぜんぶまとめて:":"まだ追加していない語をまとめて:"} <span style="font-size:11px">(${listInc?"sets every word"+(listF?" shown":"")+", added ones too — they get rescheduled":"sets every word not yet added"+(listF?" that's shown":"")})</span></div>
     <div class="controls">${SORTS.map(([k,ic])=>`<button data-all="${k}">${ic} ${k==="x"?"消す":FAM[k]?FAM[k].lab:"新"}${E(FAM_EN[k])}</button>`).join("")}</div>
     ${nAdded?`<label class="hint" style="display:block;margin-top:8px;font-size:12px"><input type="checkbox" id="l-inc" ${listInc?"checked":""}> 追加済みの語も変える${ES("also re-sort words already added")}</label>`:""}
+    ${all.some(w=>secOf(w))?`<label class="hint" style="display:block;margin-top:6px;font-size:12px"><input type="checkbox" class="core-only" ${S.cfg.coreOnly?"checked":""}> 本文の語だけ${ES("main vocab only — these buttons skip 練習C / 会話 / 読み物 / names")}</label>`:""}
     <div class="hint" style="font-size:11px;margin-top:6px">🌳 しっかり ・ ○ だいたい ・ △ うろ覚え ・ ＋ learn as new ・ ✕ clear (on an added word: remove it). A tinted button = what an added word was added as; a bright one = a change waiting for 追加. Re-sorting an added word reschedules it. Tap a word itself for its card. Nothing changes until you press 追加.</div></div>`;
+  /* one lesson: the book's sections get a divider each, in book order (ids already are) */
+  const divs=!ALL&&!listQ&&listL!==MY&&ws.some(w=>secOf(w));let lastSec=null;
   $("#l-body").innerHTML=head+ws.map(w=>{
-    const meta=(ALL||listQ?`<span class="st0">${lesLab(w.l)}</span> ・ `:"")+(added(w.id)?statusTxt(w.id)+(nigate(w.id)?" ・ 苦手":""):"");
-    return `<div class="brow lrow"><div class="w" data-open="${w.id}">${frm(w.k||w.r)}${rowSub(w)}${meta?`<small class="meta">${meta}</small>`:""}</div>${sortBtns(w.id)}</div>`}).join("");
+    const k=secOf(w);let dv="";
+    if(divs&&k!==lastSec){dv=k?`<div class="secdiv"><b>${SECN[k][0]}</b>${SECN[k][1]}<i>${SECN[k][2]}</i></div>`:`<div class="secdiv"><b>本文</b>main vocabulary</div>`;lastSec=k;}
+    const meta=(ALL||listQ?`<span class="st0">${lesLab(w.l)}</span> ・ `:"")+((ALL||listQ)&&k?`<span class="sect">${SECN[k][0]}</span> ・ `:"")+(added(w.id)?statusTxt(w.id)+(nigate(w.id)?" ・ 苦手":""):"");
+    return `${dv}<div class="brow lrow${k&&S.cfg.coreOnly&&divs?" offcore":""}"><div class="w" data-open="${w.id}">${frm(w.k||w.r)}${rowSub(w)}${meta?`<small class="meta">${meta}</small>`:""}</div>${sortBtns(w.id)}</div>`}).join("");
   document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSheet(b.dataset.open));
   const mn=$("#my-new");if(mn)mn.onclick=()=>openEditor(null);
   document.querySelectorAll("[data-all]").forEach(b=>b.onclick=()=>{const k=b.dataset.all;
     /* header ✕ only ever clears pending choices — it never queues removals of added words */
-    ws.forEach(w=>{if(k==="x"){delete S.sort[w.id];return;}if(added(w.id)&&!listInc)return;S.sort[w.id]=k;});save();paintList();pendBar();});
+    ws.forEach(w=>{if(!coreOK(w))return;if(k==="x"){delete S.sort[w.id];return;}if(added(w.id)&&!listInc)return;S.sort[w.id]=k;});save();paintList();pendBar();});
   document.querySelectorAll("[data-fam]").forEach(b=>b.onclick=()=>{const k=b.dataset.fam;listF=listF===k?null:k;paintList();});
   const inc=$("#l-inc");if(inc)inc.onchange=e=>{listInc=e.target.checked;paintList();};
+  document.querySelectorAll("#l-body .core-only").forEach(c=>c.onchange=e=>{S.cfg.coreOnly=e.target.checked;save();paintList();});
   paintListWire();}
 function paintListWire(){document.querySelectorAll(".seg button").forEach(b=>{b.onclick=()=>{const id=b.dataset.id,k=b.dataset.s;
     if(S.sort[id]===k||(k==="x"&&!added(id)))delete S.sort[id];else S.sort[id]=k;save();
@@ -3146,7 +3177,7 @@ function backupNote(){
   if(d!==null&&d<10)return"";
   return `<div class="note" style="border-color:var(--akane)">🧵 <b>バックアップのすすめ</b> — progress lives only in this browser. 設定 → 進捗をコピー, or ぜんぶコピー on the 糸。 hub. ${d===null?"(Never backed up.)":`(Last backup: ${d} days ago.)`}</div>`}
 
-window.__goi={WORDS:W,putCustom,openEditor,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F},get q(){return q},audioCtx,dueQueue};
+window.__goi={WORDS:W,putCustom,openEditor,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F},get q(){return q},audioCtx,dueQueue,secOf};
 paintEn();
 setTab("rev");
 })();
@@ -3154,7 +3185,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.10-1";
+(function(){var APPV="2026.12.11-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
