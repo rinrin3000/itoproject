@@ -2424,6 +2424,54 @@ const myWords=()=>W.filter(w=>w.u);
 /* ================= SRS (same SM-2-lite as 文型の糸) =================
    Nothing enters on its own: a word is in the SRS only once YOU add it (一覧). */
 function eod(){const d=new Date();d.setHours(23,59,59,999);return d.getTime()}
+/* ---- 1日の復習 limit + spreading a backlog (2026-12-15) ----
+   Why: after a few days off (or cramming with no cap) everything due lands in ONE pile, and a wall of 400
+   cards makes people quit. Neither feature changes how a card is graded.
+   • cfg.rmax = max REVIEWS a day (default 9999 = なし, i.e. unchanged behaviour). The pile shows the most
+     overdue first; the rest simply stay due and come first tomorrow. ＋ new words are never limited (you
+     chose to add them), and a card already graded today ("again") always comes back. "あと25" raises today only.
+   • spreadBacklog(D): every review due by tonight is re-dated across the next D days (the most fragile — shortest
+     interval — stay today), levelled against what is already booked on those days. Only moves due dates later
+     (and stamps .at so a backup merge keeps the new dates). One-step undo while the page is open.
+   Today's counter lives in its own key "goi_day" {d: eod, k: {cardKey: grades}, x: extra allowance, hide: banner}. */
+let DAYC=null;
+function dayLog(){if(DAYC&&DAYC.d===eod())return DAYC;let d=null;try{d=JSON.parse(localStorage.getItem("goi_day")||"null");}catch(e){}
+  if(!d||d.d!==eod())d={d:eod(),k:{},x:0};return DAYC=d;}
+function daySave(){try{localStorage.setItem("goi_day",JSON.stringify(dayLog()));}catch(e){}}
+function dayMark(key,delta){const d=dayLog();d.k[key]=(d.k[key]||0)+delta;if(d.k[key]<=0)delete d.k[key];daySave();}
+const rmax=()=>+S.cfg.rmax||9999;
+const doneToday=()=>Object.keys(dayLog().k).length;
+function todayIds(){const ids=dueIds();if(rmax()>=9999)return{ids,held:0};
+  const d=dayLog(),room=Math.max(0,rmax()+(d.x||0)-doneToday());let n=0,held=0;
+  const out=ids.filter(k=>{if(st(k).r===0||d.k[k])return true;if(n<room){n++;return true;}held++;return false;});
+  return{ids:out,held};}
+function sod(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function backlogKeys(){const e=eod(),out=[];
+  W.forEach(w=>[w.id,EK(w.id)].forEach(k=>{const c=st(k);if(c&&c.r>0&&c.due<=e&&dirOn(kdir(k)))out.push(k);}));return out;}
+function spreadPlan(D){const B=backlogKeys(),t0=sod(),load=new Array(D).fill(0);
+  Object.keys(S.cards).forEach(k=>{const c=S.cards[k];if(!c||c.r===0||!dirOn(kdir(k)))return;const i=Math.floor((c.due-t0)/DAY);if(i>=1&&i<D)load[i]++;});
+  const tot=B.length+load.reduce((a,b)=>a+b,0),T=Math.ceil(tot/D);
+  /* the most fragile first: shortest interval, then most overdue */
+  const order=B.slice().sort((a,b)=>(st(a).iv-st(b).iv)||(st(a).due-st(b).due));
+  const plan={},per=new Array(D).fill(0);let i=0;
+  order.forEach(k=>{while(i<D-1&&per[i]+load[i]>=T)i++;per[i]++;if(i>0)plan[k]=t0+i*DAY+60000;});
+  return{n:B.length,plan,per,load,T};}
+let SPREAD_UNDO=null;
+function spreadBacklog(D){const p=spreadPlan(D),ks=Object.keys(p.plan);if(!ks.length)return;
+  if(!confirm(`${p.n} reviews are due. Keep ${p.per[0]} for today and move the rest across the next ${D-1} days (about ${p.T} a day, counting what's already booked)?\n\nNothing is lost — each card just comes up a few days later. Grading is unchanged.`))return;
+  SPREAD_UNDO={};ks.forEach(k=>{const c=S.cards[k];SPREAD_UNDO[k]={due:c.due,at:c.at};c.due=p.plan[k];c.at=now();});
+  save();try{localStorage.removeItem("goi_q");}catch(e){}toast(`${ks.length} reviews moved to the next ${D-1} days`);renderReview();}
+function unspread(){if(!SPREAD_UNDO)return;Object.keys(SPREAD_UNDO).forEach(k=>{const c=S.cards[k];if(c){c.due=SPREAD_UNDO[k].due;c.at=SPREAD_UNDO[k].at;}});
+  SPREAD_UNDO=null;save();toast("戻しました — back as it was");renderReview();}
+/* the banner: a real backlog (80+ reviews due, some from before today), not dismissed today */
+function spreadNote(){const B=backlogKeys(),t0=sod(),old=B.filter(k=>st(k).due<t0).length;
+  if(SPREAD_UNDO)return `<div class="note" style="border-color:var(--ai)">📅 Backlog spread over the next few days. <button class="mini" id="sp-undo" style="color:var(--thread)">↩ 元に戻す${ES("undo")}</button></div>`;
+  if(B.length<80||old<20||dayLog().hide)return "";
+  return `<div class="note" style="border-color:var(--kuchiba)">🧳 <b>おかえり！</b> ${B.length} reviews have piled up. Spread them out so today isn't a wall:
+    <div class="controls" style="margin-top:8px">${[3,5,7].map(d=>`<button class="sp-go" data-d="${d}">${d}日に分ける${E("over "+d+" days")}</button>`).join("")}<button class="mini" id="sp-hide">今日はこのまま${ES("not today")}</button></div></div>`;}
+function wireSpread(){document.querySelectorAll(".sp-go").forEach(b=>b.onclick=()=>spreadBacklog(+b.dataset.d));
+  const h=$("#sp-hide");if(h)h.onclick=()=>{dayLog().hide=1;daySave();renderReview();};
+  const u=$("#sp-undo");if(u)u.onclick=unspread;}
 function dueIds(){const e=eod(),ids=[];
   W.forEach(w=>{const ks=[w.id,EK(w.id)].filter(k=>dirOn(kdir(k))&&st(k)&&st(k).due<=e);
     /* siblings: only one direction of a word per day ("bury"); the other waits a day */
@@ -2437,6 +2485,7 @@ function easeMiss(id){const m=S.miss[id];if(!m)return;m.n=Math.max(0,m.n-1);m.at
 function grade(key,g){
   const id=wid(key);
   let c=st(key)||{iv:0,e:2.4,r:0};
+  if(c.r>0)dayMark(key,1);   /* counts toward today's 1日の復習 limit (reviews only, never ＋ new words) */
   c.r++; c.at=now(); delete c.imp;
   if(g==4){c.iv=45+Math.random()*45;c.e=Math.max(c.e,2.8);c.due=now()+c.iv*DAY;easeMiss(id);}
   else if(g==0){c.iv=0;c.e=Math.max(1.6,c.e-0.2);c.due=now()+60*1000;addMiss(id);}
@@ -2736,8 +2785,8 @@ function setTab(t){curTab=t;UNDO=[];stopClip();["rev","flash","list","set"].forE
   try{speechSynthesis.cancel()}catch(e){}
   if(t=="rev")renderReview();if(t=="flash")renderFlash();if(t=="list")renderList();if(t=="set")renderSettings();pendBar();}
 ["rev","flash","list","set"].forEach(x=>$("#tab-"+x).onclick=()=>setTab(x));
-function pill(){const ids=dueIds(),n=ids.filter(id=>st(id).r===0).length;
-  $("#due-pill").textContent=`復習 ${ids.length-n} ・ 新 ${n}`;}
+function pill(){const t=todayIds(),ids=t.ids,n=ids.filter(id=>st(id).r===0).length;
+  $("#due-pill").textContent=`復習 ${ids.length-n}${t.held?"+"+t.held:""} ・ 新 ${n}`;}
 
 /* ================= REVIEW ================= */
 let q=[],qi=0;
@@ -2748,6 +2797,7 @@ let UNDO=[];
 const clone=o=>o===undefined?undefined:JSON.parse(JSON.stringify(o));
 function snap(key){const id=wid(key);UNDO.push({key,card:clone(S.cards[key]),miss:clone(S.miss[id]),q:q.slice(),qi});if(UNDO.length>30)UNDO.shift();}
 function undoLast(){const u=UNDO.pop();if(!u)return;const id=wid(u.key);
+  if(u.card&&u.card.r>0)dayMark(u.key,-1);
   if(u.card===undefined)delete S.cards[u.key];else S.cards[u.key]=u.card;
   if(u.miss===undefined)delete S.miss[id];else S.miss[id]=u.miss;
   save();q=u.q;qi=u.qi;showCard();toast("戻しました — back to that card");}
@@ -2762,7 +2812,7 @@ function wireSib(){const b=$("#sib-go");if(!b)return;b.onclick=()=>{const p=sibl
    rebuilt by due time, so the cards seemed to reshuffle). Saved under its own key "goi_q" — not progress,
    not in backups; it only orders cards that are due anyway, and new due cards are appended. */
 function saveQ(){try{localStorage.setItem("goi_q",JSON.stringify({d:eod(),q:q.slice(qi)}));}catch(e){}}
-function dueQueue(){const due=dueIds(),set=new Set(due);let sv=null;
+function dueQueue(){const due=todayIds().ids,set=new Set(due);let sv=null;
   try{sv=JSON.parse(localStorage.getItem("goi_q")||"null");}catch(e){}
   if(!sv||sv.d!==eod()||!Array.isArray(sv.q))return due;
   const out=[],seen=new Set();sv.q.forEach(k=>{if(set.has(k)&&!seen.has(k)){out.push(k);seen.add(k);}});
@@ -2770,7 +2820,10 @@ function dueQueue(){const due=dueIds(),set=new Set(due);let sv=null;
 function renderReview(){pill();q=dueQueue();qi=0;const m=$("#main");
   if(!q.length){const none=!Object.keys(S.cards).length;
     m.innerHTML=backupNote()+(none?`<div class="note" style="border-color:var(--kuchiba)">🧵 <b>Nothing added yet.</b> Words only come in when you add them: go to <b>一覧</b>, open a lesson, set the whole lesson with one tap (🌳 / ○ / △ / ＋), tap the exceptions, then press <b>追加</b>. You can do one word or fifty lessons — your call.</div>`:"")+
-    sibNote()+undoBtn()+`<div class="done">今日の糸は<br>すべて結びました。<small>All words tied off for today.<br>Want more? Add some in 一覧, or cram in フラッシュ.</small></div>${storeNote()}`;wireSib();wireUndo();return;}
+    sibNote()+undoBtn()+spreadNote()+(()=>{const h=todayIds().held;return h?`<div class="done">今日はここまで ✋<small>Today's ${rmax()+(dayLog().x||0)} reviews are done. ${h} more are waiting — they come first tomorrow, nothing is lost.<br>(設定 → 1日の復習)</small></div>
+      <div class="controls" style="justify-content:center"><button id="rm-more">あと25${E("25 more, today only")}</button></div>`
+      :`<div class="done">今日の糸は<br>すべて結びました。<small>All words tied off for today.<br>Want more? Add some in 一覧, or cram in フラッシュ.</small></div>`})()+`${storeNote()}`;wireSib();wireUndo();wireSpread();
+    const mo=$("#rm-more");if(mo)mo.onclick=()=>{const d=dayLog();d.x=(d.x||0)+25;daySave();renderReview();};return;}
   showCard();}
 function showCard(){pill();const m=$("#main");
   if(qi>=q.length){renderReview();return;}
@@ -2778,7 +2831,7 @@ function showCard(){pill();const m=$("#main");
   const key=q[qi],id=wid(key),w=BY[id];if(!w||!st(key)){qi++;showCard();return;}
   const isNew=st(key).r===0;
   const dir=kdir(key);
-  m.innerHTML=backupNote()+(qi===0?sibNote():"")+undoBtn()+`
+  m.innerHTML=backupNote()+(qi===0?sibNote()+spreadNote():"")+undoBtn()+`
   <p class="hint">${dir==="je"?"Read it, say the meaning — then reveal.":w.u?"Say it in Japanese — then reveal.":(w.l>50?"Say it in Japanese (dictionary form, as the book lists it) — then reveal.":"Say it in Japanese (ます form) — then reveal.")}</p>
   ${cardHTML(w,dir,(isNew?"新":"復習")+(dir==="je"?" ・ 読む":" ・ 言う"))}
   <div class="grades" id="gr" style="display:none">
@@ -2787,7 +2840,7 @@ function showCard(){pill();const m=$("#main");
     <button class="g-good">できた<span class="gsub">good</span></button>
     <button class="g-easy">余裕<span class="gsub">easy</span></button>
   </div>${storeNote()}`;
-  wireCard(w,dir,()=>{$("#gr").style.display="flex";});wireSib();wireUndo();
+  wireCard(w,dir,()=>{$("#gr").style.display="flex";});wireSib();wireUndo();wireSpread();
   $("#b-know").onclick=()=>{snap(key);grade(key,4);qi++;showCard();};
   const gr=$("#gr");
   gr.children[0].onclick=()=>{snap(key);grade(key,0);q.push(key);qi++;showCard();};
@@ -2913,7 +2966,7 @@ function renderList(){pill();const m=$("#main");
     <b>2. Press 追加 (bottom bar).</b> Nothing is saved until you do. The preview shows the next 60 days: grey = reviews you already have, blue = what you're adding.<br>
     <b>3. Review in 今日の復習 every day.</b> Each word gets two cards: 読む (see Japanese → say the meaning) and 言う (see English → say it in Japanese), on separate days.<br><br>
     <b>How the spacing works:</b> 🌳 words come back in 40–120 days, ○ in 4–40, △ in 1–8. Inside each band, older lessons go further out — measured back from the <i>highest</i> lesson you've added, one lesson every ${+S.cfg.pace||3} days (設定 → ペース). ＋ words start today.<br>
-    <b>Adding a bit at a time is fine.</b> One lesson or ten, every 追加 fits around the reviews you already have and won't add to a day that's already at your daily cap (now: ${capTxt}, 設定 → 1日の上限). Tip: add your highest lesson early so the spacing has its reference point.<br>
+    <b>Adding a bit at a time is fine.</b> One lesson or ten, every 追加 fits around the reviews you already have and won't add to a day that's already at your daily cap (now: ${capTxt}, 設定 → 追加の上限). Tip: add your highest lesson early so the spacing has its reference point.<br>
     <b>Heads-up — ＋ isn't capped.</b> Every ＋ word is due right away (読む today, 言う tomorrow), so 80 ＋ words = 80 new cards today. Use ＋ for words you truly don't know; △ for "I've seen it".<br><br>
     <b>What did I add it as?</b> On an added word the button you picked is <i>tinted</i>; a <i>bright</i> button is a change waiting for 追加. Each lesson's header counts 🌳 ○ △ ＋ ・ 未追加 — tap one to see just those. <b>追加済みをレベル別に</b> (below the lesson chips) lists every added word at one level, all lessons.<br>
     <b>Changed your mind?</b> Tap a different button on an added word, press 追加, and it gets a fresh schedule. For a whole lesson: tick <b>追加済みの語も変える</b> in its header first. ✕ on an added word removes it from your reviews (the header ✕ only clears choices you haven't added).<br>
@@ -2921,6 +2974,7 @@ function renderList(){pill();const m=$("#main");
     <b>Lesson chip colours:</b> green = every word added ・ dashed green = some ・ gold = choices waiting for 追加.<br>
     <b>Cramming</b> (フラッシュ tab) never changes your schedule — use it before a test, or for 追加したレベル △ + ＋ when words feel shaky.<br>
     <b>🎧 Voices:</b> words and sentences play recorded natural voices that mix with your music (設定 → 音声ファイル). 設定 → 📥 saves them all for offline use.<br>
+    <b>Taking a few days off?</b> Fine — reviews wait for you. When you're back, the 🧳 note on 今日の復習 spreads the pile over a few days, and 設定 → 1日の復習 caps how many you see a day.<br>
     <b>Tapped the wrong grade?</b> ↩ 前のカードに戻す at the top of the next card undoes it — the card goes back exactly as it was.<br>
     <b>★ sentences:</b> tap ☆ beside any example sentence; find them all under ★ 例文 (below the lesson chips).<br>
     <b>Your own words:</b> ✏️ マイカード → ＋ 新しいカード.<br>
@@ -3111,13 +3165,18 @@ function renderSettings(){pill();const m=$("#main");
     <b>🌳 知ってる</b> (on the card) — out of the way for 45–90 days, ease at least 2.8.<br><br>
     <b>What that looks like:</b> できた every time at ease 2.4 → 1 → 2 → 6 → 14 → 33 → 80 days. 余裕 every time → 3 → 10 → 38 days. Ease only goes DOWN with もう一回, so a word you keep missing stays on short gaps, and easy words stretch out faster and faster.<br><br>
     <b>Which button?</b> もう一回 = couldn't produce it (or got it wrong). 微妙 = got there after a struggle, or partly. できた = got it. 余裕 = instant, no thought.<br><br>
-    <b>Today's pile</b> = every card due before midnight: reviews first (most overdue first), then ＋ new words in lesson order. Only one direction (読む or 言う) of a word per day. ↩ undoes the last grades. Same system as 文型の糸 (a lighter SM-2, the Anki family).</div></details>
+    <b>Today's pile</b> = every card due before midnight: reviews first (most overdue first), then ＋ new words in lesson order. Only one direction (読む or 言う) of a word per day. ↩ undoes the last grades. Same system as 文型の糸 (a lighter SM-2, the Anki family).<br><br>
+    <b>Need a rest, or back from one?</b> There's no pause button on purpose — breaks rarely get planned, and a little forgetting is what reviews are for. Instead: <b>1日の復習</b> (below) caps how many reviews a day you get, and <b>📅 分ける</b> spreads a pile that built up over the next few days. Cards just come up a bit later; nothing is reset.</div></details>
     <div class="controls"><label><input type="checkbox" id="s-ff" ${S.cfg.ff?"checked":""}> 表面にもよみ (reading on the front)</label></div>
     <div class="controls"><label><input type="checkbox" id="s-furi" ${S.cfg.furi?"checked":""}> 例文にふりがな${ES("readings on examples")}</label><label><input type="checkbox" id="s-kana" ${S.cfg.kana?"checked":""}> 例文をかなで読む${ES("speak examples from kana")}</label></div>
     <div class="controls"><label><input type="checkbox" id="s-auto" ${S.cfg.auto?"checked":""}> 自動再生${ES("auto-play")}</label><label><input type="checkbox" id="s-prop" ${S.cfg.proper?"checked":""}> 名前・地名も表示${ES("show names & places")}</label></div>
+    <div class="sec">毎日の復習 DAILY REVIEWS</div>
+    <div class="controls"><label>1日の復習${ES("max reviews a day")}</label><select id="s-rmax">${[30,50,80,100,150,200,9999].map(c=>`<option value="${c}" ${rmax()==c?"selected":""}>${c==9999?"なし"+OE("no limit"):c}</option>`).join("")}</select>
+      <button id="s-spread">📅 たまった復習を分ける${E("spread a backlog over a few days")}</button></div>
+    <div class="note">For days when you need a rest. <b>1日の復習</b> stops the pile at that many reviews (most overdue first); the rest wait and come first tomorrow — nothing is lost, and ＋ new words aren't counted. Back from a break with a big pile? <b>📅 分ける</b> moves it across the next few days (the shakiest words stay today), or tap the 🧳 note that shows up on 今日の復習. Neither changes how a card is graded.</div>
     <div class="sec">追加のしかた ADDING</div>
     <div class="controls"><label>ペース${ES("pace")} 1課 =</label><select id="s-pace">${[2,3,4,5,7].map(p=>`<option value="${p}" ${S.cfg.pace==p?"selected":""}>${p}日</option>`).join("")}</select>
-      <label>1日の上限${ES("daily cap")}</label><select id="s-cap">${[15,25,40,60,100,200,9999].map(c=>`<option value="${c}" ${S.cfg.cap==c?"selected":""}>${c==9999?"なし"+OE("none"):c}</option>`).join("")}</select></div>
+      <label>追加の上限${ES("cap when adding")}</label><select id="s-cap">${[15,25,40,60,100,200,9999].map(c=>`<option value="${c}" ${S.cfg.cap==c?"selected":""}>${c==9999?"なし"+OE("none"):c}</option>`).join("")}</select></div>
     <div class="note">Words only enter your reviews when you add them in <b>一覧</b>. Sorted words are spaced by how well you know them (🌳 40–120 days, ○ 4–40, △ 1–8; the 言う card a bit sooner), older lessons further out — measured back from the highest lesson you've added, as if you met one lesson every <b>ペース</b> days — and no day gets more than the <b>上限</b>. ＋ words come in as new cards right away. ${W.filter(w=>added(w.id)).length} / ${W.length} words added.</div>
     <div class="sec">音声設定 VOICE</div>
     <div class="controls"><button id="s-neural" class="${neuralOn()?"go":""}">🎧 音声ファイル ${neuralOn()?"ON":"OFF"}${E(neuralOn()?"natural voices that play over your music":"device voice (pauses other apps' music on iPhone)")}</button>
@@ -3145,6 +3204,10 @@ function renderSettings(){pill();const m=$("#main");
   $("#s-prop").onchange=e=>{S.cfg.proper=e.target.checked?1:0;save();};
   $("#s-pace").onchange=e=>{S.cfg.pace=+e.target.value;save();};
   $("#s-cap").onchange=e=>{S.cfg.cap=+e.target.value;save();};
+  $("#s-rmax").onchange=e=>{S.cfg.rmax=+e.target.value;save();pill();};
+  $("#s-spread").onclick=()=>{const n=backlogKeys().length;if(n<10){toast(n?`Only ${n} due — nothing to spread`:"Nothing due today");return;}
+    const d=prompt(`${n} reviews are due today. Spread them over how many days? (2–14)`,"5");const D=Math.max(2,Math.min(14,parseInt(d)||0));if(!d||!D)return;
+    setTab("rev");spreadBacklog(D);};
   $("#v-diag").onclick=()=>{const x=$("#v-diagbox");x.innerHTML=x.innerHTML?"":ttsDiagHTML();};
   $("#s-en").onchange=e=>{S.cfg.en=e.target.checked;save();paintEn();renderSettings();};
   $("#v-ja").onchange=e=>{S.cfg.jvURI=e.target.value;save();pickVoices();};
@@ -3177,7 +3240,7 @@ function backupNote(){
   if(d!==null&&d<10)return"";
   return `<div class="note" style="border-color:var(--akane)">🧵 <b>バックアップのすすめ</b> — progress lives only in this browser. 設定 → 進捗をコピー, or ぜんぶコピー on the 糸。 hub. ${d===null?"(Never backed up.)":`(Last backup: ${d} days ago.)`}</div>`}
 
-window.__goi={WORDS:W,putCustom,openEditor,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F},get q(){return q},audioCtx,dueQueue,secOf};
+window.__goi={WORDS:W,putCustom,openEditor,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F},get q(){return q},audioCtx,dueQueue,secOf,todayIds,spreadPlan,backlogKeys,dayLog};
 paintEn();
 setTab("rev");
 })();
@@ -3185,7 +3248,7 @@ setTab("rev");
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.11-1";
+(function(){var APPV="2026.12.15-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
