@@ -21,7 +21,11 @@ a.app{display:block;text-decoration:none;color:inherit;background:var(--card);
 a.app:active{border-color:var(--akane)}
 .jj{font-family:'Shippori Mincho B1',serif;font-size:26px;letter-spacing:.05em}
 .jj b{color:var(--akane);font-weight:500}
-.dd{color:var(--dim);font-size:13px;line-height:1.75;margin-top:8px}
+.jj{line-height:1.5}
+.jj ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.4em;letter-spacing:.05em;color:var(--dim)}
+.jj .tg{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--akane);letter-spacing:.02em;vertical-align:middle;margin-left:4px}
+.dd{color:var(--thread);opacity:.88;font-size:14px;line-height:1.7;margin-top:6px}
+.dx{color:var(--dim);font-size:11.5px;line-height:1.65;margin-top:7px;opacity:.85}
 .sec{margin:26px 0 9px;font-size:11px;color:var(--ai);letter-spacing:.18em}
 .bx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:17px 18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -35,6 +39,7 @@ button:active{border-color:var(--akane)}
 .stat b{color:var(--thread);font-family:'Shippori Mincho B1',serif;font-size:15px}
 footer{margin-top:38px;color:var(--line);font-size:11px;letter-spacing:.22em}
 ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
+h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:.2em}
 /* top row (2026-12-19): 🔰 guide + 🧵 マイ糸 side by side; each opens its panel underneath */
 .toprow{display:flex;gap:8px;align-items:stretch}
 .toprow #newbie{flex:1;text-align:left;border-radius:10px}
@@ -64,7 +69,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 </style>
 </head>
 <body>
-<h1>糸<b>。</b></h1>
+<h1><ruby>糸<rt>いと</rt></ruby><b>。</b></h1>
 <div class="sub">THREADS OF 日本語</div>
 <div class="sub" style="margin-top:6px;letter-spacing:.06em">みんなの日本語 初級 → 中級へ行こう → JLPT</div>
 
@@ -100,24 +105,29 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
   <div id="hubres"></div>
 </div>
 <a class="app" href="kanji-web.html">
-  <div class="jj">漢字<b>の</b>糸</div>
-  <div class="dd">2,001 kanji ・ 7,405 words ・ Minna 初級 I &amp; II, 中級へ行こう and JLPT N5–N1. Look up, filter by textbook lesson or JLPT level, follow the threads.</div>
+  <div class="jj"><ruby>漢字<rt>かんじ</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">kanji</span></div>
+  <div class="dd">Look up any kanji or word and see what it connects to.</div>
+  <div class="dx">2,001 kanji ・ 7,405 words ・ Minna 初級 I &amp; II, 中級へ行こう, JLPT N5–N1 ・ filter by textbook lesson or JLPT level</div>
 </a>
 <a class="app" href="bunkei-no-ito.html">
-  <div class="jj">文型<b>の</b>糸 <span style="font-size:13px;color:var(--akane);font-family:'Noto Sans JP',sans-serif">レッスン</span></div>
-  <div class="dd">Grammar from zero, one bite at a time: read the point → hear it → try it (choose, build, say) — every lesson of Minna 初級 (第1–50課) and 中級へ行こう 1–10, plus くらべる contrast lessons (と・ば・たら・なら, ために vs ように…) ・ 181 sentence patterns from Minna 初級 through 中級へ行こう in 一覧 ・ hands-free 型ドリル with gaps for speaking.</div>
+  <div class="jj"><ruby>文型<rt>ぶんけい</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">grammar lessons</span></div>
+  <div class="dd">Grammar from zero, one bite at a time: read the point → hear it → try it (choose, build, say).</div>
+  <div class="dx">every Minna lesson (第1–50課) + 中級へ行こう 1–10 ・ くらべる contrast lessons (と・ば・たら・なら…) ・ 181 sentence patterns in 一覧 ・ hands-free 型ドリル</div>
 </a>
 <a class="app" href="goi-no-ito.html">
-  <div class="jj">語彙<b>の</b>糸</div>
-  <div class="dd">Word SRS for every Minna 初級 word (L1–50) and the 中級へ行こう word lists (lessons 1–10), plus your own マイカード ・ you choose what goes in: sort each word 🌳 ○ △ and add it — no daily quota ・ textbook meanings, example sentences with audio ・ フラッシュ cram mode with shuffle and a 苦手 list.</div>
+  <div class="jj"><ruby>語彙<rt>ごい</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">vocabulary</span></div>
+  <div class="dd">Learn the words for the lesson you're on — you choose what goes in, then review a little each day.</div>
+  <div class="dx">every Minna 初級 word + 中級へ行こう lists ・ your own マイカード ・ example sentences with audio ・ フラッシュ cram mode with a 苦手 list</div>
 </a>
 <a class="app" href="shiken-no-ito.html">
-  <div class="jj">試験<b>の</b>糸</div>
-  <div class="dd">Cram flashcards, no schedule ・ words, 208 grammar points, every Minna verb in all its forms, and 655 Pimsleur-style speaking drills — Minna 初級 through 中級へ行こう. Filter by 課, book lesson, JLPT level or verb group.</div>
+  <div class="jj"><ruby>試験<rt>しけん</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">test prep</span></div>
+  <div class="dd">Test coming up? Flip through the words, grammar and verbs for any lesson — no schedule to keep.</div>
+  <div class="dx">208 grammar points ・ every Minna verb in all its forms ・ 655 speaking drills ・ filter by 課, JLPT level or verb group</div>
 </a>
 <a class="app" href="dokkai-no-ito.html">
-  <div class="jj">読解<b>の</b>糸</div>
-  <div class="dd">Leveled reading ・ 71 original stories that never step past the lesson you're on — Minna L5–50, 中級へ行こう 1–10, then JLPT N3 / N2 tiers ・ furigana on tap, read aloud from any sentence, ★ words and phrases, 🔖 bookmarks.</div>
+  <div class="jj"><ruby>読解<rt>どっかい</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">reading</span></div>
+  <div class="dd">Short stories that never go past the lesson you're on.</div>
+  <div class="dx">71 original stories: Minna L5–50 → 中級へ行こう → JLPT N3 / N2 ・ furigana on tap ・ read aloud ・ ★ words and 🔖 bookmarks</div>
 </a>
 
 <div class="sec">バックアップ BACKUP</div>
@@ -179,6 +189,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     var out = [], total = 0;
     KEYS.forEach(function(d){
       var o = read(d.k), n = d.count(o);
+      if(d.k === "bunkei_v2" && !n) return;   /* the paused old 文型 SRS line only shows for people who used it */
       total += n;
       out.push(d.app + "：<b>" + (o ? n : 0) + "</b> " + d.unit + (o ? "" : "（まだ / none yet）"));
     });
@@ -495,7 +506,7 @@ function makeQ(raw){
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.19-5";
+(function(){var APPV="2026.12.19-6";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

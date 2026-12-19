@@ -3234,14 +3234,14 @@ function renderLessons(){B=null;pill();const m=$("#main");const nx=nextBite();
   m.innerHTML=`<p class="hint">One grammar point per bite, about 3 minutes: read it → hear it → try it. Tap ⚑ on anything still fuzzy — it lands in マイ糸 on the hub.</p>`
   +(nx?`<button class="resume" id="l-next">${resuming?"▶ 続ける":"▶ 次のバイト"}${ES(resuming?"pick up where you left off":"next bite")}<span class="rt">${bLab(nx)} ・ ${ru(nx.t)}</span><span class="rs">${nx.en}</span></button>`
       :`<div class="note">🎉 全部できました — every bite so far is done. More lessons are on the way; meanwhile 型ドリル → レッスンの例文 runs them hands-free.</div>`)
-  +(xs.length?`<div class="sec">くらべる${ES("contrast lessons — look-alike grammar side by side")}</div><details class="lfold" data-l="x" ${LO.has("x")||(nx&&nx.x)?"open":""}><summary>くらべる<span class="lc">${xs.filter(b=>L.done[b.id]).length}/${xs.length} ✓</span></summary>`
-      +xs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en} ・ after ${lesLab(b.l)}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")+`</details>`:"")
-  +les.map(l=>{const bs=BITES.filter(b=>b.l===l&&!b.x),dn=bs.filter(b=>L.done[b.id]).length;
+    +les.map(l=>{const bs=BITES.filter(b=>b.l===l&&!b.x),dn=bs.filter(b=>L.done[b.id]).length;
     const open=LO.has(l)||(nx&&nx.l===l);
     const head=l===1?`<div class="sec">初級 I${ES("Minna 1–25")}</div>`:l===26?`<div class="sec">初級 II${ES("Minna 26–50")}</div>`:l===51?`<div class="sec">中級へ行こう${ES("the bridge textbook, 1–10")}</div>`:"";
     return head+`<details class="lfold" data-l="${l}" ${open?"open":""}><summary>${lesLab(l)}<span class="lc">${dn}/${bs.length} ✓</span></summary>`
       +bs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")
       +`</details>`;}).join("")
+  +(xs.length?`<div class="sec">くらべる${ES("contrast lessons — look-alike grammar side by side")}</div><details class="lfold" data-l="x" ${LO.has("x")||(nx&&nx.x)?"open":""}><summary>くらべる<span class="lc">${xs.filter(b=>L.done[b.id]).length}/${xs.length} ✓</span></summary>`
+      +xs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en} ・ after ${lesLab(b.l)}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")+`</details>`:"")
   +`<div class="lchips"><button class="chip ${furiOn()?"onchip":""}" id="l-furi">ふりがな ${furiOn()?"ON":"OFF"}</button><button class="chip ${romaOn()?"onchip":""}" id="l-roma">ローマ字 ${romaOn()?"ON":"OFF"}${ES("romaji")}</button></div>`
   +`<div class="note">More practice: 一覧 has 181 sentence patterns from 初級 I/II and 中級へ行こう, 型ドリル runs them hands-free, and <a href="shiken-no-ito.html?tab=gram" style="color:var(--akane)">試験の糸 → 文法</a> has a quick reference for every lesson.</div>${storeNote()}`;
   const n=$("#l-next");if(n)n.onclick=()=>openBite(nx.id,resuming?L.last.step:0);
@@ -3560,7 +3560,7 @@ setTimeout(syncFlags,400);
    dies on "already been declared". Own sessionStorage key so a version string
    set by a sibling app can never mask an update here.
    Same origin either way, so localStorage/SRS progress is untouched. */
-(function(){var APPV="2026.12.19-5";
+(function(){var APPV="2026.12.19-6";
 try{if(sessionStorage.getItem("itoUpdBunkei")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
