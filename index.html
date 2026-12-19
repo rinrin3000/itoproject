@@ -105,7 +105,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 </a>
 <a class="app" href="bunkei-no-ito.html">
   <div class="jj">文型<b>の</b>糸 <span style="font-size:13px;color:var(--akane);font-family:'Noto Sans JP',sans-serif">レッスン</span></div>
-  <div class="dd">Grammar from zero, one bite at a time: read the point → hear it → try it (choose, build, say) — 第1–3課 so far, more coming ・ 181 sentence patterns from Minna 初級 through 中級へ行こう in 一覧 ・ hands-free 型ドリル with gaps for speaking.</div>
+  <div class="dd">Grammar from zero, one bite at a time: read the point → hear it → try it (choose, build, say) — 第1–25課 (初級 I) so far, more coming ・ 181 sentence patterns from Minna 初級 through 中級へ行こう in 一覧 ・ hands-free 型ドリル with gaps for speaking.</div>
 </a>
 <a class="app" href="goi-no-ito.html">
   <div class="jj">語彙<b>の</b>糸</div>
@@ -495,7 +495,7 @@ function makeQ(raw){
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.19-1";
+(function(){var APPV="2026.12.19-2";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
