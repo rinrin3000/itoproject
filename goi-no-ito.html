@@ -2380,7 +2380,22 @@ const VT={"4.1":"自","4.2":"自","4.3":"自","4.4":"自","4.5":"他 ～を","4.
 const KEY="goi_v1";
 let canStore=true;
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):{}}catch(e){canStore=false;return{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canStore=false}flagSoon();}
+/* マイ糸 (2026-12-19): the 糸。 hub lists everything you starred in every app. Each app writes a snapshot of its own
+   ★ (with the text the hub needs — the hub has no word data) to its own key "itoF_<app>"; the hub only reads them.
+   Rebuilt from S.star / S.xstar after every save, so it can never drift from the real stars. src = where the ★ lives,
+   so the hub's ✕ can remove it. Not progress, not in backups (it is rebuilt the next time the app opens). */
+let flagT=null;function flagSoon(){clearTimeout(flagT);flagT=setTimeout(syncFlags,250);}
+const plainRuby=t=>String(t).replace(/\{([^|{}]+)\|[^{}]*\}/g,"$1"),kanaRuby=t=>String(t).replace(/\{[^|{}]+\|([^|{}]*)(\|[^{}]*)?\}/g,"$1");
+function syncFlags(){try{const out=[];
+  Object.keys(S.star||{}).forEach(id=>{const w=BY[id];if(!w)return;
+    out.push({id:"goi:w:"+id,a:"goi",k:"word",t:w.k||w.r,r:w.k?w.r:"",m:sayGloss(w)+(CUE[id]?" — "+CUE[id]:""),
+      x:w.x&&w.x[0]?plainRuby(w.x[0][0]):"",xk:w.x&&w.x[0]?kanaRuby(w.x[0][0]):"",xe:w.x&&w.x[0]?w.x[0][1]:"",l:w.u?"マイカード":lesLab(w.l),
+      u:"goi-no-ito.html?w="+encodeURIComponent(id),at:+S.star[id]||0,src:[KEY,"star",id]});});
+  Object.keys(S.xstar||{}).forEach(k=>{const i=k.indexOf("|"),id=k.slice(0,i),ja=k.slice(i+1),w=BY[id];if(!w)return;const e=(w.x||[]).find(x=>x[0]===ja);if(!e)return;
+    out.push({id:"goi:x:"+k,a:"goi",k:"sent",t:plainRuby(ja),r:kanaRuby(ja),m:e[1],x:"",xe:"",l:(w.u?"マイカード":lesLab(w.l))+" ・ "+(w.k||w.r),
+      u:"goi-no-ito.html?w="+encodeURIComponent(id),at:+S.xstar[k]||0,src:[KEY,"xstar",k]});});
+  localStorage.setItem("itoF_goi",JSON.stringify(out));}catch(e){}}
 let S=load();
 S.cards=S.cards||{}; S.cfg=S.cfg||{}; S.sort=S.sort||{}; S.star=S.star||{}; S.miss=S.miss||{}; S.custom=S.custom||{}; S.xstar=S.xstar||{};   /* xstar (2026-12-04): ★ example sentences, key "wordId|sentence" */
 const DEF={dir:"both",furi:1,ff:0,proper:0,kana:0,auto:1,pace:3,cap:100,fdir:"je",flo:1,fhi:50};
@@ -2423,6 +2438,53 @@ const myWords=()=>W.filter(w=>w.u);
 
 /* ================= SRS (same SM-2-lite as 文型の糸) =================
    Nothing enters on its own: a word is in the SRS only once YOU add it (一覧). */
+/* ---- 検索 helpers (2026-12-19, same block in shiken / goi / kanji-web / index) ----
+   Search accepts kanji, kana, English or romaji. Kana fields are folded to hiragana; a romaji query (3+ letters)
+   is matched against the romaji of the kana fields, loosely (ou/oo → o, uu → u, long-vowel marks and
+   apostrophes ignored), so "tokyo", "toukyou" and "toukyō" all find とうきょう. */
+const toHira = t => String(t||"").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const KR = {"きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho",
+  "にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+  "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo",
+  "びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","しぇ":"she","ちぇ":"che","じぇ":"je",
+  "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","うぃ":"wi","うぇ":"we","うぉ":"wo","ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo",
+  "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+  "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+  "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","ゐ":"i","ゑ":"e","を":"o","ん":"n",
+  "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+  "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ゔ":"vu",
+  "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","ゎ":"wa"};
+function kanaToRomaji(t){
+  const h = toHira(t); let out = "", i = 0;
+  while(i < h.length){
+    const two = h.substr(i, 2), one = h[i];
+    if(one === "っ"){ const nx = KR[h.substr(i+1, 2)] || KR[h[i+1]] || ""; out += nx ? (nx[0] === "c" ? "t" : nx[0]) : ""; i++; continue; }
+    if(one === "ー"){ i++; continue; }
+    if(KR[two]){ out += KR[two]; i += 2; continue; }
+    if(KR[one]){ out += KR[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+const looseR = r => String(r).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z]/g, "").replace(/nn(?=[^aeiouy]|$)/g, "n").replace(/(ou|oo)/g, "o").replace(/uu/g, "u").replace(/aa/g, "a");
+const ROMA_CACHE = new Map();
+const romaOf = t => { let r = ROMA_CACHE.get(t); if(r === undefined){ r = looseR(kanaToRomaji(t)); ROMA_CACHE.set(t, r); } return r; };
+/* one query → a matcher. jp = Japanese fields (kanji or kana), kana = fields to compare as romaji, en = English. */
+function makeQ(raw){
+  const q = String(raw||"").trim(); if(!q) return null;
+  const low = q.toLowerCase(), hq = toHira(q), isLatin = /^[a-zA-Z\s'’\-āīūēō]+$/.test(q), lq = looseR(q);
+  return (jp, kana, en) => {
+    for(const f of jp||[]) if(f && (String(f).includes(q) || toHira(f).includes(hq))) return true;
+    for(const f of en||[]) if(f && String(f).toLowerCase().includes(low)) return true;
+    if(isLatin && lq.length >= 3){
+      /* dictionary form typed, ます form stored: "kaburu" / "taberu" also try the stem (kabur…, tabe…) */
+      const alts = [lq]; if(/u$/.test(lq) && lq.length >= 4) alts.push(lq.slice(0, -1)); if(/ru$/.test(lq) && lq.length >= 5) alts.push(lq.slice(0, -2));
+      for(const f of kana||[]) if(f){ const r = romaOf(f); if(alts.some(a => r.includes(a))) return true; } }
+    return false;
+  };
+}
+
 function eod(){const d=new Date();d.setHours(23,59,59,999);return d.getTime()}
 /* ---- 1日の復習 limit + spreading a backlog (2026-12-15) ----
    Why: after a few days off (or cramming with no cap) everything due lands in ONE pile, and a wall of 400
@@ -2981,7 +3043,7 @@ function renderList(){pill();const m=$("#main");
     <b>Lesson sections:</b> each lesson is split like the book's list — 本文 (main vocabulary) first, then 練習C phrases, 会話 (conversation) words, names & places, and 読み物 (reading passage) words. The 会話 and 読み物 words are used there and rarely again, so feel free to skip them: tick 本文の語だけ and the set-all buttons, まとめて仕分け and フラッシュ leave them out (you can still sort any of them by hand).<br>
     <b>Backup:</b> progress lives only in this browser — 設定 → 進捗をコピー now and then, or use the 糸。 hub's ぜんぶコピー.
     </div></details>
-  <div class="controls"><input id="l-q" placeholder="検索 search (かな・漢字・English)" style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px" value="${esc(listQ)}"></div>
+  <div class="controls"><input id="l-q" placeholder="検索 search (かな・漢字・romaji・English)" style="flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:9px 12px;border-radius:10px" value="${esc(listQ)}"></div>
   <div class="chips" id="l-les">${Array.from({length:50},(_,i)=>i+1).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">${l}</button>`).join("")}</div>
   <div class="hint" style="margin-top:10px;font-size:11.5px">中級へ行こう${ES("the bridge textbook — book lessons 1–10 (dictionary-form verbs, as the book lists them)")}</div>
   <div class="chips" id="l-ik">${Array.from({length:10},(_,i)=>i+51).map(l=>`<button class="chip ${l===listL&&!listQ?"on":""} ${lessonDot(l)}" data-l="${l}">行${l-50}</button>`).join("")}</div>
@@ -3037,7 +3099,8 @@ function paintList(){
     return;}
   const qq=listQ.toLowerCase();
   const ALL=listL===-1&&!listQ;   /* 追加済みをレベル別に: every added word, all lessons */
-  const all=listQ?W.filter(w=>shown(w)&&((w.k+w.r+w.g).toLowerCase().includes(qq))).slice(0,120):ALL?W.filter(w=>shown(w)&&added(w.id)):W.filter(w=>inLes(w,listL)&&shown(w));
+  const QM=makeQ(listQ);   /* 2026-12-19: kana, kanji, English or romaji */
+  const all=listQ?W.filter(w=>shown(w)&&QM([w.k,w.r],[w.r],[w.g,sayGloss(w),CUE[w.id]||""])).slice(0,120):ALL?W.filter(w=>shown(w)&&added(w.id)):W.filter(w=>inLes(w,listL)&&shown(w));
   const nAdded=all.filter(w=>added(w.id)).length;
   /* breakdown of what this lesson's words were added as; tap one to show only those (2026-12-02b) */
   const cnt={w:0,m:0,s:0,n:0,q:0,u:0};all.forEach(w=>{const f=famOf(w.id);cnt[f||"u"]++;});
@@ -3242,13 +3305,17 @@ function backupNote(){
 
 window.__goi={WORDS:W,putCustom,openEditor,get S(){return S},planAdds,applyAdds,siblingPlan,applySiblings,histo,dueIds,grade,flashPool,get F(){return F},get q(){return q},audioCtx,dueQueue,secOf,todayIds,spreadPlan,backlogKeys,dayLog};
 paintEn();
-setTab("rev");
+/* deep link (2026-12-19, used by the 糸。 hub's search and マイ糸): ?q=… opens 一覧 already searched; ?w=<id> opens that word */
+(function(){let q="",w="";try{const P=new URLSearchParams(location.search);q=(P.get("q")||"").trim();w=P.get("w")||"";}catch(e){}
+  if(q){listQ=q;setTab("list");}else setTab("rev");
+  syncFlags();
+  if(w&&BY[w])setTimeout(()=>openSheet(w),50);})();
 })();
 </script>
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.15-1";
+(function(){var APPV="2026.12.19-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

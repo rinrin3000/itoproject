@@ -67,12 +67,64 @@ nav button.on .lbl{color:var(--ai)}
 .go .lbl,.go .lbls,.grades .lbl{color:rgba(18,22,31,.62)}
 .on .lbl,.onchip .lbl{color:inherit;opacity:.8}
 body.noen .lbl,body.noen .lbls{display:none}
+
+/* ===== レッスン (2026-12-19) ===== */
+ruby rt{font-size:.48em;color:var(--dim);font-family:'Noto Sans JP',sans-serif;font-weight:400;letter-spacing:0}
+.resume{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--akane);color:var(--thread);border-radius:14px;padding:14px 16px;margin-top:12px;font-family:inherit;font-size:15px;font-weight:700}
+.resume .rt{display:block;font-family:'Shippori Mincho B1',serif;font-size:20px;margin-top:6px;line-height:1.7}
+.resume .rs{display:block;font-size:12px;color:var(--dim);font-weight:400}
+details.lfold{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+details.lfold summary{list-style:none;padding:13px 14px;font-family:'Shippori Mincho B1',serif;font-size:17px;display:flex;align-items:center;gap:8px;cursor:pointer}
+details.lfold summary::-webkit-details-marker{display:none}
+details.lfold summary::before{content:"▸";color:var(--dim);font-size:13px}
+details.lfold[open] summary::before{content:"▾"}
+.lc{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--dim);margin-left:auto}
+.lrow{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.lst{width:16px;color:var(--moegi);font-weight:700;flex:none}
+.lt{flex:1;font-size:15px;line-height:1.6}.lt b{font-family:'Shippori Mincho B1',serif;font-weight:700}.lt small{display:block;font-size:12px;color:var(--dim);line-height:1.4}
+.lfl{color:var(--akane);flex:none}
+.lchips{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bhead button{background:none;border:1px solid var(--line);color:var(--thread);border-radius:999px;padding:6px 12px;font-family:inherit;font-size:13px}
+.bhead .fl.on{border-color:var(--akane);color:var(--akane)}
+.bprog{display:flex;gap:4px;margin:12px 0 4px}.bprog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.bprog i.d{background:var(--ai)}.bprog i.c{background:var(--akane)}
+.btitle{font-family:'Shippori Mincho B1',serif;font-size:26px;margin-top:14px;line-height:1.7}
+.bgist{color:var(--dim);font-size:14px}
+.bwhy p{font-size:15px;line-height:1.8;margin-top:10px}.bwhy b{color:var(--akane);font-weight:700}
+.formula{font-family:'Shippori Mincho B1',serif;font-size:19px;line-height:2;background:var(--card2);border-left:3px solid var(--akane);border-radius:8px;padding:12px 14px;margin-top:16px}
+.bex{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.bex .j{font-family:'Shippori Mincho B1',serif;font-size:21px;line-height:2}
+.roma{font-size:12.5px;color:var(--ai);letter-spacing:.02em;font-family:'Noto Sans JP',sans-serif;line-height:1.5}
+.bex .e{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.5}
+.play{flex:none;background:var(--card2);border:1px solid var(--line);color:var(--thread);border-radius:999px;width:38px;height:38px;font-size:13px;margin-top:4px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-top:14px}
+.tk{font-size:12px;color:var(--ai);letter-spacing:.12em}
+.tq{font-family:'Shippori Mincho B1',serif;font-size:21px;line-height:2;margin-top:6px}
+.ten{font-size:17px;margin-top:8px;line-height:1.6}
+.blank{display:inline-block;min-width:2.4em;border-bottom:2px solid var(--akane);text-align:center;color:var(--akane);margin:0 2px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.opt{background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:'Shippori Mincho B1',serif;font-size:18px;line-height:1.8;padding:10px 14px;border-radius:10px;text-align:left}
+.opt.ok{border-color:var(--moegi);color:var(--moegi)}.opt.bad{border-color:var(--akane);color:var(--akane)}
+.why2{font-size:14px;color:var(--thread);background:var(--card2);border-radius:8px;padding:10px 12px;margin-top:12px;line-height:1.7}
+.linkb{background:none;border:none;color:var(--akane);font-family:inherit;font-size:14px;text-decoration:underline;padding:0}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px;min-height:58px;margin-top:14px}
+.ans.ok{border:1px solid var(--moegi)}.ans.bad{border:1px solid var(--akane);animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:44px}
+.tile{background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:'Shippori Mincho B1',serif;font-size:18px;line-height:1.8;padding:4px 12px;border-radius:9px}
+.bnav{display:flex;gap:8px;margin-top:18px}
+.bnav button{background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:15px;padding:14px 16px;border-radius:10px}
+.bnav .go{flex:1;background:var(--akane);color:var(--ink);font-weight:700;border:none}
+.bnav .go.skip{background:var(--card2);color:var(--dim);border:1px solid var(--line);font-weight:500}
+.bnav .go.ok2{background:var(--moegi)}
+.bnav .go.skip .lbls{color:var(--dim)}
+.bsearch{width:100%;background:var(--card);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:16px;padding:12px 14px;border-radius:10px;margin-top:4px}
 </style>
 </head>
 <body>
 <header><h1>文型<span>の</span>糸</h1><span style="display:flex;gap:10px;align-items:center"><span id="due-pill">…</span><a href="index.html" title="Back to the Ito hub" style="text-decoration:none;font-family:'Shippori Mincho B1',serif;font-size:15px;color:var(--akane);border:1px solid var(--line);border-radius:999px;padding:4px 12px">糸。</a></span></header>
 <nav>
-  <button id="tab-rev" class="on">今日の復習<i class="lbl">today's review</i></button>
+  <button id="tab-les" class="on">レッスン<i class="lbl">lessons</i></button>
   <button id="tab-drill">型ドリル<i class="lbl">hands-free drill</i></button>
   <button id="tab-browse">一覧<i class="lbl">all patterns</i></button>
   <button id="tab-set">設定<i class="lbl">settings</i></button>
@@ -302,6 +354,243 @@ const DECK=[
 /* ===================== END DECK ====================================
    ===================================================================== */
 
+/* =====================================================================
+   ==============  LESSONS — EDITABLE CONTENT SECTION (2026-12-19)  =====
+   =====================================================================
+   One "bite" = one grammar point, about 3 minutes: explain → hear → do.
+   {id:"1-2", l:1, t:"title (Japanese pattern)", en:"one-line gist",
+    why:["short lines of explanation; <b>bold</b> allowed", …],
+    f:"the formula — 【slots】 in akane",
+    ex:[["{漢字|かな} sentence。","English."], …],            ← ▶ reads the kana
+    q:[ {k:"pick", s:"sentence with ＿ blank", o:["choice",…], a:index, why:"after-answer note"},
+        {k:"build", en:"English", tiles:["tile","tile",…]},   ← tiles in the CORRECT order; the app shuffles
+        {k:"say", en:"English cue", ja:"{漢字|かな} answer。"} ]}
+   ids are permanent (progress + マイ糸 ⚑ key on them) — never renumber; add new ones at the end of a lesson.
+   Vocabulary stays inside the lesson's Minna word list (and earlier lessons). Sentences are original. */
+const BITES=[
+/* ---------------- 第1課 ---------------- */
+{id:"1-1",l:1,t:"N は N です",en:"A is B — the sentence everything else hangs on",
+ why:["Put the thing you're talking about first, add <b>は</b>, then what it is, then <b>です</b>.",
+      "は marks the <b>topic</b> — think “as for …”. (Written は, but said <b>wa</b> when it's this particle.)",
+      "です works like “is / am / are” — and it never changes for I, you, he, or they."],
+ f:"【A】は【B】です。",
+ ex:[["{私|わたし}は マイク・ミラーです。","I am Mike Miller. (literally: as for me, Mike Miller is.)"],
+     ["サントスさんは {学生|がくせい}です。","Mr. Santos is a student."],
+     ["{山田|やまだ}さんは {先生|せんせい}です。","Ms. Yamada is a teacher."]],
+ q:[{k:"pick",s:"{私|わたし}＿ ミラーです。",o:["は","です","さん"],a:0,why:"は comes right after the topic: 私は = as for me."},
+    {k:"pick",s:"ワットさんは {先生|せんせい}＿。",o:["は","です","か"],a:1,why:"です closes the sentence: … is a teacher."},
+    {k:"build",en:"I am a company employee.",tiles:["{私|わたし}は","{会社員|かいしゃいん}","です。"]},
+    {k:"say",en:"Mr. Santos is a doctor.",ja:"サントスさんは {医者|いしゃ}です。"},
+    {k:"say",en:"I am a student.",ja:"{私|わたし}は {学生|がくせい}です。"}]},
+
+{id:"1-2",l:1,t:"N じゃ ありません",en:"A is not B",
+ why:["To say “is <b>not</b>”, swap です for <b>じゃ ありません</b>.",
+      "では ありません means the same thing — a little more formal, more written. You'll hear じゃ in everyday speech.",
+      "(No “not” word sits in the middle of the sentence — the ending does all the work.)"],
+ f:"【A】は【B】じゃ ありません。",
+ ex:[["サントスさんは {学生|がくせい}じゃ ありません。","Mr. Santos is not a student."],
+     ["{私|わたし}は {先生|せんせい}じゃ ありません。","I am not a teacher."],
+     ["ミラーさんは エンジニアでは ありません。","Mr. Miller is not an engineer. (では = a touch more formal)"]],
+ q:[{k:"pick",s:"{私|わたし}は {医者|いしゃ}＿。 (I'm not a doctor.)",o:["です","じゃ ありません","ですか"],a:1,why:"じゃ ありません = is not."},
+    {k:"pick",s:"「では ありません」 means…",o:["is not (more formal)","is (polite)","is it?"],a:0,why:"では ありません = じゃ ありません, just a little more formal."},
+    {k:"build",en:"Mr. Watt is not a bank employee.",tiles:["ワットさんは","{銀行員|ぎんこういん}","じゃ ありません。"]},
+    {k:"say",en:"I am not an engineer.",ja:"{私|わたし}は エンジニアじゃ ありません。"},
+    {k:"say",en:"Ms. Yamada is not a student.",ja:"{山田|やまだ}さんは {学生|がくせい}じゃ ありません。"}]},
+
+{id:"1-3",l:1,t:"〜ですか ・ はい／いいえ",en:"turning it into a question",
+ why:["Add <b>か</b> to the end. That's the whole question. The word order doesn't change, and your voice goes up a little.",
+      "Answer <b>はい</b> (yes) or <b>いいえ</b> (no), then say the sentence again.",
+      "(The question mark is optional in Japanese — か already is the question mark.)"],
+ f:"【A】は【B】ですか。 → はい、【B】です。／ いいえ、【B】じゃ ありません。",
+ ex:[["ミラーさんは {会社員|かいしゃいん}ですか。","Is Mr. Miller a company employee?"],
+     ["はい、{会社員|かいしゃいん}です。","Yes, he is (a company employee)."],
+     ["いいえ、{学生|がくせい}じゃ ありません。","No, he isn't a student."]],
+ q:[{k:"pick",s:"ワットさんは {先生|せんせい}です＿。 (Is Mr. Watt a teacher?)",o:["か","は","も"],a:0,why:"か at the end makes it a question."},
+    {k:"pick",s:"Q: サントスさんは {学生|がくせい}ですか。 A (yes): ＿、{学生|がくせい}です。",o:["はい","いいえ","そう"],a:0,why:"はい = yes. Then repeat the sentence."},
+    {k:"build",en:"Are you a student?",tiles:["あなたは","{学生|がくせい}","ですか。"]},
+    {k:"say",en:"Is Ms. Yamada a doctor? — No, she isn't a doctor.",ja:"{山田|やまだ}さんは {医者|いしゃ}ですか。 ― いいえ、{医者|いしゃ}じゃ ありません。"},
+    {k:"say",en:"Is Mr. Miller an engineer? — Yes, he is.",ja:"ミラーさんは エンジニアですか。 ― はい、エンジニアです。"}]},
+
+{id:"1-4",l:1,t:"N も",en:"“too / also”",
+ why:["<b>も</b> means “too, also”. It <b>replaces</b> は — you never say はも.",
+      "Use it when the second thing is the same as the first: Miller is an employee. Santos is <b>also</b> an employee.",
+      "(In English “too” goes at the end. In Japanese も sits right after the person or thing it's about.)"],
+ f:"【A】は【N】です。【B】も【N】です。",
+ ex:[["ミラーさんは {会社員|かいしゃいん}です。","Mr. Miller is a company employee."],
+     ["サントスさんも {会社員|かいしゃいん}です。","Mr. Santos is also a company employee."],
+     ["{私|わたし}も {学生|がくせい}です。","I'm a student too."]],
+ q:[{k:"pick",s:"{私|わたし}は {学生|がくせい}です。 ミラーさん＿ {学生|がくせい}ですか。",o:["も","は","の"],a:0,why:"も = also: is Mr. Miller a student too?"},
+    {k:"pick",s:"Which is wrong?",o:["{私|わたし}はも {学生|がくせい}です。","{私|わたし}も {学生|がくせい}です。","{私|わたし}は {学生|がくせい}です。"],a:0,why:"も replaces は — never はも."},
+    {k:"build",en:"Mr. Santos is also a teacher.",tiles:["サントスさん","も","{先生|せんせい}です。"]},
+    {k:"say",en:"I'm an engineer too.",ja:"{私|わたし}も エンジニアです。"},
+    {k:"say",en:"Is Ms. Yamada also a doctor?",ja:"{山田|やまだ}さんも {医者|いしゃ}ですか。"}]},
+
+{id:"1-5",l:1,t:"N の N ・ 〜さん",en:"“of / belonging to” + polite names",
+ why:["<b>の</b> joins two nouns: the first one owns or contains the second. IMC<b>の</b> {社員|しゃいん} = an employee <b>of</b> IMC.",
+      "Order is backwards from English “of”: the group comes <b>first</b>. (さくら大学の学生 = a student of Sakura University.)",
+      "<b>〜さん</b> goes after other people's names (Mr./Ms.) — <b>never</b> after your own."],
+ f:"【group】の【member】",
+ ex:[["ミラーさんは IMCの {社員|しゃいん}です。","Mr. Miller is an IMC employee."],
+     ["{私|わたし}は さくら{大学|だいがく}の {学生|がくせい}です。","I'm a student at Sakura University."],
+     ["ワットさんは さくら{大学|だいがく}の {先生|せんせい}です。","Mr. Watt is a teacher at Sakura University."]],
+ q:[{k:"pick",s:"IMC＿ {社員|しゃいん}",o:["の","は","も"],a:0,why:"の joins the company and the employee."},
+    {k:"pick",s:"How do you introduce yourself?",o:["{私|わたし}は ミラーです。","{私|わたし}は ミラーさんです。"],a:0,why:"さん is for other people, never yourself."},
+    {k:"build",en:"Mr. Santos is a Brazil Air employee.",tiles:["サントスさんは","ブラジルエアーの","{社員|しゃいん}です。"]},
+    {k:"say",en:"I'm a teacher at Fuji University.",ja:"{私|わたし}は {富士大学|ふじだいがく}の {先生|せんせい}です。"},
+    {k:"say",en:"Is Mr. Watt a teacher at Sakura University?",ja:"ワットさんは さくら{大学|だいがく}の {先生|せんせい}ですか。"}]},
+
+/* ---------------- 第2課 ---------------- */
+{id:"2-1",l:2,t:"これ ・ それ ・ あれ",en:"this one / that one / that one over there",
+ why:["<b>これ</b> = this thing, near <b>me</b> (the speaker).",
+      "<b>それ</b> = that thing, near <b>you</b> (the listener).",
+      "<b>あれ</b> = that thing over there, far from <b>both</b> of us. (English has two words; Japanese has three — it cares about whose side it's on.)",
+      "They stand alone, like nouns: これは {本|ほん}です."],
+ f:"【これ／それ／あれ】は【N】です。",
+ ex:[["これは {辞書|じしょ}です。","This is a dictionary."],
+     ["それは {何|なん}ですか。","What's that (near you)?"],
+     ["あれは {私|わたし}の {車|くるま}です。","That over there is my car."]],
+ q:[{k:"pick",s:"(The pen is in YOUR hand.) ＿は ボールペンですか。",o:["それ","これ","あれ"],a:0,why:"Near the listener → それ."},
+    {k:"pick",s:"(A car far from both of you.) ＿は {車|くるま}です。",o:["あれ","それ","これ"],a:0,why:"Far from both → あれ."},
+    {k:"build",en:"This is an umbrella.",tiles:["これは","{傘|かさ}","です。"]},
+    {k:"say",en:"What is that (near you)?",ja:"それは {何|なん}ですか。"},
+    {k:"say",en:"That over there is a clock.",ja:"あれは {時計|とけい}です。"}]},
+
+{id:"2-2",l:2,t:"この N ・ その N ・ あの N",en:"this ___ / that ___ — with a noun",
+ why:["Same three distances, but now they <b>must</b> have a noun right after: この{本|ほん} = this book.",
+      "これ stands alone; <b>この</b> needs a noun. (これ{本|ほん} is wrong. この{本|ほん} is right.)",
+      "Handy shortcut: れ = alone, の = noun next."],
+ f:"【この／その／あの】【N】は〜です。",
+ ex:[["この {本|ほん}は {私|わたし}のです。","This book is mine."],
+     ["その かばんは ミラーさんのです。","That bag is Mr. Miller's."],
+     ["あの {人|ひと}は {誰|だれ}ですか。","Who is that person over there?"]],
+ q:[{k:"pick",s:"＿ {傘|かさ}は {私|わたし}のです。 (This umbrella…)",o:["この","これ","ここ"],a:0,why:"A noun follows → この."},
+    {k:"pick",s:"＿は {傘|かさ}です。 (This is an umbrella.)",o:["これ","この"],a:0,why:"Nothing follows directly → これ."},
+    {k:"build",en:"That camera (near you) is mine.",tiles:["その","カメラは","{私|わたし}のです。"]},
+    {k:"say",en:"Who is that person over there?",ja:"あの {人|ひと}は {誰|だれ}ですか。"},
+    {k:"say",en:"This notebook is Mr. Santos's.",ja:"この ノートは サントスさんのです。"}]},
+
+{id:"2-3",l:2,t:"N の N (about ・ whose) ・ 〜のです",en:"a book ABOUT computers, MY book, it's mine",
+ why:["の also says what something is <b>about</b>: コンピューター<b>の</b>{本|ほん} = a computer book.",
+      "And <b>whose</b> it is: {私|わたし}<b>の</b>{本|ほん} = my book.",
+      "When everyone knows the thing, drop it: それは {私|わたし}<b>の</b>です = that's <b>mine</b>. (No separate “mine” word — の does it.)"],
+ f:"【topic／owner】の【N】 ・ 【owner】のです",
+ ex:[["これは {車|くるま}の {本|ほん}です。","This is a book about cars."],
+     ["これは {私|わたし}の {本|ほん}です。","This is my book."],
+     ["この かぎは {誰|だれ}のですか。 ― {山田|やまだ}さんのです。","Whose is this key? — It's Ms. Yamada's."]],
+ q:[{k:"pick",s:"{日本語|にほんご}＿ {本|ほん} (a Japanese-language book)",o:["の","は","も"],a:0,why:"の = what it's about."},
+    {k:"pick",s:"Q: この {傘|かさ}は {誰|だれ}のですか。 A: ＿",o:["{私|わたし}のです。","{私|わたし}です。","{私|わたし}の {傘|かさ}は。"],a:0,why:"私のです = (it's) mine."},
+    {k:"build",en:"That is Mr. Watt's bag.",tiles:["それは","ワットさんの","かばんです。"]},
+    {k:"say",en:"Whose is this pen? — It's mine.",ja:"この ボールペンは {誰|だれ}のですか。 ― {私|わたし}のです。"},
+    {k:"say",en:"This is a magazine about cars.",ja:"これは {車|くるま}の {雑誌|ざっし}です。"}]},
+
+{id:"2-4",l:2,t:"〜か、〜か ・ そうです",en:"A or B? — and “that's right”",
+ why:["Ask two questions back to back: <b>Aですか、Bですか</b> = is it A, or B? Answer with just the right one: Bです.",
+      "(Don't answer はい/いいえ here — it's not a yes/no question.)",
+      "To say “yes, that's right” to a noun question: <b>はい、そうです</b>. “No, it isn't”: <b>いいえ、ちがいます</b>."],
+ f:"【A】ですか、【B】ですか。 → 【B】です。",
+ ex:[["これは {本|ほん}ですか、ノートですか。","Is this a book or a notebook?"],
+     ["ノートです。","It's a notebook."],
+     ["それは テレホンカードですか。 ― はい、そうです。","Is that a phone card? — Yes, it is."]],
+ q:[{k:"pick",s:"これは「9」ですか、「7」ですか。 ― ＿",o:["「7」です。","はい、「7」です。","いいえ。"],a:0,why:"A-or-B question → just name the answer."},
+    {k:"pick",s:"それは {辞書|じしょ}ですか。 (Yes, that's right.) ― ＿",o:["はい、そうです。","はい、そうですか。","はい、ちがいます。"],a:0,why:"そうです = that's right. そうですか = oh, I see."},
+    {k:"build",en:"Is this coffee or chocolate?",tiles:["これは","コーヒーですか、","チョコレートですか。"]},
+    {k:"say",en:"Is that a newspaper or a magazine? — It's a magazine.",ja:"それは {新聞|しんぶん}ですか、{雑誌|ざっし}ですか。 ― {雑誌|ざっし}です。"},
+    {k:"say",en:"Is this your umbrella? — No, it isn't.",ja:"これは あなたの {傘|かさ}ですか。 ― いいえ、ちがいます。"}]},
+
+/* ---------------- 第3課 ---------------- */
+{id:"3-1",l:3,t:"ここ ・ そこ ・ あそこ ・ 〜は ＜place＞です",en:"here / there / over there — where things are",
+ why:["The これ・それ・あれ pattern again, now for <b>places</b>: <b>ここ</b> here (my side), <b>そこ</b> there (your side), <b>あそこ</b> over there.",
+      "To say where something is: <b>【thing】は【place】です</b>. トイレは あそこです = the toilet is over there.",
+      "(Yes — です can mean “is located”. No separate “is at” verb needed yet.)"],
+ f:"【N】は【ここ／そこ／あそこ】です。",
+ ex:[["ここは {食堂|しょくどう}です。","This (place) is the cafeteria."],
+     ["トイレは あそこです。","The toilet is over there."],
+     ["エレベーターは そこです。","The elevator is there (by you)."]],
+ q:[{k:"pick",s:"(Pointing far away) {受付|うけつけ}は ＿です。",o:["あそこ","ここ","これ"],a:0,why:"A far place → あそこ. (これ is a thing, not a place.)"},
+    {k:"pick",s:"(You're standing in it) ＿は {会議室|かいぎしつ}です。",o:["ここ","あそこ","この"],a:0,why:"Where I am → ここ."},
+    {k:"build",en:"The office is over there.",tiles:["{事務所|じむしょ}は","あそこ","です。"]},
+    {k:"say",en:"The stairs are there (by you).",ja:"{階段|かいだん}は そこです。"},
+    {k:"say",en:"This (place) is the classroom.",ja:"ここは {教室|きょうしつ}です。"}]},
+
+{id:"3-2",l:3,t:"どこ ・ どちら",en:"where? — and the polite way to ask",
+ why:["<b>どこ</b> = where? Put it where the answer will go: トイレは <b>どこ</b>ですか。→ あそこです。",
+      "<b>こちら・そちら・あちら・どちら</b> are the polite versions of here/there/where — use them with staff, customers, people you don't know well.",
+      "お{国|くに}は どちらですか = Where are you from? (lit. “your country is which way?” — the polite opener you'll hear a lot)."],
+ f:"【N】は どこ／どちら ですか。",
+ ex:[["エレベーターは どこですか。","Where is the elevator?"],
+     ["{会議室|かいぎしつ}は どちらですか。","Where is the meeting room? (polite)"],
+     ["お{国|くに}は どちらですか。 ― アメリカです。","Where are you from? — America."]],
+ q:[{k:"pick",s:"トイレは ＿ですか。 (Where is the toilet?)",o:["どこ","だれ","なん"],a:0,why:"どこ = where."},
+    {k:"pick",s:"(Asking a hotel clerk, politely) ロビーは ＿ですか。",o:["どちら","どれ","だれ"],a:0,why:"どちら = the polite where."},
+    {k:"build",en:"Where is the cafeteria?",tiles:["{食堂|しょくどう}は","どこ","ですか。"]},
+    {k:"say",en:"Where are you from? (polite) — I'm from India.",ja:"お{国|くに}は どちらですか。 ― インドです。"},
+    {k:"say",en:"Where is the vending machine?",ja:"{自動販売機|じどうはんばいき}は どこですか。"}]},
+
+{id:"3-3",l:3,t:"N の N (made in) ・ いくら",en:"Japanese-made, Italian wine — and “how much?”",
+ why:["の can also say where something is <b>from</b> or who <b>made</b> it: {日本|にほん}<b>の</b>{車|くるま} = a Japanese car, イタリア<b>の</b>ワイン = Italian wine.",
+      "Ask “which country's?” with <b>どこの</b>: これは どこの ワインですか。",
+      "<b>いくら</b>ですか = how much is it? Answer with 〜{円|えん}: {百円|ひゃくえん}です。"],
+ f:"【country／maker】の【N】 ・ 【N】は いくらですか。",
+ ex:[["これは どこの ワインですか。 ― イタリアの ワインです。","Where is this wine from? — It's Italian wine."],
+     ["この {時計|とけい}は いくらですか。","How much is this watch?"],
+     ["{三千円|さんぜんえん}です。","It's 3,000 yen."]],
+ q:[{k:"pick",s:"これは ＿ {車|くるま}ですか。 ― {日本|にほん}の {車|くるま}です。",o:["どこの","どこ","だれの"],a:0,why:"どこの + noun = from which country / which maker?"},
+    {k:"pick",s:"この ネクタイは ＿ですか。 ― {二千円|にせんえん}です。",o:["いくら","どこ","なん"],a:0,why:"いくら = how much."},
+    {k:"build",en:"This is a French wine.",tiles:["これは","フランスの","ワインです。"]},
+    {k:"say",en:"How much is that bag (near you)?",ja:"その かばんは いくらですか。"},
+    {k:"say",en:"Where is this camera from? — It's a Japanese camera.",ja:"これは どこの カメラですか。 ― {日本|にほん}の カメラです。"}]}
+];
+/* ===================== END LESSONS ================================= */
+
+/* romaji-aware search (same helper as the other apps) */
+/* ---- 検索 helpers (2026-12-19, same block in shiken / goi / kanji-web / index) ----
+   Search accepts kanji, kana, English or romaji. Kana fields are folded to hiragana; a romaji query (3+ letters)
+   is matched against the romaji of the kana fields, loosely (ou/oo → o, uu → u, long-vowel marks and
+   apostrophes ignored), so "tokyo", "toukyou" and "toukyō" all find とうきょう. */
+const toHira = t => String(t||"").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const KR = {"きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho",
+  "にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+  "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo",
+  "びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","しぇ":"she","ちぇ":"che","じぇ":"je",
+  "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","うぃ":"wi","うぇ":"we","うぉ":"wo","ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo",
+  "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+  "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+  "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","ゐ":"i","ゑ":"e","を":"o","ん":"n",
+  "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+  "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ゔ":"vu",
+  "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","ゎ":"wa"};
+function kanaToRomaji(t){
+  const h = toHira(t); let out = "", i = 0;
+  while(i < h.length){
+    const two = h.substr(i, 2), one = h[i];
+    if(one === "っ"){ const nx = KR[h.substr(i+1, 2)] || KR[h[i+1]] || ""; out += nx ? (nx[0] === "c" ? "t" : nx[0]) : ""; i++; continue; }
+    if(one === "ー"){ i++; continue; }
+    if(KR[two]){ out += KR[two]; i += 2; continue; }
+    if(KR[one]){ out += KR[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+const looseR = r => String(r).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z]/g, "").replace(/nn(?=[^aeiouy]|$)/g, "n").replace(/(ou|oo)/g, "o").replace(/uu/g, "u").replace(/aa/g, "a");
+const ROMA_CACHE = new Map();
+const romaOf = t => { let r = ROMA_CACHE.get(t); if(r === undefined){ r = looseR(kanaToRomaji(t)); ROMA_CACHE.set(t, r); } return r; };
+/* one query → a matcher. jp = Japanese fields (kanji or kana), kana = fields to compare as romaji, en = English. */
+function makeQ(raw){
+  const q = String(raw||"").trim(); if(!q) return null;
+  const low = q.toLowerCase(), hq = toHira(q), isLatin = /^[a-zA-Z\s'’\-āīūēō]+$/.test(q), lq = looseR(q);
+  return (jp, kana, en) => {
+    for(const f of jp||[]) if(f && (String(f).includes(q) || toHira(f).includes(hq))) return true;
+    for(const f of en||[]) if(f && String(f).toLowerCase().includes(low)) return true;
+    if(isLatin && lq.length >= 3){
+      /* dictionary form typed, ます form stored: "kaburu" / "taberu" also try the stem (kabur…, tabe…) */
+      const alts = [lq]; if(/u$/.test(lq) && lq.length >= 4) alts.push(lq.slice(0, -1)); if(/ru$/.test(lq) && lq.length >= 5) alts.push(lq.slice(0, -2));
+      for(const f of kana||[]) if(f){ const r = romaOf(f); if(alts.some(a => r.includes(a))) return true; } }
+    return false;
+  };
+}
+
+
 /* ================= STORAGE (keyed by id — update-safe) ============== */
 let canStore=true;
 function load(){try{const r=localStorage.getItem("bunkei_v2");return r?JSON.parse(r):{}}catch(e){canStore=false;return{}}}
@@ -446,14 +735,154 @@ function paintEn(){document.body.classList.toggle("noen",!enOn());}
 const TAGEN={"基本":"basics (初級 I)","問答":"answer → ask the question","初級II":"初級 II","中級":"intermediate","会話":"casual talk","役所":"city hall","決まり文句":"set phrases","中級へ行こう":"the bridge textbook"};
 function slotHTML(ja){return ja.replace(/【(.*?)】/,'<span class="slot">$1</span>')}
 function enHTML(en){return en.replace(/\*(.*?)\*/,'<b>$1</b>')}
-function setTab(t){["rev","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
+function setTab(t){if(t=="rev")t="les";["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
   drilling=false; try{speechSynthesis.cancel()}catch(e){}
-  if(t=="rev")renderReview(); if(t=="drill")renderDrill(); if(t=="browse")renderBrowse(); if(t=="set")renderSettings();}
-$("#tab-rev").onclick=()=>setTab("rev");$("#tab-drill").onclick=()=>setTab("drill");$("#tab-browse").onclick=()=>setTab("browse");$("#tab-set").onclick=()=>setTab("set");
-function pill(){const d=dueIds().length,nleft=Math.max(0,S.cfg.newPerDay-S.newToday);
-  $("#due-pill").textContent=`復習 ${d} ・ 新規 ${Math.min(nleft,newIds().length)}`;}
+  if(t=="les")renderLessons(); if(t=="drill")renderDrill(); if(t=="browse")renderBrowse(); if(t=="set")renderSettings();}
+$("#tab-les").onclick=()=>setTab("les");$("#tab-drill").onclick=()=>setTab("drill");$("#tab-browse").onclick=()=>setTab("browse");$("#tab-set").onclick=()=>setTab("set");
+function pill(){$("#due-pill").textContent=`✓ ${BITES.filter(b=>L.done[b.id]).length}/${BITES.length}`;}
 
-/* ================= REVIEW ================= */
+/* ================= LESSONS (2026-12-19) =================
+   Own key "bunkei_les" — {done:{id:{at}}, flag:{id:{at}}, last:{id,step}, cfg:{furi,roma}}.
+   bunkei_v2 (the old SRS schedule) is never written by anything here: it waits, untouched,
+   in case grammar SRS comes back. The hub backs both keys up. */
+let L=(()=>{try{const r=localStorage.getItem("bunkei_les");return r?JSON.parse(r):{}}catch(e){return{}}})();
+L.done=L.done||{};L.flag=L.flag||{};L.cfg=L.cfg||{};
+function saveL(){try{localStorage.setItem("bunkei_les",JSON.stringify(L))}catch(e){canStore=false}flagSoon();}
+const biteById=id=>BITES.find(b=>b.id===id);
+const RUBY=/\{([^|}]+)\|([^}]+)\}/g;
+const kanaOf=t=>String(t).replace(RUBY,"$2"), kanjiOf=t=>String(t).replace(RUBY,"$1");
+const furiOn=()=>L.cfg.furi!==false, romaOn=()=>!!L.cfg.roma;
+const ru=t=>String(t).replace(RUBY,(m,k,r)=>furiOn()?`<ruby>${k}<rt>${r}</rt></ruby>`:k);
+const fml=f=>ru(f).replace(/【(.*?)】/g,'<span class="slot">$1</span>');
+const spk=t=>kanaOf(t).replace(/―/g,"、").replace(/[「」【】]/g,"");
+function romaWord(w){const parts=w.split("ー").map(kanaToRomaji);
+  return parts.reduce((s,p,i)=>i?s+((s.match(/[aeiou]$/)||[""])[0])+p:p,"");}
+/* beginner romaji: particle は → wa (only when it ends a word chunk), ー doubles the vowel */
+function romaLine(t){return kanaOf(t).replace(/[「」【】]/g,"").split(/(\s+|、|。|―|？|＿)/).map(ch=>{
+  if(!/[\u3040-\u30ff]/.test(ch))return ch==="。"?".":ch==="、"?",":ch==="―"?" — ":ch==="？"?"?":ch;
+  let w=ch,tail="";if(w.length>1&&/は$/.test(w)){w=w.slice(0,-1);tail=" wa";}
+  return romaWord(w)+tail;}).join("")
+  .replace(/([a-z])(desu|deshita)/g,"$1 $2").replace(/desuka/g,"desu ka").replace(/([a-z])san\b/g,"$1-san")
+  .replace(/([a-z])(ja|dewa) arimasen/g,"$1 $2 arimasen").replace(/,(\S)/g,", $1").replace(/\s+/g," ").trim();}
+const jline=(t,cls="j")=>`<div class="${cls}">${ru(t)}</div>${romaOn()?`<div class="roma">${romaLine(t)}</div>`:""}`;
+function sayB(t,rate=0.85){return speak(spk(t),true,rate);}
+function nextBite(){const l=L.last&&biteById(L.last.id);if(l&&!L.done[l.id])return l;return BITES.find(b=>!L.done[b.id])||null;}
+const LO=new Set();
+function renderLessons(){B=null;pill();const m=$("#main");const nx=nextBite();
+  const les=[...new Set(BITES.map(b=>b.l))];
+  const resuming=nx&&L.last&&L.last.id===nx.id&&L.last.step>0;
+  m.innerHTML=`<p class="hint">One grammar point per bite, about 3 minutes: read it → hear it → try it. Tap ⚑ on anything still fuzzy — it lands in マイ糸 on the hub.</p>`
+  +(nx?`<button class="resume" id="l-next">${resuming?"▶ 続ける":"▶ 次のバイト"}${ES(resuming?"pick up where you left off":"next bite")}<span class="rt">第${nx.l}課 ・ ${ru(nx.t)}</span><span class="rs">${nx.en}</span></button>`
+      :`<div class="note">🎉 全部できました — every bite so far is done. More lessons are on the way; meanwhile 型ドリル → レッスンの例文 runs them hands-free.</div>`)
+  +les.map(l=>{const bs=BITES.filter(b=>b.l===l),dn=bs.filter(b=>L.done[b.id]).length;
+    const open=LO.has(l)||(nx&&nx.l===l);
+    return `<details class="lfold" data-l="${l}" ${open?"open":""}><summary>第${l}課<span class="lc">${dn}/${bs.length} ✓</span></summary>`
+      +bs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")
+      +`</details>`;}).join("")
+  +`<div class="lchips"><button class="chip ${furiOn()?"onchip":""}" id="l-furi">ふりがな ${furiOn()?"ON":"OFF"}</button><button class="chip ${romaOn()?"onchip":""}" id="l-roma">ローマ字 ${romaOn()?"ON":"OFF"}${ES("romaji")}</button></div>`
+  +`<div class="note">第4課〜 — more lessons on the way. Until then: 一覧 has 181 sentence patterns from 初級 I/II and 中級へ行こう, 型ドリル runs them hands-free, and <a href="shiken-no-ito.html?tab=gram" style="color:var(--akane)">試験の糸 → 文法</a> has a quick reference for every lesson.</div>${storeNote()}`;
+  const n=$("#l-next");if(n)n.onclick=()=>openBite(nx.id,resuming?L.last.step:0);
+  document.querySelectorAll(".lfold").forEach(d=>d.ontoggle=()=>{const l=+d.dataset.l;d.open?LO.add(l):LO.delete(l);});
+  document.querySelectorAll(".lrow").forEach(r=>r.onclick=()=>{const id=r.dataset.b;openBite(id,L.last&&L.last.id===id&&!L.done[id]?L.last.step:0);});
+  $("#l-furi").onclick=()=>{L.cfg.furi=!furiOn();saveL();renderLessons();};
+  $("#l-roma").onclick=()=>{L.cfg.roma=!romaOn();saveL();renderLessons();};}
+
+/* ---- one bite: 0 explain ・ 1 examples ・ 2… tasks ・ last = done ---- */
+let B=null;
+function openBite(id,step){const b=biteById(id);if(!b){setTab("les");return;}
+  ["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x=="les"));
+  drilling=false;try{speechSynthesis.cancel()}catch(e){}
+  B={b,step:Math.min(step||0,b.q.length+2),first:0,miss:0,st:{},ok:false};enterStep();}
+function enterStep(){const b=B.b;B.st={};B.ok=false;
+  const t=b.q[B.step-2];
+  if(t&&t.k==="build"){const n=t.tiles.length;let o=[...Array(n).keys()];
+    for(let k=0;k<8&&(n>1&&o.every((v,i)=>v===i)||k===0);k++)o=o.sort(()=>Math.random()-.5);
+    B.st.order=o;B.st.placed=[];}
+  if(B.step<b.q.length+2){L.last={id:b.id,step:B.step};try{localStorage.setItem("bunkei_les",JSON.stringify(L))}catch(e){}}
+  bitePaint();try{window.scrollTo(0,0)}catch(e){}}
+function taskHTML(t){const s=B.st;
+  if(t.k==="pick"){const ans=s.p!==undefined;
+    const q=ru(t.s).replace("＿",`<span class="blank">${ans?ru(t.o[t.a]):"　"}</span>`);
+    return `<div class="task"><div class="tk">えらぶ${ES("choose")}</div><div class="tq">${q}</div>${romaOn()?`<div class="roma">${romaLine(t.s)}</div>`:""}
+      <div class="opts">${t.o.map((o,i)=>`<button class="opt ${ans&&i===t.a?"ok":ans&&i===s.p?"bad":""}" data-o="${i}">${ru(o)}${romaOn()&&/[\u3040-\u30ff]/.test(o)&&o.length<12?`<span class="roma"> ${romaLine(o)}</span>`:""}</button>`).join("")}</div>
+      ${ans?`<div class="why2">${s.p===t.a?"⭕ ":"❌ "}${ru(t.why)}</div>`:""}</div>`;}
+  if(t.k==="build"){const placed=s.placed,pool=s.order.filter(i=>!placed.includes(i));
+    const msg=s.res==="ok"?`<div class="why2">⭕ ${ru(t.tiles.join(" "))}</div>`
+      :s.res==="bad"?`<div class="why2">おしい！ Not quite — tap a tile in the box to send it back, or <button class="linkb" id="b-show">答えを見る see the answer</button></div>`
+      :s.res==="shown"?`<div class="why2">👀 ${t.en}</div>`:"";
+    return `<div class="task"><div class="tk">ならべる${ES("build the sentence")}</div><div class="ten">${t.en}</div>
+      <div class="ans ${s.res==="ok"||s.res==="shown"?"ok":s.res==="bad"?"bad":""}" id="ans">${placed.map((i,p)=>`<button class="tile" data-a="${p}">${ru(t.tiles[i])}</button>`).join("")||'<span class="hint">tap the tiles in order ↓</span>'}</div>
+      ${romaOn()&&(s.res==="ok"||s.res==="shown")?`<div class="roma">${romaLine(t.tiles.join(" "))}</div>`:""}
+      <div class="tiles">${pool.map(i=>`<button class="tile" data-p="${i}">${ru(t.tiles[i])}</button>`).join("")}</div>${msg}</div>`;}
+  /* say */
+  return `<div class="task"><div class="tk">いってみる${ES("say it")}</div><div class="ten">${t.en}</div>
+    ${s.shown?`<div class="bex" data-sayq="1" style="margin-top:14px"><button class="play">▶</button><div>${jline(t.ja)}</div></div>`
+      :`<p class="hint" style="margin-top:10px">Say it out loud in Japanese first — even a guess. Then check.</p><button class="reveal-btn" id="b-reveal">答えを見る${ES("check")}</button>`}</div>`;}
+function bitePaint(){const b=B.b,m=$("#main"),nq=b.q.length,tot=nq+3,st=B.step,fl=!!L.flag[b.id];
+  const ng=b.q.filter(t=>t.k!=="say").length;
+  let h=`<div class="bhead"><button id="b-back">← レッスン${ES("lessons")}</button><span class="hint">第${b.l}課 ・ ${Math.min(st+1,tot)}/${tot}</span><button id="b-flag" class="fl ${fl?"on":""}" title="flag it — it shows up in マイ糸">⚑${fl?ES("flagged"):""}</button></div>
+    <div class="bprog">${Array.from({length:tot},(_,i)=>`<i class="${i<st?"d":i===st?"c":""}"></i>`).join("")}</div>`;
+  let nav="";
+  if(st===0){h+=`<div class="btitle">${ru(b.t)}</div><div class="bgist">${b.en}</div><div class="bwhy">${b.why.map(w=>`<p>${ru(w)}</p>`).join("")}</div><div class="formula">${fml(b.f)}</div>`;
+    nav=`<button class="go" id="b-go">例文を聞く →${ES("hear it")}</button>`;}
+  else if(st===1){h+=`<div class="sec">例文${ES("examples — tap to hear")}</div>`+b.ex.map((e,i)=>`<div class="bex" data-say="${i}"><button class="play">▶</button><div>${jline(e[0])}<div class="e">${e[1]}</div></div></div>`).join("");
+    nav=`<button class="go" id="b-go">やってみる →${ES("try it — "+nq+" quick ones")}</button>`;}
+  else if(st<nq+2){h+=taskHTML(b.q[st-2]);
+    nav=B.ok?`<button class="go" id="b-go">次へ →${ES("next")}</button>`:`<button class="go skip" id="b-go">とばす →${ES("skip")}</button>`;}
+  else{const nb=BITES[BITES.indexOf(b)+1];
+    h+=`<div class="done" style="margin-top:34px">できた！<small>${ru(b.t)}<br>${B.first}/${ng} right first time</small></div>
+      ${B.miss>=2?`<div class="note" style="border-color:var(--akane)">A couple slipped — ⚑ keeps this one in マイ糸 so you can come back to it.</div>`:""}
+      <div class="bnav"><button class="go ok2" id="b-got">✓ わかった${ES("got it")}</button><button class="go ${B.miss>=2?"":"skip"}" id="b-fuzzy">⚑ まだ難しい${ES("still fuzzy")}</button></div>
+      <p class="hint" style="text-align:center;margin-top:10px">${nb?`Next: 第${nb.l}課 ・ ${ru(nb.t)}`:"That's the last bite for now."}</p>`;}
+  if(nav)h+=`<div class="bnav">${st>0?`<button id="b-prev" aria-label="back">‹</button>`:""}${nav}</div>`;
+  m.innerHTML=h;
+  $("#b-back").onclick=()=>setTab("les");
+  $("#b-flag").onclick=()=>{if(L.flag[b.id])delete L.flag[b.id];else L.flag[b.id]={at:now()};saveL();bitePaint();};
+  const go=$("#b-go");if(go)go.onclick=()=>{B.step++;enterStep();};
+  const pv=$("#b-prev");if(pv)pv.onclick=()=>{B.step--;enterStep();};
+  document.querySelectorAll("[data-say]").forEach(d=>d.onclick=()=>sayB(b.ex[+d.dataset.say][0]));
+  const t=b.q[st-2];
+  document.querySelectorAll("[data-sayq]").forEach(d=>d.onclick=()=>sayB(t.ja));
+  document.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(B.st.p!==undefined)return;const i=+o.dataset.o;B.st.p=i;B.ok=true;
+    if(i===t.a){B.first++;if(!/[A-Za-z]/.test(t.s))sayB(t.s.replace("＿",t.o[t.a]));}else B.miss++;bitePaint();});
+  document.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{const s=B.st;if(s.res==="ok"||s.res==="shown")return;
+    s.placed.push(+x.dataset.p);s.res=undefined;
+    if(s.placed.length===t.tiles.length){if(s.placed.every((v,i)=>t.tiles[v]===t.tiles[i])){s.res="ok";B.ok=true;if(!s.wrong)B.first++;sayB(t.tiles.join(" "));}
+      else{s.res="bad";if(!s.wrong){s.wrong=true;B.miss++;}}}
+    bitePaint();});
+  document.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{const s=B.st;if(s.res==="ok"||s.res==="shown")return;s.placed.splice(+x.dataset.a,1);s.res=undefined;bitePaint();});
+  const sh=$("#b-show");if(sh)sh.onclick=()=>{B.st.placed=t.tiles.map((_,i)=>i);B.st.res="shown";B.ok=true;sayB(t.tiles.join(" "));bitePaint();};
+  const rv=$("#b-reveal");if(rv)rv.onclick=()=>{B.st.shown=true;B.ok=true;sayB(t.ja);bitePaint();};
+  const fin=fz=>{L.done[b.id]={at:now()};if(fz)L.flag[b.id]={at:now()};L.last=null;saveL();
+    const nb=BITES[BITES.indexOf(b)+1];if(nb)openBite(nb.id,0);else setTab("les");};
+  const gt=$("#b-got");if(gt)gt.onclick=()=>fin(false);
+  const fz=$("#b-fuzzy");if(fz)fz.onclick=()=>fin(true);
+  pill();}
+
+/* マイ糸 on the hub reads this snapshot — not progress, rebuilt from L.flag every time */
+let flagT=0;function flagSoon(){clearTimeout(flagT);flagT=setTimeout(syncFlags,300);}
+function syncFlags(){try{const items=Object.keys(L.flag).map(id=>{const b=biteById(id);if(!b)return null;
+    const strip=t=>kanjiOf(t).replace(/<[^>]+>/g,"");
+    return {id:"bunkei:"+id,a:"bunkei",k:"bite",t:strip(b.t),r:"",m:b.en,n:strip(b.f)+"\n"+strip(b.why[0]),
+      x:strip(b.ex[0][0]),xk:kanaOf(b.ex[0][0]),xe:b.ex[0][1],l:"第"+b.l+"課",u:"bunkei-no-ito.html?b="+id,at:(L.flag[id]&&L.flag[id].at)||0,src:["bunkei_les","flag",id]};}).filter(Boolean);
+  localStorage.setItem("itoF_bunkei",JSON.stringify(items));}catch(e){}}
+
+/* hands-free: the lesson examples, English → gap → Japanese twice */
+async function lesDrill(mult){
+  let bs=BITES.filter(b=>L.done[b.id]);if(!bs.length)bs=BITES.filter(b=>b.l===1);
+  let pool=[];bs.forEach(b=>{b.ex.forEach(e=>pool.push({en:e[1],ja:e[0]}));b.q.filter(t=>t.k==="say").forEach(t=>pool.push({en:t.en,ja:t.ja}));});
+  pool=pool.sort(()=>Math.random()-.5).slice(0,16);
+  for(const c of pool){if(!drilling)break;
+    const en=c.en.replace(/\s*\(.*?\)/g,"");
+    $("#d-en").innerHTML='<span class="pulse"></span>'+en;$("#d-ja").innerHTML="";$("#d-ja").className="drill-ja";
+    await speak(en,false);if(!drilling)break;
+    await sleep((2200+spk(c.ja).length*130)*mult);if(!drilling)break;
+    $("#d-ja").innerHTML=ru(c.ja)+(romaOn()?`<div class="roma">${romaLine(c.ja)}</div>`:"");$("#d-ja").classList.add("spoken");
+    await sayB(c.ja,0.78);if(!drilling)break;await sleep(700);if(!drilling)break;
+    await sayB(c.ja,0.95);await sleep(1500);}
+  drilling=false;$("#d-en").textContent="おしまい — session complete.";$("#d-ja").innerHTML="";}
+
+/* ================= REVIEW (old SRS — no tab since 2026-12-19; kept for a possible grammar-SRS return) ================= */
 let q=[],qi=0;
 function buildQueue(){q=dueIds();const nleft=Math.max(0,S.cfg.newPerDay-S.newToday);
   q=q.concat(newIds().slice(0,nleft));qi=0;}
@@ -524,9 +953,9 @@ function buildSrsPlaylist(n){
 }
 function renderDrill(){pill();const tags=[...new Set(DECK.filter(shown).map(c=>c.t))];const m=$("#main");
   m.innerHTML=`
-  <p class="hint">Hands-free, matched to your SRS: 🌱 young threads come up often with the full slow-then-fast treatment; 🌿 growing ones lighter; 🌳 well-known ones appear rarely — and only re-threaded, at speed. New material joins only when your learned pool runs low. Tag modes cram everything in that tag instead.</p>
+  <p class="hint">Hands-free: hear the English, say it in Japanese in the gap, then hear it twice. <b>レッスンの例文</b> uses the bites you've finished; the pattern tags run the full 181-pattern deck (with a slot swap each round).</p>
   <div class="controls">
-    <select id="d-tag"><option value="srs">SRS進度に合わせる ★${OE("follow my SRS")}</option><option value="*">期限が来た糸${OE("only what's due")}</option>${tags.map(t=>`<option value="${t}">${t}${OE(TAGEN[t]||"")}</option>`).join("")}</select>
+    <select id="d-tag"><option value="les">レッスンの例文 ★${OE("my lesson sentences")}</option>${Object.keys(S.cards).length?`<option value="srs">SRS進度に合わせる${OE("follow my old SRS")}</option>`:""}${tags.map(t=>`<option value="${t}">${t}${OE(TAGEN[t]||"")}</option>`).join("")}</select>
     <select id="d-gap"><option value="1">standard gaps</option><option value="1.4">longer gaps</option><option value="0.75">tight gaps</option></select>
     <button class="go" id="d-go">▶ スタート${ES("start")}</button><button id="d-stop">■ 停止${ES("stop")}</button>
   </div>
@@ -543,6 +972,7 @@ async function sayJa(ja,twice){
 async function startDrill(){
   if(drilling)return;drilling=true;unlock();
   const mode=$("#d-tag").value,mult=parseFloat($("#d-gap").value);
+  if(mode=="les"){await lesDrill(mult);return;}
   let rounds;
   if(mode=="srs"){const b=buildSrsPlaylist(16);rounds=b.list.map(c=>({c,m:stateOf(c.id)?maturity(stateOf(c.id)):0}));
     if(b.padded)($("#d-en").textContent=`（学習中の糸が少ないので、新しい糸を${b.padded}本足しました）${enOn()?` — only a few patterns started yet, so ${b.padded} new ones were added`:""}`),await sleep(1800);}
@@ -578,25 +1008,27 @@ async function startDrill(){
   drilling=false;$("#d-en").textContent="おしまい — session complete.";$("#d-ja").innerHTML="";}
 
 /* ================= BROWSE + progress backup ================= */
-function renderBrowse(){pill();const m=$("#main");const tags=[...new Set(DECK.map(c=>c.t))];
-  m.innerHTML=tags.map(t=>`<div class="sec">${t}${ES(TAGEN[t]||"")}</div>`+DECK.filter(c=>c.t==t).map(c=>{
-    const st=stateOf(c.id);const meta=st?`次: ${st.iv<1?"今日":Math.round(st.iv)+"日後"}${ES(st.iv<1?"next: today":"next: in "+Math.round(st.iv)+"d")}`:"未習"+ES("not started");
-    return `<div class="brow" data-id="${c.id}"><span class="jj">${slotHTML(c.ja)}</span><span class="meta">${meta}</span></div>`;}).join("")).join("")
-  +`<div class="note">タップで音声再生 (tap a row to hear it) ・ Progress: ${Object.keys(S.cards).length}/${DECK.length} threads picked up.</div>${storeNote()}`;
-  document.querySelectorAll(".brow").forEach(b=>b.onclick=()=>speak(plain(byId(b.dataset.id).ja)));}
+function renderBrowse(q){pill();const m=$("#main");
+  m.innerHTML=`<input id="bq" class="bsearch" type="search" placeholder="Search patterns — 日本語, kana, romaji or English" value="${(q||"").replace(/"/g,"&quot;")}"><div id="blist"></div>${storeNote()}`;
+  $("#bq").oninput=e=>paintBrowse(e.target.value.trim());paintBrowse((q||"").trim());}
+function paintBrowse(q){const M=makeQ(q);const box=$("#blist");
+  const bs=BITES.filter(b=>!M||M([kanjiOf(b.t),kanjiOf(b.f)].concat(b.ex.map(e=>kanjiOf(e[0]))),[kanaOf(b.t)].concat(b.ex.map(e=>kanaOf(e[0]))),[b.en].concat(b.ex.map(e=>e[1]),b.why)));
+  const cards=DECK.filter(c=>shown(c)&&(!M||M([plain(c.ja),c.t],[plain(c.ja)],[c.en.replace(/\*/g,""),TAGEN[c.t]||""].concat(c.sw.map(x=>x[1])))));
+  const tags=[...new Set(cards.map(c=>c.t))];
+  box.innerHTML=(bs.length?`<div class="sec">レッスン${ES("lessons — tap to open")}</div>`+bs.map(b=>`<div class="brow" data-b="${b.id}"><span class="jj">${ru(b.t)}</span><span class="meta">第${b.l}課 ${L.done[b.id]?"✓":""}</span></div>`).join(""):"")
+    +tags.map(t=>`<div class="sec">${t}${ES(TAGEN[t]||"")}</div>`+cards.filter(c=>c.t==t).map(c=>`<div class="brow" data-id="${c.id}"><span class="jj">${slotHTML(c.ja)}<small style="display:block;font-family:'Noto Sans JP';font-size:12px;color:var(--dim)">${enHTML(c.en)}</small></span><span class="meta">▶</span></div>`).join("")).join("")
+    +(q&&!bs.length&&!cards.length?`<div class="note">Nothing matches “${q.replace(/</g,"&lt;")}”.</div>`:"")
+    +`<div class="note">${q?`🔎 ${bs.length+cards.length} found`:`Tap a pattern to hear it ・ ${DECK.length} patterns`}${S.cfg.iko===false?" ・ 中級へ行こう hidden (設定)":""}</div>`;
+  box.querySelectorAll(".brow[data-id]").forEach(b=>b.onclick=()=>speak(plain(byId(b.dataset.id).ja)));
+  box.querySelectorAll(".brow[data-b]").forEach(b=>b.onclick=()=>openBite(b.dataset.b,0));}
 
 /* ================= SETTINGS ================= */
 function renderSettings(){pill();const m=$("#main");
   m.innerHTML=`
-    <div class="sec">学習設定 STUDY SETTINGS</div>
-    <div class="controls">
-      <label style="align-self:center;font-size:13px;color:var(--dim)">新規カード／日${ES("new cards per day")}</label>
-      <select id="n-per">${[0,1,2,3,5,8,12,20,35,50].map(n=>`<option value="${n}" ${S.cfg.newPerDay==n?"selected":""}>${n}${n==0?" (復習のみ)"+OE("reviews only"):n>=20?" (catch-up)":""}</option>`).join("")}</select>
-    </div>
-    <div class="controls"><button id="s-iko" class="${S.cfg.iko!==false?"go":""}">中級へ行こう ${S.cfg.iko!==false?"ON":"OFF"}${E(S.cfg.iko!==false?"45 bridge-textbook cards are in the deck":"hidden — their progress is kept")}</button></div>
-    <div class="note">3／day is the sustainable pace. The catch-up values (20+) are for rebuilding after a reset: crank it up, blitz 「🌳 知ってる」 through familiar threads (those don't use up the daily allowance), then switch back down. Changes apply immediately.</div>
-    <div class="sec">試験が近いとき CRAMMING</div>
-    <div class="note">Don't raise 新規カード／日 to cram for a test — it distorts the schedule for weeks afterwards. Use <a href="shiken-no-ito.html" style="color:var(--akane)">試験の糸</a> instead: unscheduled flashcards for words, grammar points and every Minna verb in every form, filterable by 課 or JLPT level. It keeps its own storage and never touches the progress you've built here.</div>
+    <div class="sec">レッスン LESSONS</div>
+    <div class="controls"><button id="s-furi" class="${furiOn()?"go":""}">ふりがな${E(furiOn()?"readings over kanji: on":"readings over kanji: off")}</button><button id="s-roma" class="${romaOn()?"go":""}">ローマ字${E(romaOn()?"romaji lines: on":"romaji lines: off")}</button></div>
+    <div class="controls"><button id="s-iko" class="${S.cfg.iko!==false?"go":""}">中級へ行こう ${S.cfg.iko!==false?"ON":"OFF"}${E(S.cfg.iko!==false?"45 bridge-textbook patterns in 一覧 and 型ドリル":"hidden from 一覧 and 型ドリル")}</button></div>
+    ${Object.keys(S.cards).length?`<div class="note">💤 <b>Old SRS schedule:</b> 今日の復習 is retired in favour of lessons. Your ${Object.keys(S.cards).length} threads' schedule is kept as-is in this browser (and in hub backups) — nothing was deleted, and 型ドリル can still follow it.</div>`:""}
     <div class="sec">音声設定 VOICE SETTINGS</div>
     ${noJa?jaWarnHTML():""}
     <div class="controls">
@@ -621,7 +1053,8 @@ function renderSettings(){pill();const m=$("#main");
       <span style="color:var(--dim)">Why: progress saves automatically in each browser, per device. It survives app updates by itself — this copy/paste is for switching devices, and as a backup habit.</span>
     </div>
     ${storeNote()}`;
-  $("#n-per").onchange=e=>{S.cfg.newPerDay=+e.target.value;save();pill();};
+  $("#s-furi").onclick=()=>{L.cfg.furi=!furiOn();saveL();renderSettings();};
+  $("#s-roma").onclick=()=>{L.cfg.roma=!romaOn();saveL();renderSettings();};
   $("#v-ja").onchange=e=>{S.cfg.jvURI=e.target.value;save();pickVoices();};
   $("#v-en").onchange=e=>{S.cfg.evURI=e.target.value;save();pickVoices();};
   $("#v-jtest").onclick=()=>speak("こんにちは。文型の糸へようこそ。",true);
@@ -632,9 +1065,9 @@ function renderSettings(){pill();const m=$("#main");
   $("#v-diag").onclick=()=>{const x=$("#v-diagbox");x.innerHTML=x.innerHTML?"":ttsDiagHTML();};
   $("#s-en").onclick=()=>{S.cfg.en=!enOn();save();paintEn();renderSettings();};
   $("#b-help").onclick=()=>{const h=$("#help-box");h.style.display=h.style.display=="none"?"block":"none";};
-  $("#b-exp").onclick=async()=>{const t=JSON.stringify(S);S.lastBackup=now();save();try{await navigator.clipboard.writeText(t);alert("コピーしました！ Saved to clipboard.")}catch(e){prompt("Copy this:",t)}};
+  $("#b-exp").onclick=async()=>{const t=JSON.stringify(Object.assign({},S,{les:L}));S.lastBackup=now();save();try{await navigator.clipboard.writeText(t);alert("コピーしました！ Saved to clipboard.")}catch(e){prompt("Copy this:",t)}};
   $("#b-imp").onclick=()=>{const t=prompt("Paste your saved progress:");if(!t)return;
-    try{const parsed=JSON.parse(t);if(parsed&&parsed.cards){S=parsed;save();alert("復元しました！ Restored.");renderSettings();}else alert("形式が違うみたいです。")}catch(e){alert("読み込めませんでした。")}};}
+    try{const parsed=JSON.parse(t);if(parsed&&parsed.cards){if(parsed.les&&typeof parsed.les==="object"){const pl=parsed.les;L.done=Object.assign({},pl.done||{},L.done);L.flag=Object.assign({},pl.flag||{},L.flag);saveL();}delete parsed.les;S=parsed;S.cfg=S.cfg||{};save();alert("復元しました！ Restored.");renderSettings();}else alert("形式が違うみたいです。")}catch(e){alert("読み込めませんでした。")}};}
 
 function storeNote(){return canStore?"":`<div class="note">⚠ This preview can't save progress. Download the file and open it in Documents / host it — then your schedule persists.</div>`}
 function backupNote(){
@@ -645,9 +1078,15 @@ function backupNote(){
 
 /* one deliberate window property, for debugging and for the 糸。 hub's
    backup screen to sanity-check against. Nothing reads it at runtime. */
-window.__bunkei = { DECK, get S(){ return S; }, stateOf, dueIds, maturity };
+window.__bunkei = { DECK, BITES, get S(){ return S; }, get L(){ return L; }, stateOf, dueIds, maturity, openBite, romaLine };
 paintEn();
-setTab("rev");
+/* deep links (2026-12-19): ?b=<bite id> opens a lesson bite (マイ糸 "open"), ?q=… opens 一覧 searched (hub search) */
+(function(){let P;try{P=new URLSearchParams(location.search)}catch(e){P=null}
+  const b=P&&P.get("b"),q=P&&P.get("q");
+  if(b&&biteById(b))openBite(b,0);
+  else if(q){["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x=="browse"));renderBrowse(q);}
+  else setTab("les");})();
+setTimeout(syncFlags,400);
 })();
 </script>
 <script>
@@ -658,7 +1097,7 @@ setTab("rev");
    dies on "already been declared". Own sessionStorage key so a version string
    set by a sibling app can never mask an update here.
    Same origin either way, so localStorage/SRS progress is untouched. */
-(function(){var APPV="2026.12.03-1";
+(function(){var APPV="2026.12.19-1";
 try{if(sessionStorage.getItem("itoUpdBunkei")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

@@ -227,7 +227,7 @@ body.flash-open #itoHome{display:none}
   </div>
   <div class="searchrow">
     <button class="btn hidden" id="backBtn" title="Back one step">←</button>
-    <input id="search" type="search" placeholder="Search kanji, reading, meaning, L11-12, N3…" autocomplete="off">
+    <input id="search" type="search" placeholder="Search kanji, kana, romaji, meaning, L11-12, N3…" autocomplete="off">
     <button class="btn" id="faceBtn" title="書体を変える — change the Japanese typeface"><span class="fchar">あ</span><span class="fname">明朝</span></button>
     <button class="btn" id="allBtn">All</button>
   </div>
@@ -3056,6 +3056,53 @@ function listWords(parent, idxs, title){
   }
 }
 
+/* ---- 検索 helpers (2026-12-19, same block in shiken / goi / kanji-web / index) ----
+   Search accepts kanji, kana, English or romaji. Kana fields are folded to hiragana; a romaji query (3+ letters)
+   is matched against the romaji of the kana fields, loosely (ou/oo → o, uu → u, long-vowel marks and
+   apostrophes ignored), so "tokyo", "toukyou" and "toukyō" all find とうきょう. */
+const toHira = t => String(t||"").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const KR = {"きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho",
+  "にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+  "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo",
+  "びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","しぇ":"she","ちぇ":"che","じぇ":"je",
+  "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","うぃ":"wi","うぇ":"we","うぉ":"wo","ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo",
+  "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+  "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+  "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","ゐ":"i","ゑ":"e","を":"o","ん":"n",
+  "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+  "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ゔ":"vu",
+  "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","ゎ":"wa"};
+function kanaToRomaji(t){
+  const h = toHira(t); let out = "", i = 0;
+  while(i < h.length){
+    const two = h.substr(i, 2), one = h[i];
+    if(one === "っ"){ const nx = KR[h.substr(i+1, 2)] || KR[h[i+1]] || ""; out += nx ? (nx[0] === "c" ? "t" : nx[0]) : ""; i++; continue; }
+    if(one === "ー"){ i++; continue; }
+    if(KR[two]){ out += KR[two]; i += 2; continue; }
+    if(KR[one]){ out += KR[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+const looseR = r => String(r).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z]/g, "").replace(/nn(?=[^aeiouy]|$)/g, "n").replace(/(ou|oo)/g, "o").replace(/uu/g, "u").replace(/aa/g, "a");
+const ROMA_CACHE = new Map();
+const romaOf = t => { let r = ROMA_CACHE.get(t); if(r === undefined){ r = looseR(kanaToRomaji(t)); ROMA_CACHE.set(t, r); } return r; };
+/* one query → a matcher. jp = Japanese fields (kanji or kana), kana = fields to compare as romaji, en = English. */
+function makeQ(raw){
+  const q = String(raw||"").trim(); if(!q) return null;
+  const low = q.toLowerCase(), hq = toHira(q), isLatin = /^[a-zA-Z\s'’\-āīūēō]+$/.test(q), lq = looseR(q);
+  return (jp, kana, en) => {
+    for(const f of jp||[]) if(f && (String(f).includes(q) || toHira(f).includes(hq))) return true;
+    for(const f of en||[]) if(f && String(f).toLowerCase().includes(low)) return true;
+    if(isLatin && lq.length >= 3){
+      /* dictionary form typed, ます form stored: "kaburu" / "taberu" also try the stem (kabur…, tabe…) */
+      const alts = [lq]; if(/u$/.test(lq) && lq.length >= 4) alts.push(lq.slice(0, -1)); if(/ru$/.test(lq) && lq.length >= 5) alts.push(lq.slice(0, -2));
+      for(const f of kana||[]) if(f){ const r = romaOf(f); if(alts.some(a => r.includes(a))) return true; } }
+    return false;
+  };
+}
+
 function renderIndex(query=""){
   $("indexView").classList.remove("hidden");
   $("focusView").classList.add("hidden");
@@ -3086,14 +3133,14 @@ function renderIndex(query=""){
     listWords(hits, idxs, `JLPT ${name} · ${idxs.length} words`);
     any = ks.length||idxs.length;
   } else if(q){
-    const kset=new Set();
+    const kset=new Set(), M=makeQ(raw);   /* 2026-12-19: romaji works too ("taberu", "kaburu", "toukyou") */
     kanjiList.forEach(k=>{
       const me=KANJI[k];
-      if(k===raw || me.r.toLowerCase().includes(q) || me.m.toLowerCase().includes(q)) kset.add(k);
+      if(k===raw || M([me.r],[me.r],[me.m])) kset.add(k);
     });
     const widx=[];
     WORDS.forEach((wd,i)=>{
-      if(wd.w.includes(raw) || wd.r.includes(q) || wd.m.toLowerCase().includes(q)){
+      if(M([wd.w, wd.r],[wd.r],[wd.m])){
         widx.push(i);
         [...wd.w].forEach(c=>{ if(isKanji(c)) kset.add(c); });
       }
@@ -3453,7 +3500,9 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>drawThr
 
 window.__kanji = { KANJI, WORDS, KANJI_RAW };   /* debug handle only */
 rebuild();
-renderIndex();
+/* deep link (2026-12-19, the 糸。 hub's search): ?q=… opens already searched */
+let QQ=""; try{ QQ=(new URLSearchParams(location.search).get("q")||"").trim(); }catch(e){}
+if(QQ){ $("search").value=QQ; renderIndex(QQ); } else renderIndex();
 })();
 </script>
 <script>
@@ -3461,7 +3510,7 @@ renderIndex();
    copy (cache-bypassed); if the server's APPV differs, load the fresh copy.
    We navigate rather than document.write(); own sessionStorage key so a sibling
    app's version string can't mask an update here. Bump APPV each release. */
-(function(){var APPV="2026.11.29-2";
+(function(){var APPV="2026.12.19-1";
 try{if(sessionStorage.getItem("itoUpdKanji")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

@@ -35,6 +35,32 @@ button:active{border-color:var(--akane)}
 .stat b{color:var(--thread);font-family:'Shippori Mincho B1',serif;font-size:15px}
 footer{margin-top:38px;color:var(--line);font-size:11px;letter-spacing:.22em}
 ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
+/* top row (2026-12-19): 🔰 guide + 🧵 マイ糸 side by side; each opens its panel underneath */
+.toprow{display:flex;gap:8px;align-items:stretch}
+.toprow #newbie{flex:1;text-align:left;border-radius:10px}
+.myb{border-radius:10px;border-color:var(--akane);color:var(--thread);background:#2a1f22;white-space:nowrap;padding:9px 12px}
+.myb b{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--akane);color:var(--ink);font-size:11px;font-weight:700}
+.myb.on,#newbie.on{border-color:var(--akane)}
+.qbox{width:100%;margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:14px;padding:10px 12px;border-radius:10px}
+.qbox::placeholder{color:#8b95a5}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jump a{font-size:12px;text-decoration:none;color:var(--thread);border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 11px}
+#mybox{margin-top:12px}
+.myi{border-top:1px dashed #2a3342;padding:10px 2px;cursor:pointer}
+.myi .mt{font-family:'Shippori Mincho B1',serif;font-size:17px;line-height:1.5}
+.myi .mr{font-size:12px;color:var(--dim)}
+.myi .mm{font-size:13px;color:#c4c9d2;line-height:1.6;margin-top:2px}
+.myi .mk{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--ai);margin-right:6px;font-family:'Noto Sans JP',sans-serif;vertical-align:middle}
+.myi .mx{display:none;margin-top:8px;font-size:13px;line-height:1.75;color:var(--thread)}
+.myi.open .mx{display:block}
+.myi .mx .xj{font-family:'Shippori Mincho B1',serif;font-size:15px}
+.myi .mx .xe{color:var(--dim);font-size:12px}
+.myi .mx .acts{display:flex;gap:8px;margin-top:8px}
+.myi .mx a,.myi .mx button{font-size:12px;text-decoration:none;color:var(--thread);border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 11px;font-family:inherit}
+.chip2{font-size:12px;padding:6px 11px;border-radius:999px}
+.chip2.on{border-color:var(--akane);color:var(--akane)}
+#rv{position:fixed;inset:0;background:rgba(10,13,19,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9}
+#rv .card{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;min-height:260px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -44,26 +70,42 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 
 <div class="wrap">
 <div class="bx" style="margin-bottom:13px">
-  <button id="newbie" style="width:100%;text-align:left;border-radius:10px">🔰 はじめての方へ — new here? where to start</button>
+  <div class="toprow">
+    <button id="newbie">🔰 はじめての方へ <span style="color:var(--dim);font-size:11px">new here?</span></button>
+    <button id="myito" class="myb">🧵 マイ糸<b id="mycount">0</b></button>
+  </div>
   <div class="note" id="newbox" style="display:none;margin-top:10px">
     Everything follows the <b>Minna no Nihongo</b> textbook lesson by lesson (初級 = beginner, L1–50), then <b>中級へ行こう</b>.<br>
-    1. <b>語彙の糸 words</b> — open 一覧, pick the lesson you're on, tap ＋ and 追加. Review every day.<br>
-    2. <b>文型の糸 patterns</b> — a few sentence patterns a day. Say each one out loud before you reveal it.<br>
+    1. <b>文型の糸 lessons</b> — brand new? Start here. Short lessons from 第1課: a tiny explanation, examples you can hear, then practice right away.<br>
+    2. <b>語彙の糸 words</b> — open 一覧, pick the lesson you're on, tap ＋ and 追加. Review every day.<br>
     3. <b>読解の糸 reading</b> — set the slider to your lesson; every story stays inside what you've learned.<br>
     4. <b>試験の糸 cram</b> — the week before a test. No schedule, nothing to fall behind on.<br>
     5. <b>漢字の糸 kanji</b> — look up any kanji or word and see what it connects to.<br><br>
     <b>Finished Minna 初級?</b> Every app carries on with <b>中級へ行こう</b> (the bridge textbook many classes use next, lessons 1–10) — look for the 行こう chips and levels. After that come JLPT-based 中級 tiers.<br><br>
     The small grey English under the buttons can be switched off in each app's 設定 (settings) → 英語ラベル once you don't need it.
-    🔊 No sound on an iPhone? Check Silent Mode first, then 設定 → 🩺 チェック in any app.
+    🔊 No sound on an iPhone? Check Silent Mode first, then 設定 → 🩺 チェック in any app.<br><br>
+    <b>🧵 マイ糸</b> (the button next to this one) collects everything you ★ or ⚑ in any app — the grammar, words and sentences you keep forgetting — in one searchable list.
   </div>
+  <div id="mybox" style="display:none">
+    <div class="chips" id="mykinds"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input type="search" id="myq" class="qbox" style="margin-top:0;flex:1" placeholder="マイ糸を検索 search your list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      <select id="mysort" style="background:var(--card2);border:1px solid var(--line);color:var(--thread);border-radius:10px;font-family:inherit;font-size:12px;padding:0 8px">
+        <option value="new">新しい順 newest</option><option value="les">課順 by lesson</option><option value="kind">種類 by type</option></select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button id="myrv" class="chip2">🔀 ふりかえり — quiz me on these</button></div>
+    <div id="mylist" style="margin-top:6px"></div>
+  </div>
+  <input type="search" id="hubq" class="qbox" placeholder="🔎 さがす — search words, grammar, your stars (kana・漢字・romaji・English)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <div id="hubres"></div>
 </div>
 <a class="app" href="kanji-web.html">
   <div class="jj">漢字<b>の</b>糸</div>
   <div class="dd">2,001 kanji ・ 7,405 words ・ Minna 初級 I &amp; II, 中級へ行こう and JLPT N5–N1. Look up, filter by textbook lesson or JLPT level, follow the threads.</div>
 </a>
 <a class="app" href="bunkei-no-ito.html">
-  <div class="jj">文型<b>の</b>糸</div>
-  <div class="dd">Anchor-sentence SRS ・ 181 sentence patterns from Minna 初級 through 中級へ行こう, plus everyday set phrases ・ re-thread the slot ・ hands-free 型ドリル with gaps for speaking.</div>
+  <div class="jj">文型<b>の</b>糸 <span style="font-size:13px;color:var(--akane);font-family:'Noto Sans JP',sans-serif">レッスン</span></div>
+  <div class="dd">Grammar from zero, one bite at a time: read the point → hear it → try it (choose, build, say) — 第1–3課 so far, more coming ・ 181 sentence patterns from Minna 初級 through 中級へ行こう in 一覧 ・ hands-free 型ドリル with gaps for speaking.</div>
 </a>
 <a class="app" href="goi-no-ito.html">
   <div class="jj">語彙<b>の</b>糸</div>
@@ -116,6 +158,8 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
 </div>
 
 <footer>糸。 ・ THREADS OF 日本語</footer>
+<div id="rv"><div class="card" id="rvcard"></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><button id="rvnext">つぎ →<span style="color:var(--dim);font-size:11px"> next</span></button><button id="rvx">おわり<span style="color:var(--dim);font-size:11px"> done</span></button></div></div>
 
 <script>
 /* Every app on this origin shares one localStorage, so the hub can back all of
@@ -124,7 +168,8 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    Wrapped in an IIFE and declaring nothing globally — see the updater note. */
 (function(){
   var KEYS = [
-    { k:"bunkei_v2", app:"文型の糸", count:function(o){ return o && o.cards ? Object.keys(o.cards).length : 0; }, unit:"threads" },
+    { k:"bunkei_les", app:"文型の糸", count:function(o){ return o && o.done ? Object.keys(o.done).length : 0; }, unit:"lesson bites ✓" },
+    { k:"bunkei_v2", app:"文型の糸 (old SRS, paused)", count:function(o){ return o && o.cards ? Object.keys(o.cards).length : 0; }, unit:"threads" },
     { k:"goi_v1",    app:"語彙の糸", count:function(o){ return o && o.cards ? Object.keys(o.cards).filter(function(k){ return !/e$/.test(k); }).length : 0; }, unit:"words" },
     { k:"shiken_v1", app:"試験の糸", count:function(o){ return o && o.star  ? Object.keys(o.star).length  : 0; }, unit:"★" },
     { k:"dokkai_v1", app:"読解の糸", count:function(o){ return o ? Object.keys(o.star||{}).length + Object.keys(o.bm||{}).length : 0; }, unit:"★🔖" }
@@ -153,9 +198,150 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     return cur;
   }
   document.getElementById("newbie").onclick = function(){
-    var h = document.getElementById("newbox");
-    h.style.display = h.style.display === "none" ? "block" : "none";
+    var h = document.getElementById("newbox"), m = document.getElementById("mybox");
+    var show = h.style.display === "none"; h.style.display = show ? "block" : "none"; if(show) m.style.display = "none";
+    this.classList.toggle("on", show); document.getElementById("myito").classList.remove("on");
   };
+  /* ===== マイ糸 + search (2026-12-19) ===== */
+/* ---- 検索 helpers (2026-12-19, same block in shiken / goi / kanji-web / index) ----
+   Search accepts kanji, kana, English or romaji. Kana fields are folded to hiragana; a romaji query (3+ letters)
+   is matched against the romaji of the kana fields, loosely (ou/oo → o, uu → u, long-vowel marks and
+   apostrophes ignored), so "tokyo", "toukyou" and "toukyō" all find とうきょう. */
+const toHira = t => String(t||"").replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const KR = {"きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho","ちゃ":"cha","ちゅ":"chu","ちょ":"cho",
+  "にゃ":"nya","にゅ":"nyu","にょ":"nyo","ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+  "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo","じゃ":"ja","じゅ":"ju","じょ":"jo",
+  "びゃ":"bya","びゅ":"byu","びょ":"byo","ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo","しぇ":"she","ちぇ":"che","じぇ":"je",
+  "ふぁ":"fa","ふぃ":"fi","ふぇ":"fe","ふぉ":"fo","てぃ":"ti","でぃ":"di","とぅ":"tu","どぅ":"du","うぃ":"wi","うぇ":"we","うぉ":"wo","ゔぁ":"va","ゔぃ":"vi","ゔぇ":"ve","ゔぉ":"vo",
+  "あ":"a","い":"i","う":"u","え":"e","お":"o","か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko","さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+  "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to","な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no","は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+  "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo","や":"ya","ゆ":"yu","よ":"yo","ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro","わ":"wa","ゐ":"i","ゑ":"e","を":"o","ん":"n",
+  "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go","ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo","だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+  "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo","ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po","ゔ":"vu",
+  "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","ゎ":"wa"};
+function kanaToRomaji(t){
+  const h = toHira(t); let out = "", i = 0;
+  while(i < h.length){
+    const two = h.substr(i, 2), one = h[i];
+    if(one === "っ"){ const nx = KR[h.substr(i+1, 2)] || KR[h[i+1]] || ""; out += nx ? (nx[0] === "c" ? "t" : nx[0]) : ""; i++; continue; }
+    if(one === "ー"){ i++; continue; }
+    if(KR[two]){ out += KR[two]; i += 2; continue; }
+    if(KR[one]){ out += KR[one]; i++; continue; }
+    out += one; i++;
+  }
+  return out;
+}
+const looseR = r => String(r).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[^a-z]/g, "").replace(/nn(?=[^aeiouy]|$)/g, "n").replace(/(ou|oo)/g, "o").replace(/uu/g, "u").replace(/aa/g, "a");
+const ROMA_CACHE = new Map();
+const romaOf = t => { let r = ROMA_CACHE.get(t); if(r === undefined){ r = looseR(kanaToRomaji(t)); ROMA_CACHE.set(t, r); } return r; };
+/* one query → a matcher. jp = Japanese fields (kanji or kana), kana = fields to compare as romaji, en = English. */
+function makeQ(raw){
+  const q = String(raw||"").trim(); if(!q) return null;
+  const low = q.toLowerCase(), hq = toHira(q), isLatin = /^[a-zA-Z\s'’\-āīūēō]+$/.test(q), lq = looseR(q);
+  return (jp, kana, en) => {
+    for(const f of jp||[]) if(f && (String(f).includes(q) || toHira(f).includes(hq))) return true;
+    for(const f of en||[]) if(f && String(f).toLowerCase().includes(low)) return true;
+    if(isLatin && lq.length >= 3){
+      /* dictionary form typed, ます form stored: "kaburu" / "taberu" also try the stem (kabur…, tabe…) */
+      const alts = [lq]; if(/u$/.test(lq) && lq.length >= 4) alts.push(lq.slice(0, -1)); if(/ru$/.test(lq) && lq.length >= 5) alts.push(lq.slice(0, -2));
+      for(const f of kana||[]) if(f){ const r = romaOf(f); if(alts.some(a => r.includes(a))) return true; } }
+    return false;
+  };
+}
+
+  /* every app writes a snapshot of its ★ / ⚑ to "itoF_<app>" (the hub has no word or grammar data of its own);
+     読解の糸's stars already carry their text, so they are read straight from dokkai_v1. */
+  var KINDS = { gram:["文法","grammar"], bite:["レッスン","lesson"], word:["語彙","word"], verb:["動詞","verb"], sent:["例文","sentence"],
+                drill:["口ドリル","drill"], rw:["読解 語","reading word"], rs:["読解 文","reading sentence"], rp:["読解 句","reading phrase"] };
+  var APPN = { shiken:"試験の糸", goi:"語彙の糸", bunkei:"文型の糸", dokkai:"読解の糸" };
+  function myItems(){
+    var out = [];
+    ["shiken","goi","bunkei"].forEach(function(a){ try{ (JSON.parse(localStorage.getItem("itoF_" + a) || "[]")).forEach(function(f){ out.push(f); }); }catch(e){} });
+    var dk = read("dokkai_v1");
+    if(dk && dk.star) Object.keys(dk.star).forEach(function(k){ var v = dk.star[k]; if(!v || typeof v !== "object" || v.del) return;
+      out.push({ id:"dokkai:" + k, a:"dokkai", k: v.k === "w" ? "rw" : v.k === "p" ? "rp" : "rs", t:v.t || "", r:v.r || "", m:v.m || v.e || "",
+        x: v.k === "s" ? "" : (v.ctx || ""), xe: v.k === "s" ? "" : (v.e || ""), l: v.id || "", u:"dokkai-no-ito.html", at:v.at || 0, src:["dokkai_v1","star",k] }); });
+    return out;
+  }
+  var MY = { kind:"all", q:"", sort:"new", open:null };
+  function lesNum(l){ var m = /(\d+)/.exec(l || ""); if(!m) return 999; var n = +m[1]; return /行こう/.test(l) ? 50 + n : /N\d/.test(l) ? 200 - n : n; }
+  function escH(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function itemHTML(f, i){
+    var kn = KINDS[f.k] || [f.k, ""];
+    return '<div class="myi' + (MY.open === f.id ? ' open' : '') + '" data-i="' + i + '">' +
+      '<div class="mt"><span class="mk">' + kn[0] + '</span>' + escH(f.t) + '</div>' +
+      (f.r ? '<div class="mr">' + escH(f.r) + '</div>' : '') +
+      '<div class="mm">' + escH(f.m) + '</div>' +
+      '<div class="mx">' + (f.n ? '<div>' + escH(f.n) + '</div>' : '') +
+        (f.x ? '<div style="margin-top:6px"><div class="xj">' + escH(f.x) + '</div>' + (f.xe ? '<div class="xe">' + escH(f.xe) + '</div>' : '') + '</div>' : '') +
+        '<div class="xe" style="margin-top:6px">' + escH(APPN[f.a] || f.a) + (f.l ? ' ・ ' + escH(f.l) : '') + (f.tag ? ' ・ ' + escH(f.tag) : '') + '</div>' +
+        '<div class="acts"><a href="' + escH(f.u) + '">開く →<span style="color:var(--dim)"> open</span></a><button data-rm="' + i + '">✕ はずす<span style="color:var(--dim)"> remove</span></button></div></div></div>';
+  }
+  var VIEW = [];
+  function paintMy(){
+    var all = myItems(); document.getElementById("mycount").textContent = all.length;
+    var box = document.getElementById("mybox"); if(box.style.display === "none") return;
+    var have = {}; all.forEach(function(f){ have[f.k] = (have[f.k] || 0) + 1; });
+    document.getElementById("mykinds").innerHTML = '<button class="chip2 ' + (MY.kind === "all" ? "on" : "") + '" data-k="all">ぜんぶ ' + all.length + '</button>' +
+      Object.keys(KINDS).filter(function(k){ return have[k]; }).map(function(k){
+        return '<button class="chip2 ' + (MY.kind === k ? "on" : "") + '" data-k="' + k + '">' + KINDS[k][0] + ' ' + have[k] + '</button>'; }).join("");
+    var M = makeQ(MY.q);
+    VIEW = all.filter(function(f){ return (MY.kind === "all" || f.k === MY.kind) && (!M || M([f.t, f.r, f.x], [f.r, f.t], [f.m, f.n || "", f.xe || "", f.tag || ""])); });
+    VIEW.sort(MY.sort === "les" ? function(a, b){ return lesNum(a.l) - lesNum(b.l) || (b.at - a.at); }
+            : MY.sort === "kind" ? function(a, b){ return Object.keys(KINDS).indexOf(a.k) - Object.keys(KINDS).indexOf(b.k) || (b.at - a.at); }
+            : function(a, b){ return (b.at || 0) - (a.at || 0); });
+    var L = document.getElementById("mylist");
+    L.innerHTML = all.length ? (VIEW.length ? VIEW.map(itemHTML).join("") : '<div class="note">Nothing matches.</div>')
+      : '<div class="note"><b>Your list is empty.</b> Tap ★ on anything you keep forgetting — a 試験の糸 grammar card or 口ドリル sentence, a 語彙の糸 word or example sentence, a word in a 読解の糸 story — or ⚑ on a 文型の糸 lesson. It all lands here, searchable.</div>';
+    document.querySelectorAll("#mykinds .chip2").forEach(function(b){ b.onclick = function(){ MY.kind = b.dataset.k; paintMy(); }; });
+    L.querySelectorAll(".myi").forEach(function(d){ d.onclick = function(e){ if(e.target.closest("a,button")) return;
+      var f = VIEW[+d.dataset.i]; MY.open = MY.open === f.id ? null : f.id; paintMy(); }; });
+    L.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(){ var f = VIEW[+b.dataset.rm]; if(!f) return;
+      if(!confirm("マイ糸から外しますか？ Remove the ★ from \"" + f.t + "\"?")) return; unstar(f); paintMy(); }; });
+  }
+  /* ✕ = remove the ★ where it lives (src = [storage key, map, id]) and from the snapshot, so it doesn't come back */
+  function unstar(f){
+    try{ var s = f.src; if(s){ var o = read(s[0]); if(o && o[s[1]]){ delete o[s[1]][s[2]]; localStorage.setItem(s[0], JSON.stringify(o)); } }
+      if(f.a !== "dokkai"){ var k = "itoF_" + f.a, arr = JSON.parse(localStorage.getItem(k) || "[]").filter(function(x){ return x.id !== f.id; });
+        localStorage.setItem(k, JSON.stringify(arr)); } }catch(e){}
+  }
+  document.getElementById("myito").onclick = function(){
+    var m = document.getElementById("mybox"), h = document.getElementById("newbox");
+    var show = m.style.display === "none"; m.style.display = show ? "block" : "none"; if(show) h.style.display = "none";
+    this.classList.toggle("on", show); document.getElementById("newbie").classList.remove("on"); paintMy();
+  };
+  document.getElementById("myq").oninput = function(e){ MY.q = e.target.value.trim(); paintMy(); };
+  document.getElementById("mysort").onchange = function(e){ MY.sort = e.target.value; paintMy(); };
+  /* 🔀 ふりかえり: flip through what's showing, one at a time — tap to see the answer */
+  var RV = [], RI = 0, RS = false;
+  function rvPaint(){ var f = RV[RI]; if(!f) return; var kn = KINDS[f.k] || [f.k];
+    document.getElementById("rvcard").innerHTML = '<div style="font-size:11px;color:var(--ai)">' + kn[0] + ' ・ ' + (RI + 1) + '/' + RV.length + '</div>' +
+      '<div style="font-family:\'Shippori Mincho B1\',serif;font-size:24px;margin:14px 0 10px;line-height:1.5">' + escH(f.t) + '</div>' +
+      (RS ? (f.r ? '<div class="mr" style="color:var(--dim)">' + escH(f.r) + '</div>' : '') + '<div style="margin-top:8px;line-height:1.7">' + escH(f.m) + '</div>' +
+        (f.n ? '<div style="margin-top:8px;font-size:13px;color:#c4c9d2;line-height:1.7">' + escH(f.n) + '</div>' : '') +
+        (f.x ? '<div style="margin-top:10px;font-family:\'Shippori Mincho B1\',serif">' + escH(f.x) + '</div><div style="font-size:12px;color:var(--dim)">' + escH(f.xe || "") + '</div>' : '')
+        : '<div style="color:var(--dim);font-size:13px;margin-top:20px">tap to see the answer</div>'); }
+  document.getElementById("myrv").onclick = function(){ RV = VIEW.slice(); if(!RV.length) return;
+    for(var i = RV.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = RV[i]; RV[i] = RV[j]; RV[j] = t; }
+    RI = 0; RS = false; document.getElementById("rv").style.display = "flex"; rvPaint(); };
+  document.getElementById("rvcard").onclick = function(){ RS = !RS; rvPaint(); };
+  document.getElementById("rvnext").onclick = function(){ if(RI < RV.length - 1){ RI++; RS = false; rvPaint(); } else document.getElementById("rv").style.display = "none"; };
+  document.getElementById("rvx").onclick = function(){ document.getElementById("rv").style.display = "none"; };
+  /* the search box at the top: your matching マイ糸 items first, then a jump into each app, already searched */
+  document.getElementById("hubq").oninput = function(e){
+    var q = e.target.value.trim(), R = document.getElementById("hubres");
+    if(!q){ R.innerHTML = ""; return; }
+    var M = makeQ(q), hits = myItems().filter(function(f){ return M([f.t, f.r, f.x], [f.r, f.t], [f.m, f.n || "", f.xe || ""]); }).slice(0, 6);
+    var u = encodeURIComponent(q);
+    R.innerHTML = (hits.length ? '<div style="margin-top:8px;font-size:11px;color:var(--ai);letter-spacing:.12em">マイ糸</div>' + hits.map(function(f){
+        var kn = KINDS[f.k] || [f.k]; return '<a href="' + escH(f.u) + '" style="display:block;text-decoration:none;color:var(--thread);border-top:1px dashed #2a3342;padding:8px 2px"><span class="mk" style="font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--ai);margin-right:6px">' + kn[0] + '</span>' + escH(f.t) + ' <span style="color:var(--dim);font-size:12px">' + escH(f.m) + '</span></a>'; }).join("") : "") +
+      '<div style="margin-top:10px;font-size:11px;color:var(--ai);letter-spacing:.12em">ほかで探す · search in</div><div class="jump">' +
+      '<a href="shiken-no-ito.html?tab=gram&q=' + u + '">文法 grammar</a><a href="goi-no-ito.html?q=' + u + '">語彙 words</a>' +
+      '<a href="shiken-no-ito.html?tab=drill&q=' + u + '">口ドリル drills</a><a href="kanji-web.html?q=' + u + '">漢字 kanji</a>' +
+      '<a href="shiken-no-ito.html?tab=vocab&q=' + u + '">試験 語彙 (+JLPT)</a><a href="bunkei-no-ito.html?q=' + u + '">文型 lessons</a></div>';
+  };
+  window.addEventListener("pageshow", paintMy);
   document.getElementById("help").onclick = function(){
     var h = document.getElementById("helpbox");
     h.style.display = h.style.display === "none" ? "block" : "none";
@@ -213,7 +399,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     if(p.data) return p;
     var c = p.cfg || {};   /* one app's own backup */
     if(p.cards && (p.sort || "pace" in c || "cap" in c || p.custom)) return { data:{ goi_v1:p } };
-    if(p.cards) return { data:{ bunkei_v2:p } };
+    if(p.cards){ var les = p.les; if(les){ p = JSON.parse(JSON.stringify(p)); delete p.les; return { data:{ bunkei_v2:p, bunkei_les:les } }; } return { data:{ bunkei_v2:p } }; }
     if(p.bm || p.done || p.pos) return { data:{ dokkai_v1:p } };
     if(p.star) return { data:{ shiken_v1:p } };
     return null;
@@ -267,6 +453,10 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
         cur.cards = cur.cards || {};
         for(var id in incoming.cards) if(!(id in cur.cards)) cur.cards[id] = incoming.cards[id];
       }
+      if(d.k === "bunkei_les"){   /* 文型の糸 lessons (2026-12-19): finished bites and ⚑ flags, each {at} */
+        cur.done = mergeNewer(cur.done, incoming.done);
+        cur.flag = mergeNewer(cur.flag, incoming.flag);
+      }
       if(d.k === "goi_v1"){
         cur.cards  = mergeNewer(cur.cards,  incoming.cards);   /* every 語彙の糸 card carries .at */
         cur.miss   = mergeNewer(cur.miss,   incoming.miss);    /* 苦手 counts, also .at */
@@ -295,6 +485,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
     alert(report.length ? "復元しました！\n" + report.join("\n") : "何も見つかりませんでした。Nothing to restore.");
   };
   paint();
+  paintMy();
 })();
 </script>
 
@@ -304,7 +495,7 @@ ruby rt{font-size:.5em;color:var(--dim);font-weight:400}
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.06-1";
+(function(){var APPV="2026.12.19-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
