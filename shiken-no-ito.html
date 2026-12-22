@@ -4168,7 +4168,7 @@ function vocabCards(sel){
    ===================================================================== */
 const BF = { g:new Set(), lr:null, lrText:"", q:"",
              trap:false, pair:false, star:false, sort:"lesson",
-             forms:new Set(["group","dict","nai","te"]) };
+             forms:new Set() };   /* 2026-12-22c: no forms pre-picked on open (Arlin) */
 function verbPass(v){
   if(BF.star) return starred("B:"+v.w+"|"+v.r);
   if(BF.g.size && !BF.g.has(v.g)) return false;
@@ -4243,7 +4243,7 @@ function paintVerb(){
      doubled the deck with group-ID cards and there was no way to see it. */
   $("#b-picked").innerHTML = nf
     ? `${RB("選","えら")}んだ${RB("形","けい")}（${nf}）：` + on.map(f=>FORM_RUBY[f[0]]).join("・")
-    : `<span class="warnx">${RB("形","けい")}が${RB("選","えら")}ばれていません</span>`;
+    : `<span style="color:var(--kuchiba)">↑ ${RB("練習","れんしゅう")}したい${RB("形","けい")}をえらんでください${ES("tap the forms you want to drill")}</span>`;
   $("#b-count").innerHTML = qNote(BF.q) + `<b>${sel.length}</b> ${RB("動詞","どうし")} × <b>${nf}</b> ${RB("形","けい")} = <b>${sel.length*nf}</b> ${RB("枚","まい")}`;
   $("#b-go").disabled = !sel.length || !nf;
   const l = $("#b-list");
@@ -4983,7 +4983,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.12.22-2";
+(function(){var APPV="2026.12.22-3";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
