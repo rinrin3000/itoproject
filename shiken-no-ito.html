@@ -197,6 +197,23 @@ nav button{font-size:13px;padding:10px 2px 8px;line-height:1.2}
 .fex.xs{margin-top:9px;position:relative;padding-right:48px}
 .fex.xs .ej{font-size:17px}
 .fex.xs .xsay{position:absolute;top:11px;right:10px}
+.cset{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--kuchiba);border-radius:12px;padding:10px 12px 4px;margin-top:12px}
+.csh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.csh b{font-family:'Shippori Mincho B1',serif;font-size:17px;font-weight:700}
+.csh .cpick{margin-left:auto}
+.csn{font-size:12.5px;color:var(--dim);line-height:1.7;margin:6px 0 4px}
+.cset .lrow{background:none;border:none;border-top:1px solid var(--line);border-radius:0;margin:0;padding-left:2px;padding-right:2px}
+.cfr{font-size:12px;color:var(--ai);margin-left:6px;font-family:'Noto Sans JP',sans-serif}
+.cq{font-family:'Shippori Mincho B1',serif;font-size:22px;line-height:2;text-align:center;margin-top:16px}
+.cqe{text-align:center;color:var(--ai);font-size:14px;margin-top:6px;line-height:1.6}
+.cblank{display:inline-block;min-width:3em;border-bottom:2px solid var(--akane);color:var(--akane)}
+.chi{color:var(--akane)}
+.copts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.copt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);color:var(--thread);border-radius:10px;padding:11px 14px;text-align:left;font-family:inherit}
+.copt .cw{font-family:'Shippori Mincho B1',serif;font-size:19px}
+.copt .cr{font-size:12px;color:var(--dim);margin-left:auto}
+.copt.ok{border-color:var(--moegi);background:rgba(147,176,107,.12)}
+.copt.bad{border-color:var(--akane);background:rgba(212,104,94,.12)}
 .fnote{font-size:12.5px;color:var(--dim);line-height:1.8;margin-top:14px;border-left:2px solid var(--line);padding-left:12px}
 .ftap{text-align:center;color:var(--dim);font-size:12px;margin-top:26px;letter-spacing:.1em}
 .fbtns{display:flex;gap:9px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);max-width:620px;margin:0 auto;width:100%}
@@ -3184,6 +3201,10 @@ function syncFlags(){ try{
       out.push({ id, a:"shiken", k:"word", t:x.w, r:x.w === x.r ? "" : x.r, m:x.m, l:lab(x.l, x.ik, x.n), u:"shiken-no-ito.html?tab=vocab&q=" + encodeURIComponent(x.w), at, src }); }
     else if(k.startsWith("B:")){ const [w, r] = p.split("|"); const v = VERBS.find(o => o.w === w && o.r === r); if(!v) return;
       out.push({ id, a:"shiken", k:"verb", t:v.w, r:v.r, m:v.m, l:lab(v.l), u:"shiken-no-ito.html?tab=verb&q=" + encodeURIComponent(v.w), at, src }); }
+    else if(k.startsWith("C:")){ let hit = null, set = null;
+      CONFUSE.forEach(c => c.m.forEach(m => { if(!hit && cKey(m) === k){ hit = m; set = c; } })); if(!hit) return;
+      out.push({ id, a:"shiken", k:"word", t:hit.w + (hit.f ? " " + hit.f : ""), r:hit.w === hit.r ? "" : hit.r, m:hit.g, n:set.t + " — " + set.n,
+        x:cKanji(hit.x), xk:cKana(hit.x), xe:hit.e, l:lab(hit.l), tag:"まぎらわしい", u:"shiken-no-ito.html?tab=vocab&sets=1&q=" + encodeURIComponent(hit.w), at, src }); }
     else if(k.startsWith("G:")){ const g = GRAM.find(o => o.id === p); if(!g) return;
       out.push({ id, a:"shiken", k:"gram", t:g.jp, r:"", m:g.en, n:g.n || "", x:g.ja, xk:g.kn, xe:g.ee, l:lab(g.lv === 3 ? 0 : g.l, g.ik), tag:g.t,
         u:"shiken-no-ito.html?tab=gram&q=" + encodeURIComponent(g.jp), at, src }); }
@@ -3678,6 +3699,362 @@ function paintPill(){
 /* =====================================================================
    語彙 — vocabulary
    ===================================================================== */
+/* ===== まぎらわしい組 — CONFUSING SETS (2026-12-22) =====
+   One set = 2–7 Minna words that learners mix up: 自他 pairs, near-homophones, overlapping meanings,
+   or one word with many jobs. Every member: w 表記 (ます form for verbs) · r よみ · f frame ［…］ · g gloss · l lesson
+   · x example ({漢字|よみ} ruby; 《…》 = the member as it appears — blanked in the どれ？ quiz) · e English.
+   id is permanent (★ keys and the stories point at it). Vocab ≤ L50, audited (tools/bites_audit.py). */
+const CONFUSE=[
+/* ---------- 自他 — it happens vs you do it ---------- */
+{id:"tsuku",k:"自他・同音",t:"つける・つく",n:"Light: you つける it, it つく by itself. And three more つく's that only sound the same: arrive, be attached, tell (a lie).",m:[
+ {w:"つけます",r:"つけます",f:"［電気を～］",g:"turn on (you do it)",l:14,x:"{暗|くら}いですね。{電気|でんき}を《つけましょう》か。",e:"It's dark. Shall I turn on the light?"},
+ {w:"つきます",r:"つきます",f:"［電気が～］",g:"come on (by itself)",l:29,x:"スイッチを {押|お}すと、{電気|でんき}が《つきます》。",e:"Press the switch and the light comes on."},
+ {w:"着きます",r:"つきます",f:"［駅に～］",g:"arrive",l:25,x:"{駅|えき}に《{着|つ}いたら》、{電話|でんわ}して ください。",e:"Call me when you arrive at the station."},
+ {w:"付けます",r:"つけます",f:"［名前を～］",g:"attach, put on",l:27,x:"{荷物|にもつ}に {名前|なまえ}を《{付|つ}けて》 ください。",e:"Please put your name on your bag."},
+ {w:"付きます",r:"つきます",f:"［ポケットが～］",g:"be attached",l:29,x:"この シャツは ポケットが《{付|つ}いて》 います。",e:"This shirt has a pocket (attached)."},
+ {w:"つきます",r:"つきます",f:"［うそを～］",g:"tell (a lie)",l:38,x:"{子|こ}どもの とき、{母|はは}に うそを《ついて》、{叱|しか}られました。",e:"As a kid I lied to my mom and got scolded."}]},
+{id:"kesu",k:"自他",t:"消す・消える",n:"消す = you turn it off / put it out. 消える = it goes off / disappears.",m:[
+ {w:"消します",r:"けします",f:"［電気を～］",g:"turn off (you do it)",l:14,x:"{出|で}かける {前|まえ}に、{電気|でんき}を《{消|け}して》 ください。",e:"Turn off the light before you go out."},
+ {w:"消えます",r:"きえます",f:"［電気が～］",g:"go off (by itself)",l:29,x:"{急|きゅう}に {電気|でんき}が《{消|き}えました》。",e:"Suddenly the lights went out."}]},
+{id:"aku",k:"自他・同音",t:"開ける・開く・開く・閉める・閉まる・閉じる",n:"開ける / 閉める = you open / close it. 開く(あく) / 閉まる = it opens / closes. 閉じる = close your eyes or a book. 開く(ひらく) = open a book / hold a class.",m:[
+ {w:"開けます",r:"あけます",f:"［窓を～］",g:"open (you do it)",l:14,x:"{暑|あつ}いですから、{窓|まど}を《{開|あ}けましょう》。",e:"It's hot — let's open the window."},
+ {w:"開きます",r:"あきます",f:"［ドアが～］",g:"open (by itself)",l:29,x:"ドアが《{開|あ}きました》。だれか {来|き}ましたか。",e:"The door opened. Did someone come in?"},
+ {w:"閉めます",r:"しめます",f:"［ドアを～］",g:"close (you do it)",l:14,x:"{寒|さむ}いので、ドアを《{閉|し}めて》 ください。",e:"It's cold, so please close the door."},
+ {w:"閉まります",r:"しまります",f:"［店が～］",g:"close (by itself), be shut",l:29,x:"もう {九時|くじ}ですから、{銀行|ぎんこう}は《{閉|し}まって》 います。",e:"It's already nine, so the bank is closed."},
+ {w:"閉じます",r:"とじます",f:"［目を～］",g:"close (eyes, a book)",l:31,x:"{目|め}を《{閉|と}じて》、{音楽|おんがく}を {聞|き}きます。",e:"I close my eyes and listen to music."},
+ {w:"開きます",r:"ひらきます",f:"［教室を～］",g:"open (a book), hold (a class)",l:27,x:"{来月|らいげつ}、{料理|りょうり}の {教室|きょうしつ}を《{開|ひら}きます》。",e:"Next month I'm starting a cooking class."}]},
+{id:"tomaru",k:"自他・同音",t:"止める・止まる・泊まる・やめる",n:"止める = you stop it / park it. 止まる = it stops. 泊まる (same sound!) = stay the night. やめる = quit — sometimes also written 止める.",m:[
+ {w:"止めます",r:"とめます",f:"［車を～］",g:"stop, park (you do it)",l:14,x:"ここに {車|くるま}を《{止|と}めないで》 ください。",e:"Please don't park your car here."},
+ {w:"止まります",r:"とまります",f:"［電車が～］",g:"stop (by itself)",l:29,x:"{家|いえ}の {前|まえ}に {車|くるま}が《{止|と}まりました》。",e:"A car stopped in front of the house."},
+ {w:"泊まります",r:"とまります",f:"［ホテルに～］",g:"stay (overnight)",l:19,x:"{京都|きょうと}では {古|ふる}い ホテルに《{泊|と}まりました》。",e:"In Kyoto we stayed at an old hotel."},
+ {w:"やめます",r:"やめます",f:"［会社を～］",g:"quit, stop doing",l:21,x:"{体|からだ}に {悪|わる}いから、たばこを《やめました》。",e:"I quit smoking because it's bad for me."}]},
+{id:"hajimeru",k:"自他",t:"始める・始まる",n:"始める = you start it (を). 始まる = it starts (が).",m:[
+ {w:"始めます",r:"はじめます",f:"［会議を～］",g:"start (you do it)",l:16,x:"{皆|みな}さん {来|き}ましたから、{会議|かいぎ}を《{始|はじ}めましょう》。",e:"Everyone's here, so let's start the meeting."},
+ {w:"始まります",r:"はじまります",f:"［会議が～］",g:"start (by itself)",l:33,x:"{会議|かいぎ}は {十時|じゅうじ}に《{始|はじ}まります》。",e:"The meeting starts at ten."}]},
+{id:"hairu",k:"自他・同音",t:"入れる・入る・要る",n:"入れる = you put it in. 入る = go / come in, enter. 要る (いる) = need — just one sound away from 入る (はいる).",m:[
+ {w:"入れます",r:"いれます",f:"［砂糖を～］",g:"put in",l:16,x:"コーヒーに {砂糖|さとう}を《{入|い}れますか》。",e:"Do you put sugar in your coffee?"},
+ {w:"入ります",r:"はいります",f:"［部屋に～］",g:"enter, go in",l:14,x:"どうぞ、{中|なか}に《{入|はい}って》 ください。",e:"Please, come on in."},
+ {w:"要ります",r:"いります",f:"［ビザが～］",g:"need",l:20,x:"{日本|にほん}で {働|はたら}くとき、ビザが《{要|い}ります》。",e:"You need a visa to work in Japan."},
+ {w:"入れます",r:"いれます",f:"［電源を～］",g:"switch on (power)",l:38,x:"パソコンの {電源|でんげん}を《{入|い}れて》 ください。",e:"Please switch on the computer."}]},
+{id:"deru",k:"自他・多義",t:"出す・出る・出かける",n:"出す = you take / send / hand it out. 出る = go out, leave — and it has many more jobs (graduate, attend, come out, be paid). 出かける = head out (somewhere).",m:[
+ {w:"出します",r:"だします",f:"［レポートを～］",g:"hand in, take out, send",l:16,x:"{金曜日|きんようび}までに レポートを《{出|だ}して》 ください。",e:"Hand in the report by Friday."},
+ {w:"出ます",r:"でます",f:"［部屋を～］",g:"leave, go out of",l:14,x:"{毎朝|まいあさ} {七時|しちじ}に {家|うち}を《{出|で}ます》。",e:"I leave home at seven every morning."},
+ {w:"出かけます",r:"でかけます",f:"",g:"go out (somewhere)",l:17,x:"{日曜日|にちようび}は {家族|かぞく}と《{出|で}かけます》。",e:"On Sunday I'm going out with my family."},
+ {w:"出ます",r:"でます",f:"［お釣りが～］",g:"come out",l:23,x:"ボタンを {押|お}すと、お{釣|つ}りが《{出|で}ます》。",e:"Press the button and the change comes out."},
+ {w:"出ます",r:"でます",f:"［パーティーに～］",g:"attend, take part",l:32,x:"{明日|あした}の パーティーに《{出|で}ますか》。",e:"Are you going to tomorrow's party?"}]},
+{id:"otosu",k:"自他・意味",t:"落とす・落ちる・なくす・忘れる",n:"落とす = you drop it. 落ちる = it falls. なくす = lose it (it's gone). 忘れる = forget / leave it behind (you know where it is).",m:[
+ {w:"落とします",r:"おとします",f:"［財布を～］",g:"drop (you)",l:29,x:"{電車|でんしゃ}の {中|なか}で {財布|さいふ}を《{落|お}としました》。",e:"I dropped my wallet on the train."},
+ {w:"落ちます",r:"おちます",f:"［荷物が～］",g:"fall",l:43,x:"{棚|たな}から {荷物|にもつ}が《{落|お}ちそう》です。",e:"The bag looks like it's going to fall off the shelf."},
+ {w:"なくします",r:"なくします",f:"［かぎを～］",g:"lose (it's gone)",l:17,x:"かぎを《なくして》、{家|いえ}に {入|はい}れません。",e:"I lost my key and can't get into the house."},
+ {w:"忘れます",r:"わすれます",f:"［傘を～］",g:"forget, leave behind",l:17,x:"{会社|かいしゃ}に {傘|かさ}を《{忘|わす}れました》。",e:"I left my umbrella at the office."}]},
+{id:"kowasu",k:"自他・意味",t:"壊す・壊れる・割る・割れる・折る・折れる・破れる",n:"“Break” depends on WHAT breaks: machines and furniture 壊れる, glass and plates 割れる, sticks and bones 折れる, paper and cloth 破れる. The ～す / ～る-with-を forms = someone breaks it.",m:[
+ {w:"壊します",r:"こわします",f:"［おもちゃを～］",g:"break (machine, toy…)",l:37,x:"{弟|おとうと}に カメラを《{壊|こわ}されました》。",e:"My brother broke my camera."},
+ {w:"壊れます",r:"こわれます",f:"［いすが～］",g:"break down, be broken",l:29,x:"この いすは《{壊|こわ}れて》 います。",e:"This chair is broken."},
+ {w:"割ります",r:"わります",f:"［コップを～］",g:"break (glass, plate)",l:42,x:"{洗|あら}う とき、お{皿|さら}を《{割|わ}って》 しまいました。",e:"I broke a plate while washing up."},
+ {w:"割れます",r:"われます",f:"［コップが～］",g:"break, crack (glass)",l:29,x:"{地震|じしん}で {窓|まど}ガラスが《{割|わ}れました》。",e:"The window glass broke in the earthquake."},
+ {w:"折ります",r:"おります",f:"［枝を～］",g:"break, fold (stick, paper)",l:34,x:"{紙|かみ}を {半分|はんぶん}に《{折|お}って》 ください。",e:"Fold the paper in half."},
+ {w:"折れます",r:"おれます",f:"［木が～］",g:"snap (stick, bone)",l:29,x:"{台風|たいふう}で {庭|にわ}の {木|き}が《{折|お}れました》。",e:"The tree in the garden snapped in the typhoon."},
+ {w:"破れます",r:"やぶれます",f:"［紙が～］",g:"tear (paper, cloth)",l:29,x:"{袋|ふくろ}が《{破|やぶ}れて》 しまいました。",e:"The bag tore."}]},
+{id:"naosu",k:"自他・同音",t:"直す・直る・治る",n:"なおす / なおる with 直 = fix a thing or a mistake. With 治 = get better from an illness. Same sound — the kanji tells you which.",m:[
+ {w:"直します",r:"なおします",f:"［自転車を～］",g:"repair, correct",l:24,x:"{父|ちち}が {自転車|じてんしゃ}を《{直|なお}して》 くれました。",e:"My father fixed my bike for me."},
+ {w:"直ります",r:"なおります",f:"［故障が～］",g:"be fixed",l:35,x:"パソコンは もう《{直|なお}りました》か。",e:"Is the computer fixed yet?"},
+ {w:"治ります",r:"なおります",f:"［病気が～］",g:"get well",l:35,x:"{薬|くすり}を {飲|の}めば、すぐ《{治|なお}ります》よ。",e:"If you take the medicine, you'll get better soon."}]},
+{id:"atsumeru",k:"自他",t:"集める・集まる",n:"集める = you collect / gather them. 集まる = they gather.",m:[
+ {w:"集めます",r:"あつめます",f:"［切手を～］",g:"collect (you)",l:18,x:"{趣味|しゅみ}は {古|ふる}い {切手|きって}を《{集|あつ}める》ことです。",e:"My hobby is collecting old stamps."},
+ {w:"集まります",r:"あつまります",f:"［人が～］",g:"gather (they)",l:47,x:"{駅|えき}の {前|まえ}に {人|ひと}が {大勢|おおぜい}《{集|あつ}まって》 います。",e:"Lots of people have gathered in front of the station."}]},
+{id:"kawaru",k:"自他・意味",t:"変える・変わる・換える・取り替える・乗り換える",n:"変える = change it (make it different). 変わる = it changes. 換える / 取り替える = swap one thing for another. 乗り換える = change trains.",m:[
+ {w:"変えます",r:"かえます",f:"［予定を～］",g:"change (make different)",l:23,x:"{雨|あめ}なので、{予定|よてい}を《{変|か}えましょう》。",e:"It's raining, so let's change the plan."},
+ {w:"変わります",r:"かわります",f:"［色が～］",g:"change (by itself)",l:35,x:"{秋|あき}に なると、{山|やま}の {色|いろ}が《{変|か}わります》。",e:"When autumn comes, the color of the mountains changes."},
+ {w:"換えます",r:"かえます",f:"［円に～］",g:"exchange",l:18,x:"{空港|くうこう}で {国|くに}の お{金|かね}を {円|えん}に《{換|か}えました》。",e:"I changed my country's money into yen at the airport."},
+ {w:"取り替えます",r:"とりかえます",f:"［電池を～］",g:"replace, swap",l:29,x:"{時計|とけい}の {電池|でんち}を《{取|と}り{替|か}えて》 ください。",e:"Please replace the watch battery."},
+ {w:"乗り換えます",r:"のりかえます",f:"［電車を～］",g:"change (trains)",l:16,x:"{東京駅|とうきょうえき}で {新幹線|しんかんせん}に《{乗|の}り{換|か}えます》。",e:"I change to the shinkansen at Tokyo Station."}]},
+{id:"kaeru",k:"同音・意味",t:"帰る・戻る・返す・戻す",n:"帰る = go home. 戻る = come back (to where you just were). 返す = give back to someone. 戻す = put back in its place.",m:[
+ {w:"帰ります",r:"かえります",f:"［家に～］",g:"go home",l:5,x:"{疲|つか}れたから、もう {家|うち}に《{帰|かえ}ります》。",e:"I'm tired, so I'm going home now."},
+ {w:"戻ります",r:"もどります",f:"［席に～］",g:"come back, return",l:33,x:"{課長|かちょう}は {三時|さんじ}に《{戻|もど}ります》。",e:"The section chief will be back at three."},
+ {w:"返します",r:"かえします",f:"［本を～］",g:"give back",l:17,x:"{図書館|としょかん}に {本|ほん}を《{返|かえ}さなければ》 なりません。",e:"I have to return the books to the library."},
+ {w:"戻します",r:"もどします",f:"［元の所に～］",g:"put back",l:30,x:"{使|つか}った はさみは {元|もと}の {所|ところ}に《{戻|もど}して》 ください。",e:"Put the scissors back where they were."}]},
+{id:"mitsukeru",k:"自他・意味",t:"探す・見つける・見つかる・調べる",n:"探す = look for. 見つける = you find it. 見つかる = it turns up / is found. 調べる = look into, check (information).",m:[
+ {w:"探します",r:"さがします",f:"［かぎを～］",g:"look for",l:26,x:"{朝|あさ}から ずっと かぎを《{探|さが}して》 います。",e:"I've been looking for my keys since morning."},
+ {w:"見つけます",r:"みつけます",f:"［店を～］",g:"find (you)",l:31,x:"{駅|えき}の {近|ちか}くで おいしい {店|みせ}を《{見|み}つけました》。",e:"I found a good restaurant near the station."},
+ {w:"見つかります",r:"みつかります",f:"［かぎが～］",g:"be found, turn up",l:34,x:"かばんの {中|なか}に かぎが《{見|み}つかりました》。",e:"The keys turned up in my bag."},
+ {w:"調べます",r:"しらべます",f:"［意味を～］",g:"check, look up",l:20,x:"わからない ことばは {辞書|じしょ}で《{調|しら}べます》。",e:"I look up words I don't know in the dictionary."}]},
+{id:"ueshita",k:"自他・意味",t:"上げる・上がる・下げる・下がる・登る・乗る",n:"上げる / 下げる = you raise / lower it. 上がる / 下がる = it goes up / down (prices, temperature). 登る = climb (a mountain). 乗る = get on (a vehicle).",m:[
+ {w:"上げます",r:"あげます",f:"［温度を～］",g:"raise (you)",l:41,x:"{寒|さむ}いので、エアコンの {温度|おんど}を《{上|あ}げました》。",e:"It was cold, so I turned the heat up."},
+ {w:"上がります",r:"あがります",f:"［値段が～］",g:"go up",l:43,x:"{野菜|やさい}の {値段|ねだん}が《{上|あ}がりました》。",e:"Vegetable prices have gone up."},
+ {w:"下げます",r:"さげます",f:"［温度を～］",g:"lower (you)",l:41,x:"{暑|あつ}いので、{温度|おんど}を {少|すこ}し《{下|さ}げて》 ください。",e:"It's hot — please turn the temperature down a little."},
+ {w:"下がります",r:"さがります",f:"［熱が～］",g:"go down",l:43,x:"{薬|くすり}を {飲|の}んだら、{熱|ねつ}が《{下|さ}がりました》。",e:"After I took the medicine, my fever went down."},
+ {w:"登ります",r:"のぼります",f:"［山に～］",g:"climb",l:19,x:"{夏|なつ}に {富士山|ふじさん}に《{登|のぼ}りました》。",e:"I climbed Mt. Fuji in the summer."},
+ {w:"乗ります",r:"のります",f:"［電車に～］",g:"get on, ride",l:16,x:"{駅|えき}から バスに《{乗|の}って》 ください。",e:"Take the bus from the station."}]},
+{id:"oriru",k:"同音・意味",t:"降りる・降る・下ろす・降ろす",n:"降りる (おりる) = get off. 降る (ふる) = rain / snow falls — same kanji, different reading! 下ろす = take money out / take something down. 降ろす = let someone off, unload.",m:[
+ {w:"降ります",r:"おります",f:"［電車を～］",g:"get off",l:16,x:"{次|つぎ}の {駅|えき}で《{降|お}ります》。",e:"I get off at the next station."},
+ {w:"降ります",r:"ふります",f:"［雨が～］",g:"fall (rain, snow)",l:14,x:"{雪|ゆき}が《{降|ふ}って》 います。",e:"It's snowing."},
+ {w:"下ろします",r:"おろします",f:"［お金を～］",g:"withdraw",l:16,x:"{銀行|ぎんこう}で お{金|かね}を《{下|お}ろして》 きます。",e:"I'll go withdraw some money at the bank."},
+ {w:"降ろします",r:"おろします",f:"［荷物を～］",g:"unload, let off",l:48,x:"{駅|えき}の {前|まえ}で {車|くるま}から {荷物|にもつ}を《{降|お}ろしました》。",e:"I unloaded the bags from the car in front of the station."}]},
+{id:"tsuzuku",k:"自他",t:"続ける・続く",n:"続ける = you keep doing it. 続く = it goes on.",m:[
+ {w:"続けます",r:"つづけます",f:"［勉強を～］",g:"continue (you)",l:31,x:"{日本|にほん}に {帰|かえ}っても、{日本語|にほんご}の {勉強|べんきょう}を《{続|つづ}けます》。",e:"Even back home, I'll keep studying Japanese."},
+ {w:"続きます",r:"つづきます",f:"［熱が～］",g:"continue (by itself)",l:32,x:"{三日|みっか}も {雨|あめ}が《{続|つづ}いて》 います。",e:"It's been raining for three days straight."}]},
+{id:"todokeru",k:"自他・意味",t:"届ける・届く・送る・渡す",n:"送る = send (off). 届ける = deliver (bring it all the way). 届く = it arrives. 渡す = hand over, in person.",m:[
+ {w:"送ります",r:"おくります",f:"［荷物を～］",g:"send",l:7,x:"{国|くに}の {母|はは}に {荷物|にもつ}を《{送|おく}りました》。",e:"I sent a package to my mother back home."},
+ {w:"届けます",r:"とどけます",f:"［忘れ物を～］",g:"deliver, bring",l:48,x:"{財布|さいふ}を {拾|ひろ}ったので、{交番|こうばん}に《{届|とど}けました》。",e:"I found a wallet, so I took it to the police box."},
+ {w:"届きます",r:"とどきます",f:"［荷物が～］",g:"arrive, be delivered",l:46,x:"{注文|ちゅうもん}した {本|ほん}が やっと《{届|とど}きました》。",e:"The book I ordered finally arrived."},
+ {w:"渡します",r:"わたします",f:"［書類を～］",g:"hand over",l:46,x:"この {手紙|てがみ}を {田中|たなか}さんに《{渡|わた}して》 ください。",e:"Please give this letter to Mr. Tanaka."}]},
+{id:"narabu",k:"自他",t:"並べる・並ぶ",n:"並べる = you line them up. 並ぶ = they line up / you queue.",m:[
+ {w:"並べます",r:"ならべます",f:"［いすを～］",g:"line up, arrange (you)",l:30,x:"{会議|かいぎ}の {前|まえ}に、いすを《{並|なら}べて》 おきます。",e:"I'll set out the chairs before the meeting."},
+ {w:"並びます",r:"ならびます",f:"［人が～］",g:"line up, queue",l:42,x:"あの ラーメン{屋|や}は いつも {人|ひと}が《{並|なら}んで》 います。",e:"There's always a line at that ramen shop."}]},
+{id:"yogosu",k:"自他",t:"汚す・汚れる・汚い",n:"汚す = you get it dirty. 汚れる = it gets dirty. 汚い = dirty (a description).",m:[
+ {w:"汚します",r:"よごします",f:"［服を～］",g:"make dirty",l:37,x:"{子|こ}どもが また {服|ふく}を《{汚|よご}しました》。",e:"The kids got their clothes dirty again."},
+ {w:"汚れます",r:"よごれます",f:"［服が～］",g:"get dirty",l:29,x:"{雨|あめ}の {日|ひ}は {靴|くつ}が すぐ《{汚|よご}れます》。",e:"Shoes get dirty fast on rainy days."},
+ {w:"汚い",r:"きたない",f:"",g:"dirty",l:39,x:"{部屋|へや}が《{汚|きたな}い》ですね。{掃除|そうじ}しましょう。",e:"The room's dirty, huh. Let's clean."}]},
+{id:"kataduke",k:"意味",t:"片付ける・片付く・しまう・掃除する・洗う",n:"片付ける = tidy up (put things in order). 片付く = it's tidied. しまう = put away (out of sight). 掃除する = clean (a room — dust, sweep). 洗う = wash (with water).",m:[
+ {w:"片付けます",r:"かたづけます",f:"［机の上を～］",g:"tidy up",l:29,x:"{机|つくえ}の {上|うえ}を《{片付|かたづ}けて》から、{勉強|べんきょう}します。",e:"I'll tidy my desk before I study."},
+ {w:"片付きます",r:"かたづきます",f:"［荷物が～］",g:"get tidied, be in order",l:26,x:"{引|ひ}っ{越|こ}しの {荷物|にもつ}が《{片付|かたづ}きました》。",e:"The boxes from the move are all sorted."},
+ {w:"しまいます",r:"しまいます",f:"［服を～］",g:"put away",l:30,x:"{冬|ふゆ}の {服|ふく}を {押|お}し{入|い}れに《しまいました》。",e:"I put my winter clothes away in the closet."},
+ {w:"掃除します",r:"そうじします",f:"［部屋を～］",g:"clean (a room)",l:19,x:"{日曜日|にちようび}は {部屋|へや}を《{掃除|そうじ}します》。",e:"On Sundays I clean my room."},
+ {w:"洗います",r:"あらいます",f:"［皿を～］",g:"wash",l:18,x:"{食事|しょくじ}の あとで、お{皿|さら}を《{洗|あら}います》。",e:"I wash the dishes after the meal."}]},
+{id:"niru",k:"自他・意味",t:"沸かす・煮る・煮える・焼く・焼ける・火にかける",n:"沸かす = bring water to a boil (only liquids!). 煮る = cook / simmer food in liquid; 煮える = it's cooked through. 焼く = grill, bake, roast; 焼ける = it's done (or burns). 火にかける = put on the stove.",m:[
+ {w:"沸かします",r:"わかします",f:"［お湯を～］",g:"boil (water)",l:42,x:"お{茶|ちゃ}を {入|い}れる ために、お{湯|ゆ}を《{沸|わ}かします》。",e:"I'll boil water to make tea."},
+ {w:"煮ます",r:"にます",f:"［野菜を～］",g:"simmer, cook in liquid",l:34,x:"{肉|にく}と {野菜|やさい}を {一時間|いちじかん}《{煮|に}ます》。",e:"Simmer the meat and vegetables for an hour."},
+ {w:"煮えます",r:"にえます",f:"［野菜が～］",g:"be cooked through",l:34,x:"{野菜|やさい}が まだ《{煮|に}えて》 いません。",e:"The vegetables aren't cooked through yet."},
+ {w:"焼きます",r:"やきます",f:"［パンを～］",g:"bake, grill, roast",l:46,x:"{毎朝|まいあさ} パンを《{焼|や}いて》 {食|た}べます。",e:"Every morning I toast some bread and eat it."},
+ {w:"焼けます",r:"やけます",f:"［肉が～］",g:"be baked / grilled (done)",l:46,x:"{肉|にく}が おいしそうに《{焼|や}けました》。",e:"The meat's grilled and looks delicious."},
+ {w:"火にかけます",r:"ひにかけます",f:"［鍋を～］",g:"put on the stove",l:34,x:"{鍋|なべ}を《{火|ひ}に かけて》、{水|みず}を {入|い}れます。",e:"Put the pot on the stove and add water."}]},
+/* ---------- meaning overlaps ---------- */
+{id:"kiru",k:"意味",t:"着る・はく・かぶる・かける・する",n:"English “put on / wear” splits by body part: the torso 着る, legs and feet はく, the head かぶる, glasses かける, accessories (ties, watches, rings) する.",m:[
+ {w:"着ます",r:"きます",f:"［シャツを～］",g:"put on (shirt, coat)",l:22,x:"{寒|さむ}いから、コートを《{着|き}て》 {行|い}きます。",e:"It's cold, so I'll wear a coat."},
+ {w:"はきます",r:"はきます",f:"［靴を～］",g:"put on (shoes, trousers)",l:22,x:"{新|あたら}しい {靴|くつ}を《はいて》 {出|で}かけました。",e:"I went out in my new shoes."},
+ {w:"かぶります",r:"かぶります",f:"［帽子を～］",g:"put on (a hat)",l:22,x:"{夏|なつ}は {帽子|ぼうし}を《かぶった》 ほうが いいですよ。",e:"You should wear a hat in summer."},
+ {w:"かけます",r:"かけます",f:"［眼鏡を～］",g:"put on (glasses)",l:22,x:"{眼鏡|めがね}を《かけて》 いる {人|ひと}が {田中|たなか}さんです。",e:"The person wearing glasses is Mr. Tanaka."}]},
+{id:"shiru",k:"意味",t:"知る・知っている・わかる・知り合う・会う",n:"知る = come to know (知っています = know). わかる = understand. 知り合う = get acquainted (become people who know each other). 会う = meet, see someone. (付き合う = keep company / go out with — common, but not in Minna.)",m:[
+ {w:"知ります",r:"しります",f:"［ニュースを～］",g:"get to know, find out",l:15,x:"その ニュースは テレビで《{知|し}りました》。",e:"I found out about that news on TV."},
+ {w:"知って います",r:"しって います",f:"［住所を～］",g:"know (state)",l:15,x:"{山田|やまだ}さんの {住所|じゅうしょ}を《{知|し}って います》か。 ― いいえ、{知|し}りません。",e:"Do you know Ms. Yamada's address? — No, I don't."},
+ {w:"わかります",r:"わかります",f:"［意味が～］",g:"understand",l:9,x:"{先生|せんせい}の {説明|せつめい}は よく《わかりました》。",e:"I understood the teacher's explanation well."},
+ {w:"知り合います",r:"しりあいます",f:"［人と～］",g:"get acquainted",l:43,x:"{妻|つま}とは {大学|だいがく}で《{知|し}り{合|あ}いました》。",e:"I got to know my wife at university."},
+ {w:"会います",r:"あいます",f:"［友達に～］",g:"meet, see (someone)",l:6,x:"{週末|しゅうまつ}、{久|ひさ}しぶりに {友達|ともだち}に《{会|あ}いました》。",e:"I saw a friend this weekend for the first time in ages."}]},
+{id:"oshieru",k:"意味",t:"教える・習う・勉強する・練習する",n:"教える = teach (also: tell someone an address, a way). 習う = learn FROM someone (lessons). 勉強する = study (on your own or at school). 練習する = practice (a skill).",m:[
+ {w:"教えます",r:"おしえます",f:"［日本語を～］",g:"teach, tell",l:7,x:"すみません、{住所|じゅうしょ}を《{教|おし}えて》 ください。",e:"Excuse me, could you tell me your address?"},
+ {w:"習います",r:"ならいます",f:"［ピアノを～］",g:"learn (from someone)",l:7,x:"{子|こ}どもの とき、ピアノを《{習|なら}って》 いました。",e:"I took piano lessons as a kid."},
+ {w:"勉強します",r:"べんきょうします",f:"",g:"study",l:4,x:"{毎晩|まいばん} {図書館|としょかん}で《{勉強|べんきょう}します》。",e:"I study at the library every night."},
+ {w:"練習します",r:"れんしゅうします",f:"",g:"practice",l:19,x:"{毎日|まいにち} ピアノを《{練習|れんしゅう}します》。",e:"I practice the piano every day."}]},
+{id:"kasu",k:"意味",t:"貸す・借りる・返す",n:"貸す = lend (it goes out from you). 借りる = borrow (it comes to you, from に). 返す = give it back.",m:[
+ {w:"貸します",r:"かします",f:"［本を～］",g:"lend",l:7,x:"{友達|ともだち}に {傘|かさ}を《{貸|か}しました》。",e:"I lent my umbrella to a friend."},
+ {w:"借ります",r:"かります",f:"［本を～］",g:"borrow",l:7,x:"{図書館|としょかん}で {本|ほん}を《{借|か}りました》。",e:"I borrowed a book from the library."},
+ {w:"返します",r:"かえします",f:"［お金を～］",g:"give back",l:17,x:"{借|か}りた お{金|かね}は {来週|らいしゅう}《{返|かえ}します》。",e:"I'll pay back the money I borrowed next week."}]},
+{id:"ageru",k:"意味",t:"あげる・くれる・もらう",n:"Direction decides: あげる = from me (or anyone) outward. くれる = to me / my side. もらう = I receive (from に). Polite: いただく / くださる; down: やる.",m:[
+ {w:"あげます",r:"あげます",f:"［花を～］",g:"give (outward)",l:7,x:"{母|はは}の {誕生日|たんじょうび}に {花|はな}を《あげました》。",e:"I gave my mother flowers for her birthday."},
+ {w:"くれます",r:"くれます",f:"［本を～］",g:"give (to me)",l:24,x:"{友達|ともだち}が {旅行|りょこう}の お{土産|みやげ}を《くれました》。",e:"A friend gave me a souvenir from her trip."},
+ {w:"もらいます",r:"もらいます",f:"［プレゼントを～］",g:"receive",l:7,x:"{父|ちち}に {時計|とけい}を《もらいました》。",e:"I got a watch from my father."},
+ {w:"いただきます",r:"いただきます",f:"",g:"receive (humble)",l:41,x:"{先生|せんせい}に {辞書|じしょ}を《いただきました》。",e:"I received a dictionary from my teacher."},
+ {w:"くださいます",r:"くださいます",f:"",g:"give me (respectful)",l:41,x:"{社長|しゃちょう}が お{菓子|かし}を《くださいました》。",e:"The company president kindly gave me some sweets."},
+ {w:"やります",r:"やります",f:"［えさを～］",g:"give (to animals, plants)",l:41,x:"{毎朝|まいあさ} {花|はな}に {水|みず}を《やります》。",e:"Every morning I water the flowers."}]},
+{id:"kiku",k:"意味・多義",t:"聞く・聞こえる・見る・見える・見せる",n:"聞く = listen / ask; 聞こえる = a sound reaches you by itself. 見る = look, watch; 見える = comes into view; 見せる = show (to someone).",m:[
+ {w:"聞きます",r:"ききます",f:"［音楽を～］",g:"listen",l:6,x:"{毎朝|まいあさ} ラジオを《{聞|き}きます》。",e:"I listen to the radio every morning."},
+ {w:"聞きます",r:"ききます",f:"［先生に～］",g:"ask",l:23,x:"わからない ときは、{先生|せんせい}に《{聞|き}いて》 ください。",e:"When you don't understand, ask the teacher."},
+ {w:"聞こえます",r:"きこえます",f:"［音が～］",g:"can be heard",l:27,x:"{隣|となり}の {部屋|へや}から ピアノの {音|おと}が《{聞|き}こえます》。",e:"I can hear a piano from the next room."},
+ {w:"見えます",r:"みえます",f:"［山が～］",g:"can be seen",l:27,x:"{天気|てんき}が いいと、ここから {富士山|ふじさん}が《{見|み}えます》。",e:"When the weather's good, you can see Mt. Fuji from here."},
+ {w:"見せます",r:"みせます",f:"［写真を～］",g:"show",l:14,x:"{旅行|りょこう}の {写真|しゃしん}を《{見|み}せて》 ください。",e:"Show me your trip photos."}]},
+{id:"omou",k:"意味",t:"思う・考える・思い出す",n:"思う = think, feel (an opinion, a hunch). 考える = think something over, consider (effort). 思い出す = remember, recall.",m:[
+ {w:"思います",r:"おもいます",f:"",g:"think, feel",l:21,x:"{明日|あした}は {雨|あめ}が {降|ふ}ると《{思|おも}います》。",e:"I think it'll rain tomorrow."},
+ {w:"考えます",r:"かんがえます",f:"",g:"consider, think over",l:25,x:"もう {一度|いちど} よく《{考|かんが}えて》 ください。",e:"Please think it over once more."},
+ {w:"思い出します",r:"おもいだします",f:"",g:"remember, recall",l:15,x:"この {歌|うた}を {聞|き}くと、{国|くに}の {家族|かぞく}を《{思|おも}い{出|だ}します》。",e:"This song reminds me of my family back home."}]},
+{id:"iu",k:"意味",t:"言う・話す・申す・伝える",n:"言う = say (words, a name). 話す = talk, speak (a language, a conversation). 申す = humble “say”. 伝える = pass on (a message).",m:[
+ {w:"言います",r:"いいます",f:"",g:"say",l:21,x:"{日本|にほん}では {食|た}べる {前|まえ}に「いただきます」と《{言|い}います》。",e:"In Japan you say “itadakimasu” before eating."},
+ {w:"話します",r:"はなします",f:"",g:"speak, talk",l:14,x:"{母|はは}と {電話|でんわ}で {一時間|いちじかん}《{話|はな}しました》。",e:"I talked with my mother on the phone for an hour."},
+ {w:"申します",r:"もうします",f:"",g:"say (humble: my name)",l:50,x:"はじめまして。マリアと《{申|もう}します》。",e:"How do you do. My name is Maria."},
+ {w:"伝えます",r:"つたえます",f:"［伝言を～］",g:"pass on, tell",l:33,x:"{会議|かいぎ}は {明日|あした}に なったと、{田中|たなか}さんに《{伝|つた}えて》 ください。",e:"Please tell Mr. Tanaka the meeting moved to tomorrow."}]},
+{id:"sumu",k:"意味",t:"住む・泊まる・いる・通う",n:"住む = live (somewhere, long-term). 泊まる = stay the night. いる = be (somewhere, now). 通う = commute, go regularly.",m:[
+ {w:"住みます",r:"すみます",f:"［東京に～］",g:"live",l:15,x:"{私|わたし}は {鎌倉|かまくら}に《{住|す}んで》 います。",e:"I live in Kamakura."},
+ {w:"泊まります",r:"とまります",f:"［ホテルに～］",g:"stay overnight",l:19,x:"{友達|ともだち}の {家|うち}に {二日|ふつか}《{泊|と}まりました》。",e:"I stayed two nights at a friend's place."},
+ {w:"います",r:"います",f:"［家に～］",g:"be (somewhere)",l:10,x:"{今|いま}、{駅|えき}の {前|まえ}に《います》。",e:"I'm in front of the station right now."},
+ {w:"通います",r:"かよいます",f:"［大学に～］",g:"commute, attend",l:28,x:"{毎日|まいにち} バスで {会社|かいしゃ}に《{通|かよ}って》 います。",e:"I commute to work by bus every day."}]},
+{id:"toru",k:"同音・多義",t:"取る・撮る・とる",n:"とる has many jobs. 取る = take, pass, get (also: take a holiday, grow old). 撮る = take (a photo / video) — same sound, its own kanji.",m:[
+ {w:"取ります",r:"とります",f:"［塩を～］",g:"take, pass",l:14,x:"すみません、その {塩|しお}を《{取|と}って》 ください。",e:"Excuse me, could you pass the salt?"},
+ {w:"撮ります",r:"とります",f:"［写真を～］",g:"take (a photo)",l:6,x:"ここで {写真|しゃしん}を《{撮|と}っても》 いいですか。",e:"May I take a photo here?"},
+ {w:"取ります",r:"とります",f:"［休みを～］",g:"take (time off)",l:31,x:"{夏|なつ}に {一週間|いっしゅうかん} {休|やす}みを《{取|と}る》つもりです。",e:"I plan to take a week off in summer."},
+ {w:"取ります",r:"とります",f:"［年を～］",g:"grow old",l:25,x:"{年|とし}を《{取|と}る》と、{朝|あさ} {早|はや}く {起|お}きます。",e:"As you get older, you wake up early."}]},
+{id:"kakeru",k:"多義",t:"かける・かかる",n:"One verb, many jobs: かける = make (a call), put on (glasses), hang, lock, sit (in a chair), put on the stove, cause (trouble). かかる = it takes (time, money), it's locked.",m:[
+ {w:"かけます",r:"かけます",f:"［電話を～］",g:"make (a call)",l:7,x:"{夜|よる} {国|くに}の {母|はは}に {電話|でんわ}を《かけます》。",e:"At night I call my mother back home."},
+ {w:"掛けます",r:"かけます",f:"［コートを～］",g:"hang",l:30,x:"コートは ここに《{掛|か}けて》 ください。",e:"Please hang your coat here."},
+ {w:"掛けます",r:"かけます",f:"［かぎを～］",g:"lock",l:38,x:"{出|で}かける {前|まえ}に、かぎを《{掛|か}けました》か。",e:"Did you lock up before going out?"},
+ {w:"掛けます",r:"かけます",f:"［いすに～］",g:"sit down (on a chair)",l:49,x:"どうぞ、こちらに お《{掛|か}け》ください。",e:"Please, have a seat here."},
+ {w:"かかります",r:"かかります",f:"［時間が～］",g:"take (time, money)",l:11,x:"{家|うち}から {会社|かいしゃ}まで {一時間|いちじかん}《かかります》。",e:"It takes an hour from home to work."},
+ {w:"掛かります",r:"かかります",f:"［かぎが～］",g:"be locked",l:29,x:"ドアに かぎが《{掛|か}かって》 います。",e:"The door is locked."}]},
+{id:"hiku",k:"同音",t:"弾く・引く・ひく（かぜを）",n:"All ひく. 弾く = play (piano, guitar). 引く = pull (a door, a line). かぜを ひく = catch a cold.",m:[
+ {w:"弾きます",r:"ひきます",f:"［ピアノを～］",g:"play (an instrument)",l:18,x:"{姉|あね}は ピアノを《{弾|ひ}く》のが {上手|じょうず}です。",e:"My sister is good at playing the piano."},
+ {w:"引きます",r:"ひきます",f:"［ドアを～］",g:"pull",l:23,x:"この ドアは {押|お}さないで、《{引|ひ}いて》 ください。",e:"Don't push this door — pull it."},
+ {w:"ひきます",r:"ひきます",f:"［かぜを～］",g:"catch (a cold)",l:32,x:"かぜを《ひいた》ので、{会社|かいしゃ}を {休|やす}みました。",e:"I caught a cold, so I took the day off."}]},
+{id:"kimasu",k:"同音",t:"来ます・着ます・切ります・着きます",n:"Sound-alikes: 来ます (come) and 着ます (wear) are both きます. 切ります = cut (きります). 着きます = arrive (つきます) — same 着 as wear!",m:[
+ {w:"来ます",r:"きます",f:"",g:"come",l:5,x:"{明日|あした}、{友達|ともだち}が うちに《{来|き}ます》。",e:"A friend is coming over tomorrow."},
+ {w:"着ます",r:"きます",f:"［服を～］",g:"wear, put on",l:22,x:"パーティーに {着物|きもの}を《{着|き}て》 {行|い}きます。",e:"I'll wear a kimono to the party."},
+ {w:"切ります",r:"きります",f:"［紙を～］",g:"cut",l:7,x:"はさみで {紙|かみ}を《{切|き}ります》。",e:"I cut the paper with scissors."},
+ {w:"着きます",r:"つきます",f:"［駅に～］",g:"arrive",l:25,x:"{飛行機|ひこうき}は {三時|さんじ}に {空港|くうこう}に《{着|つ}きます》。",e:"The plane arrives at the airport at three."}]},
+{id:"okiru",k:"同音",t:"起きる・起きる・置く",n:"おきます ×3: 起きる = get up; 起きる (L44) = happen (an accident, an earthquake); 置く = put, place.",m:[
+ {w:"起きます",r:"おきます",f:"［朝～］",g:"get up",l:4,x:"{毎朝|まいあさ} {六時|ろくじ}に《{起|お}きます》。",e:"I get up at six every morning."},
+ {w:"起きます",r:"おきます",f:"［事故が～］",g:"happen",l:44,x:"この {道|みち}では よく {事故|じこ}が《{起|お}きます》。",e:"Accidents often happen on this road."},
+ {w:"置きます",r:"おきます",f:"［机に～］",g:"put, place",l:15,x:"かばんは {机|つくえ}の {上|うえ}に《{置|お}いて》 ください。",e:"Put your bag on the desk."}]},
+{id:"au",k:"同音",t:"会う・合う・間に合う",n:"会う = meet (a person). 合う = fit, match (sizes, answers, tastes). 間に合う = be in time.",m:[
+ {w:"会います",r:"あいます",f:"［友達に～］",g:"meet",l:6,x:"{駅|えき}で {先生|せんせい}に《{会|あ}いました》。",e:"I ran into my teacher at the station."},
+ {w:"合います",r:"あいます",f:"［サイズが～］",g:"fit, match",l:40,x:"この {靴|くつ}は サイズが《{合|あ}いません》。",e:"These shoes aren't the right size."},
+ {w:"間に合います",r:"まにあいます",f:"［時間に～］",g:"be in time",l:26,x:"タクシーで {行|い}けば、まだ《{間|ま}に{合|あ}います》。",e:"If we take a taxi, we'll still make it."}]},
+{id:"wakaru",k:"同音",t:"わかる・別れる・沸かす",n:"わか- sound-alikes: わかる = understand. 別れる = part, say goodbye. 沸かす = boil (water).",m:[
+ {w:"わかります",r:"わかります",f:"［意味が～］",g:"understand",l:9,x:"この ことばの {意味|いみ}が《わかりますか》。",e:"Do you understand what this word means?"},
+ {w:"別れます",r:"わかれます",f:"［人と～］",g:"part, separate",l:44,x:"{駅|えき}で {友達|ともだち}と《{別|わか}れて》、{一人|ひとり}で {帰|かえ}りました。",e:"I said goodbye to my friend at the station and went home alone."},
+ {w:"沸かします",r:"わかします",f:"［お湯を～］",g:"boil",l:42,x:"お{風呂|ふろ}を《{沸|わ}かして》 おきますね。",e:"I'll run the bath (heat it) for you."}]},
+/* ---------- adjectives & nouns ---------- */
+{id:"atsui",k:"同音・意味",t:"暑い・熱い・厚い・暖かい・温かい",n:"あつい ×3: 暑い = hot weather, 熱い = hot to the touch (tea, a bath), 厚い = thick (a book, a coat). あたたかい: 暖かい = warm weather/rooms, 温かい = warm things (soup, a heart).",m:[
+ {w:"暑い",r:"あつい",f:"［夏が～］",g:"hot (weather)",l:8,x:"{今日|きょう}は {本当|ほんとう}に《{暑|あつ}い》ですね。",e:"It's really hot today, isn't it."},
+ {w:"熱い",r:"あつい",f:"［お茶が～］",g:"hot (to the touch)",l:8,x:"この お{茶|ちゃ}は《{熱|あつ}い》ですから、{気|き}を つけて ください。",e:"This tea is hot, so be careful."},
+ {w:"厚い",r:"あつい",f:"［本が～］",g:"thick",l:44,x:"《{厚|あつ}い》コートを {着|き}て {出|で}かけました。",e:"I went out in a thick coat."},
+ {w:"暖かい",r:"あたたかい",f:"［部屋が～］",g:"warm (weather, room)",l:12,x:"{春|はる}に なって、《{暖|あたた}かく》 なりました。",e:"It's spring and it's gotten warm."},
+ {w:"温かい",r:"あたたかい",f:"［スープが～］",g:"warm (food, heart)",l:12,x:"《{温|あたた}かい》{料理|りょうり}が {食|た}べたいです。",e:"I want something warm to eat."}]},
+{id:"samui",k:"意味",t:"寒い・冷たい・涼しい",n:"寒い = cold weather / feeling cold. 冷たい = cold to the touch (water, a drink — or a person!). 涼しい = pleasantly cool.",m:[
+ {w:"寒い",r:"さむい",f:"［冬が～］",g:"cold (weather)",l:8,x:"{北海道|ほっかいどう}の {冬|ふゆ}は とても《{寒|さむ}い》です。",e:"Winter in Hokkaido is very cold."},
+ {w:"冷たい",r:"つめたい",f:"［水が～］",g:"cold (to the touch)",l:8,x:"《{冷|つめ}たい》ビールが {飲|の}みたいです。",e:"I want an ice-cold beer."},
+ {w:"涼しい",r:"すずしい",f:"［風が～］",g:"cool (pleasant)",l:12,x:"{夜|よる}は《{涼|すず}しく》 なりましたね。",e:"The nights have gotten cool, haven't they."}]},
+{id:"chiisai",k:"意味",t:"小さい・細かい・細い・狭い・短い・低い・少ない",n:"English “small / little” splits: 小さい = small in size. 細かい = fine, detailed (small change!). 細い = thin, slender. 狭い = narrow, cramped (rooms, roads). 短い = short (length, time). 低い = low, short (height). 少ない = few, not much.",m:[
+ {w:"小さい",r:"ちいさい",f:"",g:"small (size)",l:8,x:"《{小|ちい}さい》 かばんですが、たくさん {入|はい}ります。",e:"It's a small bag, but it holds a lot."},
+ {w:"細かい",r:"こまかい",f:"［お金が～］",g:"fine, detailed; small (change)",l:9,x:"すみません、《{細|こま}かい》お{金|かね}が ありません。",e:"Sorry, I don't have small change."},
+ {w:"細い",r:"ほそい",f:"［道が～］",g:"thin, slender",l:44,x:"この {道|みち}は《{細|ほそ}い》ですから、{車|くるま}は {通|とお}れません。",e:"This road is too narrow for cars."},
+ {w:"狭い",r:"せまい",f:"［部屋が～］",g:"narrow, cramped",l:13,x:"{私|わたし}の {部屋|へや}は《{狭|せま}い》ですが、{明|あか}るいです。",e:"My room is small, but it's bright."},
+ {w:"短い",r:"みじかい",f:"",g:"short (length, time)",l:16,x:"{髪|かみ}を《{短|みじか}く》 しました。",e:"I cut my hair short."},
+ {w:"低い",r:"ひくい",f:"［背が～］",g:"low, short (height)",l:8,x:"{兄|あに}は {背|せ}が《{低|ひく}い》です。",e:"My older brother is short."},
+ {w:"少ない",r:"すくない",f:"［人が～］",g:"few, not much",l:12,x:"{日曜日|にちようび}の {朝|あさ}は {電車|でんしゃ}が《{少|すく}ない》です。",e:"There aren't many trains on Sunday mornings."}]},
+{id:"hayai",k:"同音・意味",t:"早い・速い・遅い・遅れる",n:"はやい: 早い = early, soon (time); 速い = fast (speed). おそい = late OR slow. 遅れる = be late (for something).",m:[
+ {w:"早い",r:"はやい",f:"［朝が～］",g:"early",l:12,x:"{明日|あした}は《{早|はや}く》 {起|お}きなければ なりません。",e:"I have to get up early tomorrow."},
+ {w:"速い",r:"はやい",f:"［電車が～］",g:"fast",l:12,x:"{新幹線|しんかんせん}は とても《{速|はや}い》です。",e:"The shinkansen is very fast."},
+ {w:"遅い",r:"おそい",f:"",g:"late; slow",l:12,x:"もう《{遅|おそ}い》ですから、{寝|ね}ましょう。",e:"It's late now — let's go to bed."},
+ {w:"遅れます",r:"おくれます",f:"［時間に～］",g:"be late (for)",l:26,x:"バスが {来|こ}なくて、{会議|かいぎ}に《{遅|おく}れました》。",e:"The bus didn't come, so I was late for the meeting."}]},
+{id:"tanoshii",k:"意味",t:"楽しい・うれしい・おもしろい",n:"楽しい = fun, enjoyable (an experience you're in). うれしい = happy, glad (because something good happened). おもしろい = interesting, funny.",m:[
+ {w:"楽しい",r:"たのしい",f:"",g:"fun, enjoyable",l:8,x:"{昨日|きのう}の パーティーは《{楽|たの}しかった》です。",e:"Yesterday's party was fun."},
+ {w:"うれしい",r:"うれしい",f:"",g:"glad, happy",l:30,x:"{国|くに}の {友達|ともだち}から {手紙|てがみ}が {来|き}て、とても《うれしい》です。",e:"A letter came from a friend back home — I'm so happy."},
+ {w:"おもしろい",r:"おもしろい",f:"",g:"interesting, funny",l:8,x:"この {本|ほん}は とても《おもしろい》です。",e:"This book is really interesting."}]},
+{id:"byouin",k:"同音",t:"病院・美容院 ・ 切手・切符",n:"Tiny sound differences, big meaning differences: びょういん (hospital) vs びよういん (hair salon); きって (stamp) vs きっぷ (ticket).",m:[
+ {w:"病院",r:"びょういん",f:"",g:"hospital",l:1,x:"{熱|ねつ}が {高|たか}いので、《{病院|びょういん}》へ {行|い}きます。",e:"I have a high fever, so I'm going to the hospital."},
+ {w:"美容院",r:"びよういん",f:"",g:"hair salon",l:28,x:"《{美容院|びよういん}》で {髪|かみ}を {切|き}りました。",e:"I got my hair cut at the salon."},
+ {w:"切手",r:"きって",f:"",g:"postage stamp",l:11,x:"{郵便局|ゆうびんきょく}で《{切手|きって}》を {買|か}いました。",e:"I bought stamps at the post office."},
+ {w:"切符",r:"きっぷ",f:"",g:"ticket",l:7,x:"{駅|えき}で {大阪|おおさか}までの《{切符|きっぷ}》を {買|か}いました。",e:"I bought a ticket to Osaka at the station."}]},
+{id:"oji",k:"同音・意味",t:"おじ・おじさん・おじいさん ・ おば・おばさん・おばあさん",n:"Length matters: おじさん (uncle / a middle-aged man) vs おじいさん (grandfather / an old man). Same for おばさん / おばあさん. Without さん (おじ, おば) = MY uncle / aunt.",m:[
+ {w:"おじさん",r:"おじさん",f:"",g:"uncle; man (middle-aged)",l:41,x:"{田中|たなか}さんの《おじさん》は {医者|いしゃ}です。",e:"Mr. Tanaka's uncle is a doctor."},
+ {w:"おじいさん",r:"おじいさん",f:"",g:"grandfather; old man",l:24,x:"《おじいさん》は {九十歳|きゅうじゅっさい}ですが、{元気|げんき}です。",e:"Grandpa is ninety but still healthy."},
+ {w:"おばさん",r:"おばさん",f:"",g:"aunt; woman (middle-aged)",l:41,x:"{隣|となり}の《おばさん》が お{菓子|かし}を くれました。",e:"The lady next door gave me some sweets."},
+ {w:"おばあさん",r:"おばあさん",f:"",g:"grandmother; old woman",l:24,x:"《おばあさん》が {電車|でんしゃ}で {立|た}って いたので、{荷物|にもつ}を {持|も}って あげました。",e:"An old woman was standing on the train, so I held her bag for her."},
+ {w:"おじ",r:"おじ",f:"",g:"(my) uncle",l:41,x:"{私|わたし}の《おじ》は {大阪|おおさか}に {住|す}んで います。",e:"My uncle lives in Osaka."}]},
+{id:"shujin",k:"意味",t:"主人・夫・ご主人・妻・家内・奥さん",n:"Mine vs yours: 主人 / 夫 = my husband, ご主人 = your/someone's husband. 妻 / 家内 = my wife, 奥さん = your/someone's wife.",m:[
+ {w:"主人",r:"しゅじん",f:"",g:"(my) husband",l:9,x:"《{主人|しゅじん}》は {銀行|ぎんこう}で {働|はたら}いて います。",e:"My husband works at a bank."},
+ {w:"ご主人",r:"ごしゅじん",f:"",g:"(your) husband",l:9,x:"《ご{主人|しゅじん}》は お{元気|げんき}ですか。",e:"How is your husband?"},
+ {w:"妻",r:"つま",f:"",g:"(my) wife",l:9,x:"《{妻|つま}》と {一緒|いっしょ}に {旅行|りょこう}しました。",e:"I traveled with my wife."},
+ {w:"奥さん",r:"おくさん",f:"",g:"(your) wife",l:9,x:"《{奥|おく}さん》も {一緒|いっしょ}に {来|き}ませんか。",e:"Won't your wife come along too?"}]},
+{id:"sasou",k:"意味",t:"誘う・招待する・呼ぶ",n:"誘う = invite casually, ask someone to join you. 招待する = formally invite (weddings, events). 呼ぶ = call (someone over, a taxi), invite over.",m:[
+ {w:"誘います",r:"さそいます",f:"［友達を～］",g:"invite, ask along",l:28,x:"{友達|ともだち}を {映画|えいが}に《{誘|さそ}いました》が、{忙|いそが}しいと {言|い}われました。",e:"I asked a friend to a movie, but she said she was busy."},
+ {w:"招待します",r:"しょうたいします",f:"［結婚式に～］",g:"invite (formally)",l:37,x:"{会社|かいしゃ}の {人|ひと}を {結婚式|けっこんしき}に《{招待|しょうたい}しました》。",e:"I invited people from work to my wedding."},
+ {w:"呼びます",r:"よびます",f:"［タクシーを～］",g:"call",l:14,x:"{雨|あめ}ですから、タクシーを《{呼|よ}びましょう》。",e:"It's raining, so let's call a taxi."}]},
+{id:"tsuku2",k:"意味",t:"着く・到着する・届く",n:"着く = arrive (everyday). 到着する = arrive (announcements, formal). 届く = a thing arrives / reaches (a package, a letter).",m:[
+ {w:"着きます",r:"つきます",f:"［駅に～］",g:"arrive",l:25,x:"{家|うち}に《{着|つ}いたら》、メールします。",e:"I'll email you when I get home."},
+ {w:"到着します",r:"とうちゃくします",f:"［空港に～］",g:"arrive (formal)",l:40,x:"{飛行機|ひこうき}は {午後|ごご} {三時|さんじ}に《{到着|とうちゃく}します》。",e:"The flight arrives at 3 p.m."},
+ {w:"届きます",r:"とどきます",f:"［手紙が～］",g:"(a thing) arrive",l:46,x:"{母|はは}から {手紙|てがみ}が《{届|とど}きました》。",e:"A letter came from my mother."}]}
+];
+
+/* ===== まぎらわしい組 — confusing sets: 語彙／動詞 sort option + どれ？ quiz (2026-12-22) ===== */
+const CRUBY = /\{([^|}]+)\|([^}]+)\}/g;
+const cKanji = t => t.replace(CRUBY, "$1").replace(/[《》]/g, "");
+const cKana  = t => t.replace(CRUBY, "$2").replace(/[《》]/g, "");
+const cHTML = (t, mode) => t.replace(/《(.*?)》/g, (a, b) => mode === "blank" ? `<span class="cblank">${"＿".repeat(3)}</span>` : `<b class="chi">${b}</b>`)
+                            .replace(CRUBY, (a, k, r) => RB(k, r));
+const cKey = m => "C:" + m.w + "|" + m.r + "|" + m.f;
+const isVerbSet = c => c.m.every(m => /ます$/.test(m.w));
+function setsSel(F, vOnly){
+  const M = makeQ(F.q);
+  const cs = CONFUSE.filter(c => !vOnly || isVerbSet(c));
+  if(M) return cs.filter(c => c.m.some(m => M([m.w, c.t], [m.r], [m.g, c.n])));
+  if(F.star) return cs.filter(c => c.m.some(m => starred(cKey(m))));
+  if(F.lr) return cs.filter(c => c.m.some(m => inRanges(m.l, F.lr)));
+  return cs;                          /* nothing picked = every set */
+}
+function paintSets(F, pfx, vOnly){
+  const cs = setsSel(F, vOnly), n = cs.reduce((a, c) => a + c.m.length, 0);
+  $("#" + pfx + "-count").innerHTML = qNote(F.q) + `<b>${cs.length}</b> ${RB("組","くみ")} ・ ${n} ${RB("語","ご")}`
+    + (!F.q && !F.lr && !F.star ? ` — every set. Pick lessons to see just the sets that touch them.` : "")
+    + `<br><span style="color:var(--dim)">Look-alike words side by side. ▶ めくる flips them set by set; <b>どれ？</b> quizzes you on which one fits a sentence. 📖 For the same words in a story: <a href="dokkai-no-ito.html" style="color:var(--akane)">読解の糸</a> → the まぎらわしい stories.</span>`;
+  $("#" + pfx + "-go").disabled = !cs.length;
+  const pk = $("#" + pfx + "-pick"); if(pk){ pk.style.display = ""; pk.disabled = !cs.length; }
+  const l = $("#" + pfx + "-list");
+  if(!cs.length){ l.innerHTML = `<div class="empty">No confusing sets here — try more lessons, or clear the search.</div>`; return; }
+  l.innerHTML = cs.map(c => `<div class="cset"><div class="csh"><b>${esc(c.t)}</b><span class="tag">${esc(c.k)}</span>
+      <button class="mini cpick" data-c="${c.id}">どれ？</button></div><div class="csn">${esc(c.n)}</div>`
+    + c.m.map(m => `<div class="lrow"><div class="lft">
+        <div class="lj">${esc(m.w)}<span class="cfr">${esc(m.f)}</span></div><div class="lk">${esc(m.r)}</div><div class="lm">${esc(m.g)}</div></div>
+        <div class="rgt"><div><span class="tag">L${m.l}</span></div>
+        <div><button class="mini" data-say="${esc(m.r)}">▶</button>
+        <button class="star ${starred(cKey(m)) ? "on" : ""}" data-star="${esc(cKey(m))}">★</button></div></div></div>`).join("")
+    + `</div>`).join("");
+  wireRows(l);
+  l.querySelectorAll(".cpick").forEach(b => b.onclick = () => startPick([CONFUSE.find(c => c.id === b.dataset.c)]));
+}
+/* flip cards, kept set by set (members shuffled inside a set when シャッフル is on) */
+function setCards(cs){
+  const dir = S.cfg.vdir, out = [];
+  cs.forEach(c => { let ms = c.m.slice(); if(S.cfg.shuffle) ms = shuffled(ms);
+    ms.forEach(m => { const ex = { ja:cKanji(m.x), kn:cKana(m.x), en:m.e }, tag = `${c.t} ・ L${m.l}`;
+      out.push(dir === "ja"
+        ? { key:cKey(m), cueH:"まぎらわしい ・ " + RB("意味","いみ") + "は？", front:m.w, frontEn:false, sub:(m.f ? m.f + "  " : "") + tag,
+            ans:m.g, ansEn:true, kana:m.r, sf:m.r, sb:"", ex, note:c.n }
+        : { key:cKey(m), cueH:"まぎらわしい ・ " + RB("日本語","にほんご") + "で？", front:m.g, frontEn:true, sub:c.k + " ・ " + c.t,
+            ans:m.w + (m.f ? " " + m.f : ""), ansEn:false, kana:m.r, sf:"", sb:m.r, ex, note:c.n }); }); });
+  return out;
+}
+/* どれ？ — which word fits the blank (options = the whole set) */
+let PQ = [], PI = 0, PMISS = [], PRIGHT = 0, PDONE = false;
+function startPick(cs){
+  PQ = []; cs.forEach(c => { let ix = c.m.map((m, i) => i); if(S.cfg.shuffle) ix = shuffled(ix); ix.forEach(i => PQ.push({ c, i })); });
+  pickRun(PQ);
+}
+function pickRun(q){
+  PQ = q; PI = 0; PMISS = []; PRIGHT = 0;
+  $("#flash").classList.add("on"); document.body.style.overflow = "hidden"; drawPick();
+}
+function drawPick(){
+  if(PI >= PQ.length) return pickDone();
+  const { c, i } = PQ[PI], m = c.m[i]; PDONE = false;
+  $("#f-prog").style.width = (PI / PQ.length * 100) + "%";
+  $("#f-num").textContent = `${PI + 1} / ${PQ.length}`;
+  $("#f-wrap").onclick = null;
+  $("#f-wrap").innerHTML = `<div class="fcue"><span>どれ？${ES("which word fits?")} ・ ${esc(c.t)}</span></div>
+    <div class="cq" id="p-q">${cHTML(m.x, "blank")}</div><div class="cqe">${esc(m.e)}</div>
+    <div class="copts">${c.m.map((o, j) => `<button class="copt" data-j="${j}"><span class="cw">${esc(o.w)}</span>`
+      + `<span class="cfr">${esc(o.f)}</span><span class="cr">${o.w === o.r ? "" : esc(o.r)}</span></button>`).join("")}</div>
+    <div id="p-why"></div>`;
+  $("#f-btns").innerHTML = `<button class="aud" id="p-aud">🔈</button><button class="fb-ok" id="p-next" style="opacity:.35">${RB("次","つぎ")}へ${E("next")}</button>`;
+  $("#p-aud").onclick = () => { if(PDONE) speak(cKana(m.x)); };
+  $("#p-next").onclick = () => { if(!PDONE) return; PI++; drawPick(); };
+  $("#f-wrap").querySelectorAll(".copt").forEach(b => b.onclick = () => {
+    if(PDONE) return; PDONE = true;
+    const j = +b.dataset.j, o = c.m[j], ok = j === i || (o.w === m.w && o.r === m.r && o.f === m.f);
+    b.classList.add(ok ? "ok" : "bad");
+    $("#f-wrap").querySelector(`.copt[data-j="${i}"]`).classList.add("ok");
+    if(ok) PRIGHT++; else PMISS.push(PQ[PI]);
+    $("#p-q").innerHTML = cHTML(m.x, "hi");
+    $("#p-why").innerHTML = `<div class="fnote">${ok ? "⭕" : "❌"} <b>${esc(m.w)}</b> ${esc(m.f)} — ${esc(m.g)}<br>${esc(c.n)}</div>`;
+    $("#p-next").style.opacity = "";
+    if(S.cfg.autoplay) speak(cKana(m.x));
+  });
+  paintMute();
+}
+function pickDone(){
+  $("#f-prog").style.width = "100%";
+  const T = PQ.length, pct = T ? Math.round(PRIGHT / T * 100) : 0, miss = PMISS.slice();
+  $("#f-num").textContent = `${T} / ${T}`;
+  $("#f-wrap").innerHTML = `<div class="fdone">
+    <div class="big">どれ？ ${RB("終","お")}わり${E("done")}</div><div class="sc">${pct}%</div>
+    <div class="fsub">${PRIGHT} / ${T}${miss.length ? `　・　${miss.length} ${RB("問","もん")} missed` : ""}</div>
+    <div style="margin-top:26px">
+      ${miss.length ? `<button class="pri" id="p-miss">${RB("間違","まちが")}えたのを もう${RB("一度","いちど")}${ES("redo the misses")}</button>` : ""}
+      <button id="p-all">${RB("全部","ぜんぶ")}もう${RB("一度","いちど")}${ES("all again")}</button>
+      <button id="p-end">${RB("終","お")}わる${ES("finish")}</button></div></div>`;
+  $("#f-btns").innerHTML = "";
+  if(miss.length) $("#p-miss").onclick = () => pickRun(miss);
+  $("#p-all").onclick = () => pickRun(PQ.slice());
+  $("#p-end").onclick = endFlash;
+}
+
 const VF = { n:new Set(), lr:null, lrText:"", q:"", sort:"lesson", star:false };
 /* 2026-12-06: lessons come from the button grid / typed box (51–60 = 中級へ行こう 1–10);
    lessons and JLPT levels ADD together (L1–5 + N3 = those lessons' words plus every N3 word). */
@@ -3717,11 +4094,13 @@ function renderVocab(){
       <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
       <option value="jlpt">JLPT順（じゅん）${OE("by JLPT")}</option>
       <option value="random">ランダム${OE("random")}</option>
+      <option value="sets">まぎらわしい${RB("組","くみ")}${OE("confusing sets")}</option>
     </select>
   </div>
   <div class="count" id="v-count"></div>
   <div class="gorow">
     <button class="go" id="v-go">▶ めくる${ES("flip")}</button>
+    <button class="go" id="v-pick" style="display:none">どれ？${ES("quiz")}</button>
     <select id="v-dir" style="flex:1">
       <option value="ja">日本語（にほんご） → 意味（いみ）${OE("JP → EN")}</option>
       <option value="en">意味（いみ） → 日本語（にほんご）${OE("EN → JP")}</option>
@@ -3738,10 +4117,13 @@ function renderVocab(){
   $("#v-q").oninput  = e => { VF.q = e.target.value.trim(); paintVocab(); };
   $("#v-sort").onchange = e => { VF.sort = e.target.value; paintVocab(); };
   $("#v-dir").onchange  = e => { S.cfg.vdir = e.target.value; save(); };
-  $("#v-go").onclick = () => startFlash(vocabCards(vocabSel()));
+  $("#v-go").onclick = () => VF.sort === "sets" ? startFlash(setCards(setsSel(VF)), true) : startFlash(vocabCards(vocabSel()));
+  $("#v-pick").onclick = () => startPick(setsSel(VF));
   paintVocab();
 }
 function paintVocab(){
+  if(VF.sort === "sets") return paintSets(VF, "v", false);
+  $("#v-pick").style.display = "none";
   const sel = vocabSel();
   $("#v-count").innerHTML = qNote(VF.q) + `<b>${sel.length}</b> ${RB("語","ご")} ${VF.q ? "found" : "selected"}` + (sel.length>400 ? ` — that's a long sitting; consider narrowing.` : "");
   $("#v-go").disabled = !sel.length;
@@ -3826,10 +4208,12 @@ function renderVerb(){
       <option value="kana">かな順（じゅん）${OE("あいうえお order")}</option>
       <option value="group">グループ順（じゅん）${OE("by group")}</option>
       <option value="random">ランダム${OE("random")}</option>
+      <option value="sets">まぎらわしい${RB("組","くみ")}${OE("confusing sets")}</option>
     </select>
   </div>
   <div class="count" id="b-count"></div>
-  <button class="go" id="b-go">▶ めくる${ES("flip")}</button>
+  <div class="gorow"><button class="go" id="b-go">▶ めくる${ES("flip")}</button>
+  <button class="go" id="b-pick" style="display:none">どれ？${ES("quiz")}</button></div>
   <div class="list" id="b-list"></div>`;
   $("#b-sort").value = BF.sort;
   $("#b-g").querySelectorAll("button").forEach(b => b.onclick = ()=>{
@@ -3842,10 +4226,13 @@ function renderVerb(){
   $("#b-none").onclick = () => { BF.forms = new Set(); renderVerb(); };
   $("#b-q").oninput  = e => { BF.q = e.target.value.trim(); paintVerb(); };
   $("#b-sort").onchange = e => { BF.sort = e.target.value; paintVerb(); };
-  $("#b-go").onclick = () => startFlash(verbCards(verbSel()));
+  $("#b-go").onclick = () => BF.sort === "sets" ? startFlash(setCards(setsSel(BF, true)), true) : startFlash(verbCards(verbSel()));
+  $("#b-pick").onclick = () => startPick(setsSel(BF, true));
   paintVerb();
 }
 function paintVerb(){
+  if(BF.sort === "sets"){ $("#b-picked").innerHTML = ""; return paintSets(BF, "b", true); }
+  $("#b-pick").style.display = "none";
   const sel = verbSel(), on = FORMS.filter(f => BF.forms.has(f[0])), nf = on.length;
   /* spell the deck out. Leaving グループ switched on next to ない形 silently
      doubled the deck with group-ID cards and there was no way to see it. */
@@ -4035,9 +4422,9 @@ function gramCards(sel){
    flashcard runner — deliberately dumb. No scheduling, no memory.
    ===================================================================== */
 let FQ = [], FI = 0, FSHOWN = false, FMISS = [], FRIGHT = 0, FTOTAL = 0;
-function startFlash(cards){
+function startFlash(cards, keep){
   if(!cards.length) return;
-  FQ = S.cfg.shuffle ? shuffled(cards) : cards;
+  FQ = S.cfg.shuffle && !keep ? shuffled(cards) : cards;
   FI = 0; FMISS = []; FRIGHT = 0; FTOTAL = FQ.length; FSHOWN = false;
   $("#flash").classList.add("on");
   document.body.style.overflow = "hidden";
@@ -4561,18 +4948,18 @@ window.__ito = { WORDS, VERBS, GRAM, DRILL, conjugate, FORMS, S, SPOKEN, SAY_FIX
                  DF, drillSel, drillTags, dKey, paintDrillStar, skipDrill, backDrill,
                  get dList(){ return dList; }, get drilling(){ return drilling; },
                  get dPaused(){ return dPaused; }, get dIdx(){ return dIdx; },
-                 VF, BF, GF, vocabSel, vocabCards, verbSel, verbCards,
+                 VF, BF, GF, vocabSel, vocabCards, verbSel, verbCards, CONFUSE, setsSel, setCards, startPick,
                  gramSel, gramCards, setTab,
                  get FQ(){ return FQ; }, get FI(){ return FI; },
                  get shown(){ return FSHOWN; } };
 paintPill();
 paintEn();
-VF.lr = [[1,25]]; VF.lrText = "1-25";   /* first visit: 初級 I */
+/* 2026-12-22: no lessons pre-picked on open (Arlin: the 初級 I ぜんぶ button was switching itself on) */
 paintFuri();
 /* deep link (2026-12-19, used by the 糸。 hub's search and マイ糸): ?tab=vocab|verb|gram|drill&q=… opens that tab already searched */
 (function(){ try{ const P = new URLSearchParams(location.search), t = P.get("tab"), q = (P.get("q")||"").trim();
   const F = {vocab:VF, verb:BF, gram:GF, drill:DF}[t];
-  if(F){ if(q) F.q = q; setTab(t); return; } }catch(e){}
+  if(F){ if(q) F.q = q; if(P.get("sets") && (F === VF || F === BF)) F.sort = "sets"; setTab(t); return; } }catch(e){}
   renderVocab(); })();
 setTimeout(syncFlags, 400);
 ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
@@ -4591,7 +4978,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.12.19-1";
+(function(){var APPV="2026.12.22-1";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
