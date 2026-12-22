@@ -66,6 +66,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .tag.bm{color:var(--kuchiba);border-color:#5c5130}
 .tag.rv{color:var(--ai);border-color:#34486a}
 .tag.cx{color:var(--akane);border-color:#6a3a34}
+/* 2026-12-22b: まぎらわしい stories get their own button under the level box */
+.cxbtn{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;background:var(--card);border:1px solid #6a3a34;border-radius:14px;padding:12px 14px;color:var(--thread);font-family:inherit;text-align:left;cursor:pointer}
+.cxbtn .cxi{font-size:22px;line-height:1}
+.cxbtn .cxt{flex:1;min-width:0;font-size:14.5px}
+.cxbtn .cxt small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px;line-height:1.45}
+.cxbtn .cxn{font-size:12px;color:var(--akane);white-space:nowrap}
+.cxbtn.on{border-color:var(--akane);background:var(--card2)}
 .tag rt{font-size:.6em}
 
 /* ---------- reader ---------- */
@@ -550,6 +557,7 @@ const lvLabelH = l => IKO(l) ? `<span style="font-size:24px">${RB("行","い")}�
 const needLab = l => IKO(l) ? "行こう" + (l-100) : l > 50 ? CHU[l] : "L" + l;
 /* is a glossary word beyond this story's level? (N3 words are in-level for 行こう stories) */
 const beyond = (gl, sl) => gl === 0 || (IKO(sl) ? (IKO(gl) ? gl > sl : gl > 51) : gl > sl);
+let LIBCX = false;   /* 2026-12-22b: showing only the まぎらわしい stories (in-memory; resets on reload) */
 function renderLib(){
   if(!LADDER.includes(S.cfg.lv)) S.cfg.lv = Math.max(5, Math.min(50, S.cfg.lv || 25));
   const lv = S.cfg.lv, lo = Math.max(1, lv-3);
@@ -560,6 +568,7 @@ function renderLib(){
     else easy.push(s);
   });
   easy.sort((a,b) => rk(b.l) - rk(a.l));
+  const cxList = STORIES.filter(s => s.k === "contrast");
   const card = (s, cls) => {
     const n = storyLen(s), mins = Math.max(1, Math.round(storyChars(s)/220));
     const pos = S.pos[s.id], done = S.done[s.id];
@@ -587,11 +596,19 @@ function renderLib(){
     <div class="ticks"><span>5</span><span>15</span><span>25</span><span>35</span><span>50</span><span>行こう</span><span>中級</span></div>
     <div class="stepr"><button data-d="-1">−1</button><button data-d="1">＋1</button></div>
   </div>
+  ${cxList.length ? `<button class="cxbtn${LIBCX ? " on" : ""}" id="cxbtn"><span class="cxi">${LIBCX ? "◀" : "🔀"}</span>
+    <span class="cxt">${LIBCX ? `すべての${RB("話","はなし")}にもどる${ES("back to all stories")}` : `まぎらわしい${RB("言葉","ことば")}の${RB("話","はなし")}${ES("look-alike word stories")}`}
+      <small>${LIBCX ? "Showing only the まぎらわしい stories." : "Long stories where easily-confused words (つける/つく, 病院/美容院, かける…) show up side by side. All of 初級 I–II."}</small></span>
+    ${LIBCX ? "" : `<span class="cxn">${cxList.length}${RB("話","わ")} ›</span>`}</button>` : ""}
+  ${LIBCX ? `<div class="sec">まぎらわしい ・ LOOK-ALIKE WORDS</div>
+  <p class="hint" style="margin-top:0">Read them in order — each one acts out a handful of look-alike words in situations you'd really meet. Words that trip you up here are drilled in 試験の糸 → 語彙 → sort まぎらわしい組 (confusing sets) → どれ？. They use everything up to 第50課, so before that some words will be new.</p>
+  ${cxList.map(s => card(s, rk(s.l) > rk(lv) ? "lock" : "fit")).join("")}` : `
   <p class="hint" style="margin-top:12px">Stories never use vocabulary from after your lesson. "ちょうどいい" ones lean hard on the last few lessons. Tap a word once for its reading, again for the dictionary. Gold dotted words are the rare few from beyond your level — they always show their furigana.</p>
   ${fit.length ? `<div class="sec">ちょうどいい ・ JUST RIGHT</div>` + fit.map(s => card(s,"fit")).join("") :
     `<div class="note">No story is pitched exactly at ${IKO(lv) ? needLab(lv) : lv > 50 ? CHU[lv] : "L" + lo + "–" + lv} yet — the easier ones below are all fair game.</div>`}
   ${easy.length ? `<div class="sec">${RB("復習","ふくしゅう")} ・ EASIER</div>` + easy.map(s => card(s,"")).join("") : ""}
-  ${later.length ? `<div class="sec">まだ ・ LATER</div>` + later.map(s => card(s,"lock")).join("") : ""}`;
+  ${later.length ? `<div class="sec">まだ ・ LATER</div>` + later.map(s => card(s,"lock")).join("") : ""}`}`;
+  const cb = $("#cxbtn"); if(cb) cb.onclick = () => { LIBCX = !LIBCX; renderLib(); window.scrollTo(0, 0); };
   const r = $("#lv");
   r.oninput = () => { $(".lvnum").innerHTML = lvLabelH(LADDER[+r.value]); };
   r.onchange = () => { S.cfg.lv = LADDER[+r.value]; save(); renderLib(); };
@@ -1063,7 +1080,7 @@ window.__dokkai = { S, STORIES, SPOKEN, locate, parseJ, rubyHTML, ttsText, kanaT
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page.
    Bump APPV each release. */
-(function(){var APPV="2026.12.22-1";
+(function(){var APPV="2026.12.22-2";
 try{if(sessionStorage.getItem("itoUpdDokkai")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

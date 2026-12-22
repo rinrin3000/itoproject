@@ -97,6 +97,10 @@ nav button.on .en{color:var(--ai)}
 .fbtns button .en{color:rgba(18,22,31,.6);font-weight:500}
 .fbtns{align-items:stretch}
 body.noen .en,body.noen .ens{display:none}
+/* 2026-12-22b: every <select> shows a ⌄ chevron so it reads as a drop-down (appearance:none had hidden the native arrow) */
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5l5.5 5.5 5.5-5.5' fill='none' stroke='%237d9cc9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:14px 9px;padding-right:40px!important;cursor:pointer}
+select:focus{border-color:var(--ai);outline:none}
 /* with English on, <select> labels get longer — give each control a full row */
 body:not(.noen) .row2,body:not(.noen) .gorow{flex-wrap:wrap}
 body:not(.noen) .row2>*,body:not(.noen) .gorow>*{flex:1 1 100%}
@@ -114,7 +118,8 @@ body:not(.noen) .gorow select{padding:12px 13px}
 details.fold{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:12px}
 details.fold>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::after{content:"▾";color:var(--dim);font-size:12px;transition:transform .2s}
+details.fold>summary::after{content:"▾";color:var(--ai);font-size:13px;line-height:1;flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--line);border-radius:50%;background:var(--card2);transition:transform .2s}
 details.fold[open]>summary::after{transform:rotate(180deg)}
 details.fold>summary .fs{font-size:11.5px;color:var(--ai);text-align:right;flex:1;min-width:0;line-height:1.5;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4978,7 +4983,7 @@ ensureVoices().then(() => { if(noJa && TAB !== "set") setTab(TAB); });
    plus the new ?v= URL make a reload loop impossible.
    Same origin either way, so localStorage/★ marks are untouched.
    Bump APPV each release. */
-(function(){var APPV="2026.12.22-1";
+(function(){var APPV="2026.12.22-2";
 try{if(sessionStorage.getItem("itoUpdShiken")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
