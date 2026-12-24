@@ -68,6 +68,8 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
 .chip2.on{border-color:var(--akane);color:var(--akane)}
 #rv{position:fixed;inset:0;background:rgba(10,13,19,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9}
 #rv .card{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;min-height:260px;cursor:pointer}
+.fmsg{margin-top:10px;font-size:12.5px;line-height:1.6;color:var(--thread);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fmsg small{color:var(--dim);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -129,7 +131,7 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
 <a class="app" href="dokkai-no-ito.html">
   <div class="jj"><ruby>読解<rt>どっかい</rt></ruby><b>の</b><ruby>糸<rt>いと</rt></ruby> <span class="tg">reading</span></div>
   <div class="dd">Short stories that never go past the lesson you're on.</div>
-  <div class="dx">71 original stories: Minna L5–50 → 中級へ行こう → JLPT N3 / N2 ・ furigana on tap ・ read aloud ・ ★ words and 🔖 bookmarks</div>
+  <div class="dx">74 original stories: Minna L5–50 → 中級へ行こう → JLPT N3 / N2 ・ furigana on tap ・ read aloud ・ ★ words and 🔖 bookmarks</div>
 </a>
 
 <div class="sec">バックアップ BACKUP</div>
@@ -142,6 +144,7 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
     <button id="imp">貼り付け — paste text</button>
     <button id="help">❓ くわしく — how it works</button>
   </div>
+  <div id="fmsg" class="fmsg" style="display:none"></div>
   <input type="file" id="fpick" style="display:none">
   <div id="pastebox" style="display:none;margin-top:12px">
     <textarea id="pastetxt" rows="5" placeholder="Paste the backup text here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -423,25 +426,55 @@ function makeQ(raw){
     doImport(p); return true;
   }
   function stamp(){ try{ localStorage.setItem("ito_lastBackup", String(Date.now())); }catch(e){} }
+  /* 2026-12-24 Android fixes. (1) Chrome on Android only shares files of a few types (text, images, pdf…) —
+     never .json — so canShare() was false and Android always fell to the download link, which inside an in-app
+     browser (LINE, Instagram, Discord, Gmail… = Android WebView, "; wv)" in the UA) silently does nothing.
+     Now: share as .json, else as a plain-text .txt (restores the same), else download; a failed share falls
+     back to the download; the blob lives 60 s (Android's download manager fetches it late); and a message
+     under the buttons says where the file went / what to do if nothing appeared. */
+  var UA = navigator.userAgent || "";
+  var inApp = /; wv\)|FBAN|FBAV|Instagram|Line\/|Discord|KAKAOTALK|GSA\/|MicroMessenger/i.test(UA);
+  var isAndroid = /Android/i.test(UA);
+  function fmsg(h){ var m = document.getElementById("fmsg"); m.innerHTML = h; m.style.display = h ? "block" : "none"; }
+  var NOFILE = "ファイルが出てこない？ No file? Use <b>ぜんぶコピー — copy as text</b> below and paste it into a note or a message to yourself; on the other device use <b>貼り付け — paste text</b>.";
+  var INAPP = "⚠ This page is open inside another app (LINE, Instagram, Discord…). Saving and opening files often doesn't work there — tap ⋮ / … → <b>Open in Chrome</b> (or your browser) and try again.";
+  function download(t, name){
+    var url = URL.createObjectURL(new Blob([t], { type:"application/json" }));
+    var a = document.createElement("a"); a.href = url; a.download = name; a.rel = "noopener"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 60000);
+    stamp(); paint();
+    fmsg("✓ <b>" + name + "</b> " + (isAndroid ? "— look in <b>Downloads</b> (Files app → Downloads, or the download notification)." : "— check your Downloads folder.")
+         + (inApp ? "<br>" + INAPP : "") + "<br><small>" + NOFILE + "</small>");
+  }
   document.getElementById("fsave").onclick = function(){
     var t = bundleText();
     if(!t){ alert("まだ保存するものがありません。No progress saved on this device yet."); return; }
-    var name = "ito-backup-" + new Date().toISOString().slice(0,10) + ".json";
-    var file = null; try{ file = new File([t], name, { type:"application/json" }); }catch(e){}
-    var touch = navigator.maxTouchPoints > 0 && /iP(hone|ad|od)|Android|Macintosh/.test(navigator.userAgent) && "ontouchend" in document;
-    if(file && touch && navigator.canShare && navigator.canShare({ files:[file] })){
-      navigator.share({ files:[file], title:"糸。 backup" }).then(function(){ stamp(); paint(); }, function(){});
+    var base = "ito-backup-" + new Date().toISOString().slice(0,10), name = base + ".json";
+    var touch = navigator.maxTouchPoints > 0 && /iP(hone|ad|od)|Android|Macintosh/.test(UA) && "ontouchend" in document;
+    var file = null;
+    if(touch && navigator.canShare){
+      [[name, "application/json"], [base + ".txt", "text/plain"]].some(function(o){
+        var f = null; try{ f = new File([t], o[0], { type:o[1] }); }catch(e){}
+        try{ if(f && navigator.canShare({ files:[f] })){ file = f; return true; } }catch(e){}
+        return false; });
+    }
+    if(file){
+      fmsg("");
+      navigator.share({ files:[file], title:"糸。 backup" }).then(function(){
+        stamp(); paint(); fmsg("✓ Saved — <b>" + file.name + "</b> went wherever you picked (Files, Drive…).");
+      }, function(err){
+        if(err && err.name === "AbortError") return;   /* the person closed the share sheet */
+        download(t, name);                              /* share refused — fall back to a plain download */
+      });
       return;
     }
-    var url = URL.createObjectURL(new Blob([t], { type:"application/json" }));
-    var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
-    stamp(); paint();
+    download(t, name);
   };
+  if(inApp) setTimeout(function(){ fmsg(INAPP); }, 0);
   document.getElementById("fload").onclick = function(){ var f = document.getElementById("fpick"); f.value = ""; f.click(); };
   document.getElementById("fpick").onchange = function(e){
     var f = e.target.files && e.target.files[0]; if(!f) return;
-    var r = new FileReader(); r.onload = function(){ importText(r.result); }; r.onerror = function(){ alert("ファイルを読めませんでした。Couldn't open that file."); };
+    var r = new FileReader(); r.onload = function(){ if(importText(r.result)) fmsg(""); }; r.onerror = function(){ alert("ファイルを読めませんでした。Couldn't open that file."); };
     r.readAsText(f);
   };
   document.getElementById("imp").onclick = function(){
@@ -508,7 +541,7 @@ function makeQ(raw){
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.19-7";
+(function(){var APPV="2026.12.24-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

@@ -2515,12 +2515,19 @@ function spreadPlan(D){const B=backlogKeys(),t0=sod(),load=new Array(D).fill(0);
   const tot=B.length+load.reduce((a,b)=>a+b,0),T=Math.ceil(tot/D);
   /* the most fragile first: shortest interval, then most overdue */
   const order=B.slice().sort((a,b)=>(st(a).iv-st(b).iv)||(st(a).due-st(b).due));
-  const plan={},per=new Array(D).fill(0);let i=0;
-  order.forEach(k=>{while(i<D-1&&per[i]+load[i]>=T)i++;per[i]++;if(i>0)plan[k]=t0+i*DAY+60000;});
-  return{n:B.length,plan,per,load,T};}
+  /* 2026-12-24 fix: today keeps at most its 1/D share of the pile. The old pure levelling kept EVERYTHING today
+     when the next days were already booked heavier (then no card moved and the button seemed to do nothing). */
+  const keep=Math.max(1,Math.min(T,Math.ceil(B.length/D)));
+  const rest=order.length-keep,fut=load.slice(1).reduce((a,b)=>a+b,0),T2=Math.ceil((Math.max(0,rest)+fut)/Math.max(1,D-1));
+  const plan={},per=new Array(D).fill(0);let i=1;
+  order.forEach((k,j)=>{if(j<keep||D<2){per[0]++;return;}
+    while(i<D-1&&per[i]+load[i]>=T2)i++;per[i]++;plan[k]=t0+i*DAY+60000;});
+  return{n:B.length,plan,per,load,T:T2};}
 let SPREAD_UNDO=null;
-function spreadBacklog(D){const p=spreadPlan(D),ks=Object.keys(p.plan);if(!ks.length)return;
-  if(!confirm(`${p.n} reviews are due. Keep ${p.per[0]} for today and move the rest across the next ${D-1} days (about ${p.T} a day, counting what's already booked)?\n\nNothing is lost — each card just comes up a few days later. Grading is unchanged.`))return;
+function spreadBacklog(D){const p=spreadPlan(D),ks=Object.keys(p.plan);
+  if(!ks.length){toast(p.n?`Only ${p.n} due — nothing to move`:"Nothing due today");return;}
+  const days=p.per.slice(1).map((x,i)=>x+p.load[i+1]).join(" ・ ");
+  if(!confirm(`${p.n} reviews are due. Keep ${p.per[0]} for today and move ${ks.length} across the next ${D-1} days.\n\nThose days will then have: ${days} reviews (counting what's already booked).\n\nNothing is lost — each card just comes up a few days later. Grading is unchanged.`))return;
   SPREAD_UNDO={};ks.forEach(k=>{const c=S.cards[k];SPREAD_UNDO[k]={due:c.due,at:c.at};c.due=p.plan[k];c.at=now();});
   save();try{localStorage.removeItem("goi_q");}catch(e){}toast(`${ks.length} reviews moved to the next ${D-1} days`);renderReview();}
 function unspread(){if(!SPREAD_UNDO)return;Object.keys(SPREAD_UNDO).forEach(k=>{const c=S.cards[k];if(c){c.due=SPREAD_UNDO[k].due;c.at=SPREAD_UNDO[k].at;}});
@@ -3315,7 +3322,7 @@ paintEn();
 <script>
 /* auto-updater: fetch a fresh copy (cache-bypassed); if the server's APPV differs,
    navigate to it. Own sessionStorage key (itoUpdGoi). Same origin → progress untouched. */
-(function(){var APPV="2026.12.19-1";
+(function(){var APPV="2026.12.24-1";
 try{if(sessionStorage.getItem("itoUpdGoi")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
