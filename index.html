@@ -53,17 +53,34 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
 .jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .jump a{font-size:12px;text-decoration:none;color:var(--thread);border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 11px}
 #mybox{margin-top:12px}
-.myi{border-top:1px dashed #2a3342;padding:10px 2px;cursor:pointer}
-.myi .mt{font-family:'Shippori Mincho B1',serif;font-size:17px;line-height:1.5}
+/* マイ糸 folds (2026-12-31): category → textbook → one-line rows */
+.mycat{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:#171d28;overflow:hidden}
+.mycat>.fh{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:0;background:var(--card2);padding:12px 13px;font-size:15px}
+.fh .n{margin-left:auto;color:var(--ai);font-size:12px}
+.fh .ar{color:var(--dim);font-size:12px;transition:transform .15s;display:inline-block}
+.fh[aria-expanded="true"] .ar{transform:rotate(90deg)}
+.fh small{color:var(--dim);font-size:11px}
+.mycat .bd{padding:4px 10px 10px}
+.myblk>.fh{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:11px 2px;font-size:13px}
+.mytools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.myles{font-size:11px;color:var(--ai);letter-spacing:.1em;margin:11px 0 1px}
+.myi{border-top:1px dashed #2a3342;padding:9px 2px;cursor:pointer}
+.myles+.myi{border-top:0}
+.myi .mt{font-family:'Shippori Mincho B1',serif;font-size:16px;line-height:1.5}
 .myi .mr{font-size:12px;color:var(--dim)}
-.myi .mm{font-size:13px;color:#c4c9d2;line-height:1.6;margin-top:2px}
+.myi .mm{font-size:12.5px;color:#c4c9d2;line-height:1.6}
+.myi:not(.open) .mm,.myi:not(.open) .mt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.myi:not(.open) .mr{display:none}
 .myi .mk{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;color:var(--ai);margin-right:6px;font-family:'Noto Sans JP',sans-serif;vertical-align:middle}
 .myi .mx{display:none;margin-top:8px;font-size:13px;line-height:1.75;color:var(--thread)}
 .myi.open .mx{display:block}
 .myi .mx .xj{font-family:'Shippori Mincho B1',serif;font-size:15px}
 .myi .mx .xe{color:var(--dim);font-size:12px}
-.myi .mx .acts{display:flex;gap:8px;margin-top:8px}
-.myi .mx a,.myi .mx button{font-size:12px;text-decoration:none;color:var(--thread);border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 11px;font-family:inherit}
+.myi .mx .acts span{font-size:10px}
+.myi .mx .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.myi .mx .acts>*{padding:6px 8px;white-space:nowrap}
+.myi .mx a.les{border-color:var(--akane)}
+.myi .mx a,.myi .mx button{font-size:12px;text-decoration:none;color:var(--thread);border:1px solid var(--line);background:var(--card2);border-radius:999px;font-family:inherit}
 .chip2{font-size:12px;padding:6px 11px;border-radius:999px}
 .chip2.on{border-color:var(--akane);color:var(--akane)}
 #rv{position:fixed;inset:0;background:rgba(10,13,19,.96);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9}
@@ -93,16 +110,15 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
     <b>Finished Minna 初級?</b> Every app carries on with <b>中級へ行こう</b> (the bridge textbook many classes use next, lessons 1–10) — look for the 行こう chips and levels. After that come JLPT-based 中級 tiers.<br><br>
     The small grey English under the buttons can be switched off in each app's 設定 (settings) → 英語ラベル once you don't need it.
     🔊 No sound on an iPhone? Check Silent Mode first, then 設定 → 🩺 チェック in any app.<br><br>
-    <b>🧵 マイ糸</b> (the button next to this one) collects everything you ★ or ⚑ in any app — the grammar, words and sentences you keep forgetting — in one searchable list.
+    <b>🧵 マイ糸</b> (the button next to this one) collects everything you ★ or ⚑ in any app — the grammar, words and sentences you keep forgetting — in one searchable list, sorted into grammar, words and sentences. Tap one for the 📖 文型 lesson that explains it.
   </div>
   <div id="mybox" style="display:none">
-    <div class="chips" id="mykinds"></div>
-    <div style="display:flex;gap:8px;margin-top:8px">
+    <div style="display:flex;gap:8px">
       <input type="search" id="myq" class="qbox" style="margin-top:0;flex:1" placeholder="マイ糸を検索 search your list" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <select id="mysort" style="background:var(--card2);border:1px solid var(--line);color:var(--thread);border-radius:10px;font-family:inherit;font-size:12px;padding:0 8px">
-        <option value="new">新しい順 newest</option><option value="les">課順 by lesson</option><option value="kind">種類 by type</option></select>
+        <option value="les">課順 by lesson</option><option value="new">新しい順 newest</option></select>
     </div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button id="myrv" class="chip2">🔀 ふりかえり — quiz me on these</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button id="myrv" class="chip2">🔀 ふりかえり — quiz me on everything</button></div>
     <div id="mylist" style="margin-top:6px"></div>
   </div>
   <input type="search" id="hubq" class="qbox" placeholder="🔎 さがす — search words, grammar, your stars (kana・漢字・romaji・English)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
@@ -183,7 +199,7 @@ h1 ruby rt{font-family:'Noto Sans JP',sans-serif;font-size:.28em;letter-spacing:
    Wrapped in an IIFE and declaring nothing globally — see the updater note. */
 (function(){
   var KEYS = [
-    { k:"bunkei_les", app:"文型の糸", count:function(o){ return o && o.done ? Object.keys(o.done).length : 0; }, unit:"lesson bites ✓" },
+    { k:"bunkei_les", app:"文型の糸", count:function(o){ return o && o.done ? Object.keys(o.done).filter(function(k){ return !/^c\d+$/.test(k); }).length : 0; }, unit:"lesson bites ✓" },
     { k:"bunkei_v2", app:"文型の糸 (old SRS, paused)", count:function(o){ return o && o.cards ? Object.keys(o.cards).length : 0; }, unit:"threads" },
     { k:"goi_v1",    app:"語彙の糸", count:function(o){ return o && o.cards ? Object.keys(o.cards).filter(function(k){ return !/e$/.test(k); }).length : 0; }, unit:"words" },
     { k:"shiken_v1", app:"試験の糸", count:function(o){ return o && o.star  ? Object.keys(o.star).length  : 0; }, unit:"★" },
@@ -280,37 +296,85 @@ function makeQ(raw){
         x: v.k === "s" ? "" : (v.ctx || ""), xe: v.k === "s" ? "" : (v.e || ""), l: v.id || "", u:"dokkai-no-ito.html", at:v.at || 0, src:["dokkai_v1","star",k] }); });
     return out;
   }
-  var MY = { kind:"all", q:"", sort:"new", open:null };
-  function lesNum(l){ var m = /(\d+)/.exec(l || ""); if(!m) return 999; var n = +m[1]; return /行こう/.test(l) ? 50 + n : /N\d/.test(l) ? 200 - n : n; }
+  var MY = { q:"", sort:"les", open:null, kind:{}, folds:{} };
+  /* what's folded open is only a view setting: sessionStorage, never progress, never in a backup */
+  try{ var ui = JSON.parse(sessionStorage.getItem("itoMyUI") || "{}"); if(ui.folds) MY.folds = ui.folds; if(ui.sort === "new") MY.sort = "new"; }catch(e){}
+  function keepUI(){ try{ sessionStorage.setItem("itoMyUI", JSON.stringify({ folds:MY.folds, sort:MY.sort })); }catch(e){} }
+  /* 📖 which 文型 lesson explains a mark: 試験 grammar card id → bite id, "lesson|口ドリル pattern" → bite id.
+     Anything else that knows its lesson opens that lesson (?l=). No lesson (JLPT words, 中級 cards without a bite) = no button.
+     tools/test_myito1231.py checks every id here still exists in 文型の糸 and 試験の糸. */
+  var B_GRAM = {"GA01":"1-1","GA02":"1-5","GA03":"4-3","GA04":"4-3","GA05":"5-1","GA06":"5-2","GA07":"X-ni-de","GA08":"6-3","GA09":"7-1","GA10":"7-2","GA11":"8-2","GA12":"9-1","GA13":"9-3","GA14":"10-1","GA15":"11-1","GA16":"11-2","GA17":"12-2","GA18":"12-3","GA19":"13-1","GA20":"13-2","GA21":"14-1","GA22":"14-3","GA23":"15-1","GA24":"15-2","GA25":"16-3","GA26":"17-1","GA27":"17-2","GA28":"17-2","GA29":"34-2","GA30":"18-1","GA31":"18-2","GA32":"19-1","GA33":"19-2","GA34":"19-3","GA35":"20-1","GA36":"21-1","GA37":"21-2","GA38":"22-1","GA39":"23-1","GA40":"23-2","GA41":"X-give","GA42":"25-1","GA43":"25-2","GB01":"26-1","GB02":"27-1","GB03":"27-2","GB04":"27-2","GB05":"28-1","GB06":"X-jita","GB07":"X-jita","GB08":"30-2","GB09":"31-1","GB10":"31-2","GB11":"32-1","GB12":"32-2","GB13":"33-1","GB14":"34-1","GB15":"X-tekara","GB16":"35-1","GB17":"35-2","GB18":"X-if","GB19":"36-1","GB20":"37-1","GB21":"37-1","GB22":"X-koto","GB23":"X-node","GB24":"39-1","GB25":"40-1","GB26":"40-2","GB27":"41-1","GB28":"42-2","GB29":"43-1","GB30":"44-1","GB31":"44-1","GB32":"45-1","GB33":"45-2","GB34":"46-1","GB35":"46-2","GB36":"46-2","GB37":"47-1","GB38":"47-2","GB39":"48-1","GB40":"48-2","GB41":"49-1","GB42":"50-1","GB43":"X-keigo","GC02":"I8-2","GC04":"X-mono","GC05":"I10-3","GC08":"I7-2","GC09":"I8-3","GC13":"45-2","GC19":"35-1","GC26":"I9-3","GC28":"X-sou","GC29":"X-mono","GD01":"7-3","GD03":"9-2","GD04":"9-2","GD07":"19-1","GD08":"19-3","GD09":"21-1","GD11":"25-1","GD15":"7-3","GD17":"25-2","GD22":"43-1","GD23":"46-1","GD24":"47-2","GD32":"I3-4","GD36":"25-2","GI01":"I1-1","GI03":"I1-2","GI04":"I1-3","GI05":"I2-1","GI06":"X-jita","GI07":"I2-2","GI08":"I2-3","GI09":"I2-3","GI10":"I3-1","GI11":"I3-2","GI12":"I3-3","GI13":"I3-4","GI14":"I3-4","GI15":"I3-5","GI16":"I4-1","GI17":"I4-3","GI18":"I4-2","GI19":"I4-2","GI20":"I4-2","GI21":"I5-1","GI22":"I5-2","GI23":"I5-3","GI25":"I5-4","GI26":"I6-1","GI27":"I6-2","GI28":"I6-2","GI29":"I6-3","GI30":"I7-1","GI31":"I7-2","GI32":"I7-2","GI33":"I7-3","GI34":"35-2","GI35":"X-if","GI36":"I7-3","GI37":"I8-1","GI38":"I8-2","GI39":"I8-2","GI40":"I8-3","GI41":"I8-3","GI42":"I8-3","GI43":"I9-1","GI44":"I9-1","GI45":"I9-2","GI46":"I9-3","GI47":"X-voice","GI48":"I9-3","GI49":"I10-1","GI50":"I10-1","GI51":"I10-2","GI52":"I10-3","GI53":"X-keigo","GI54":"I10-3"};
+  var B_DRILL = {"1|NはNです":"1-1","1|Nの N":"1-5","1|〜ですか":"1-3","1|〜じゃありません":"1-2","1|〜も":"1-4","2|これ／それ／あれ":"2-1","2|この／その／あの N":"2-2","2|Nの N":"2-3","2|〜の（省略）":"2-3","2|何ですか":"2-1","2|そうです":"2-4","2|〜の N":"2-3","2|だれの N":"2-3","3|Nはどこですか":"3-2","3|ここ／そこ／あそこ":"3-1","3|いくらですか":"3-3","3|NはNです":"3-1","3|どこの N":"3-3","4|今〜時です":"4-1","4|〜時に〜ます":"4-3","4|〜から〜まで":"4-4","4|〜ません":"4-2","4|〜ました":"4-2","4|〜ませんでした":"4-2","4|何時に〜ますか":"4-3","5|〜へ行きます":"5-1","5|〜で行きます":"5-2","5|歩いて":"5-2","5|〜と行きます":"5-2","5|いつ":"5-3","5|〜へ帰ります":"5-1","5|誕生日":"5-3","6|〜を〜ます":"6-1","6|〜で〜ます":"6-2","6|何をしますか":"6-1","6|いっしょに〜ませんか":"6-3","6|〜ましょう":"6-3","7|〜で〜ます（道具）":"7-1","7|〜は〜語で何ですか":"7-1","7|〜にあげます":"7-2","7|〜にもらいます":"7-2","7|もう〜ました":"7-3","7|まだです":"7-3","8|い形容詞":"8-1","8|い形容詞の否定":"8-2","8|な形容詞の否定":"8-2","8|どうですか":"8-3","8|どんな N":"8-3","8|い形容詞＋N":"8-1","8|な形容詞＋N":"8-1","8|いい／よくない":"8-2","9|〜が好きです":"9-1","9|〜が上手です":"9-1","9|〜がわかります":"9-1","9|〜があります":"9-1","9|どうして／〜から":"9-3","9|〜から、〜":"9-3","9|よく／あまり":"9-2","9|〜が下手です":"9-1","10|〜にあります":"10-2","10|〜にいます":"10-2","10|〜は〜にあります":"10-2","10|〜は〜にいます":"10-2","10|〜と〜の間":"10-3","11|数量詞＋動詞":"11-1","11|人数":"11-1","11|期間":"11-2","11|〜に〜回":"11-2","11|どのくらい":"11-2","11|〜だけ":"11-2","12|い形容詞の過去":"12-1","12|い形容詞の過去否定":"12-1","12|な形容詞の過去":"12-1","12|〜より〜です":"12-2","12|〜のほうが〜":"12-2","12|〜と〜とどちらが":"12-2","12|〜の中で一番":"12-3","12|な形容詞の過去否定":"12-1","13|〜がほしいです":"13-1","13|〜たいです":"13-1","13|〜に行きます":"13-2","14|〜てください":"14-2","14|〜ています（進行）":"14-3","14|〜ましょうか":"14-3","15|〜てもいいですか":"15-1","15|〜てもいいです":"15-1","15|〜てはいけません":"15-1","15|〜ています（状態）":"15-2","15|知りません":"15-2","15|〜ています（職業）":"15-2","16|〜て、〜（順序）":"16-1","16|〜てから":"16-3","16|NはNが〜":"16-3","17|〜ないでください":"17-1","17|〜なければなりません":"17-2","17|〜なくてもいいです":"17-2","18|〜ことができます":"18-1","18|趣味は〜ことです":"18-2","18|〜前に":"18-2","19|〜たことがあります":"19-1","19|〜たり〜たり":"19-2","19|〜くなります":"19-3","19|〜になります":"19-3","20|普通形（動詞）":"20-1","20|普通形（い形容詞）":"20-1","20|普通形（な形容詞・名詞）":"20-1","21|〜と思います":"21-1","21|〜についてどう思いますか":"21-1","21|〜と言いました":"21-2","21|〜でしょう？":"21-2","21|〜でしょう":"21-2","22|名詞修飾":"22-1","23|〜とき":"23-1","23|〜と":"23-2","24|くれます":"24-1","24|〜てあげます":"24-2","24|〜てもらいます":"24-2","24|〜てくれます":"24-2","25|〜たら":"25-1","25|〜ても":"25-2","26|〜んです":"26-1","26|〜んですが、〜ていただけませんか":"26-2","26|〜たらいいですか":"26-2","27|可能形":"27-1","27|見えます／聞こえます":"27-2","27|できます":"27-1","27|〜しか〜ません":"27-2","28|〜ながら":"28-1","28|〜ています（習慣）":"28-2","28|〜し、〜し":"28-2","29|〜ています（状態）":"29-1","29|〜てしまいました":"29-2","29|〜てしまいます":"29-2","30|〜てあります":"30-1","30|〜ておきます":"30-2","30|まだ〜ています":"30-2","31|意向形":"31-1","31|〜ようと思っています":"31-1","31|〜つもりです":"31-2","31|〜予定です":"31-2","32|〜たほうがいい":"32-1","32|〜ないほうがいい":"32-1","32|〜でしょう":"32-2","32|〜かもしれません":"32-2","33|命令形":"33-1","33|禁止形":"33-1","33|〜と読みます":"33-2","33|〜という意味です":"33-2","33|〜と言っていました":"33-2","33|〜と伝えていただけませんか":"33-2","34|〜とおりに":"34-1","34|〜あとで":"34-2","34|〜て（付帯状況）":"34-2","34|〜ないで（付帯状況）":"34-2","34|〜ないで（代わりに）":"34-2","35|〜ば":"35-1","35|〜なければ":"35-1","35|〜なら":"35-2","35|〜ばいいですか":"35-2","35|〜ば〜ほど":"35-1","36|〜ように":"36-1","36|〜ようになります":"36-2","36|〜なくなりました":"36-2","36|〜ようにしています":"36-2","36|〜ようにしてください":"36-2","37|受身":"37-1","37|受身（迷惑）":"37-1","37|受身（物）":"37-2","38|〜のは":"38-1","38|〜のが":"38-1","38|〜のを忘れました":"38-1","38|〜のを知っていますか":"38-1","38|〜のは〜です":"38-2","38|〜のを":"38-1","39|〜て（原因）":"39-1","39|〜ので":"39-2","40|〜か（疑問詞）":"40-1","40|〜かどうか":"40-1","40|〜てみます":"40-2","41|いただきます":"41-1","41|くださいます":"41-1","41|やります":"41-1","41|〜ていただきます":"41-2","41|〜てくださいます":"41-2","41|〜てくださいませんか":"41-2","41|〜てやります":"41-1","41|〜ていただけませんか":"41-2","42|〜ために":"42-1","42|〜のに（用途）":"42-2","42|ために ⇔ ように":"X-tame","43|〜そうです（様態）":"43-1","43|〜そうな＋N":"43-1","43|〜てきます":"43-2","44|〜すぎます":"44-1","44|〜やすいです":"44-1","44|〜にくいです":"44-1","44|〜く／にします":"44-2","45|〜場合は":"45-1","45|〜のに（逆接）":"45-2","46|〜ところです":"46-1","46|〜たばかりです":"46-2","46|〜はずです":"46-2","46|〜はずがありません":"46-2","47|〜そうです（伝聞）":"47-1","47|〜ようです":"47-2","48|使役":"48-1","48|使役（許可）":"48-1","48|使役（感情）":"48-1","48|〜させていただけませんか":"48-2","51|〜といえば":"I1-1","51|〜は〜こと、〜ことだ":"I1-2","51|Vマス始める":"I1-3","51|Vマス終わる":"I1-3","52|〜のでしょうか":"I2-1","52|自動詞・他動詞":"X-jita","52|V(よ)うとしても":"I2-2","52|〜のは〜だ":"I2-3","52|〜てある／〜ておく":"I2-3","53|ようなN":"I3-1","53|〜てばかりいる":"I3-2","53|〜たがる":"I3-3","53|ついVてしまう":"I3-4","53|〜のは〜からだ":"I3-4","53|Nのように":"I3-5","53|Nのような":"I3-5","54|〜てきた":"I4-1","54|〜ていく":"I4-1","54|表で見ると":"I4-3","54|N1のようなN2":"I4-2","54|XはYほど〜ない":"I4-2","54|比較":"I4-2","55|〜さ":"I5-1","55|連用中止":"I5-2","55|〜ものだ":"I5-3","55|〜ということだ":"I5-4","56|Nによって（受身）":"I6-1","56|〜ため（原因）":"I6-2","56|〜ため（目的）":"I6-2","56|〜まま":"I6-3","57|Vたものだ":"I7-1","57|〜として":"I7-2","57|〜といっても":"I7-2","57|V1よりV2ほうが":"I7-3","57|〜なら":"35-2","57|なら・と・ば・たら":"X-if","57|〜てほしい":"I7-3","57|〜ないでほしい":"I7-3","58|〜あいだ":"I8-1","58|〜あいだに":"I8-1","58|〜わけではない":"I8-2","58|〜ことがある":"I8-2","58|V1まで、V2":"I8-3","58|Nによって（違う）":"I8-3","59|〜にともなって":"I9-1","59|つまり":"I9-1","59|一方":"I9-1","59|〜である":"I9-2","59|使役受身":"I9-3","59|受身・使役":"X-voice","59|〜てほしいものだ":"I9-3","60|Nによって（手段）":"I10-1","60|Nの代わりに":"I10-1","60|Vる代わりに":"I10-1","60|〜てくる（方向）":"I10-2","60|〜ていく（方向）":"I10-2","60|〜べきだ":"I10-3","60|敬語":"X-keigo","60|Vずに":"I10-3"};
+  /* lesson number: 1–50 Minna, 51–60 中級へ行こう 1–10, 0 = none */
+  function lesOf(f){ var l = String(f.l || ""), m;
+    if(f.a === "dokkai") return (m = /^R(\d+)/.exec(l)) ? +m[1] : (m = /^K(\d+)/.exec(l)) ? 50 + +m[1] : 0;
+    if((m = /^第(\d+)課/.exec(l))) return +m[1];
+    if((m = /^行こう (\d+)課/.exec(l))) return 50 + +m[1];
+    if(f.a === "bunkei" && (m = /\?b=(I?)(\d+)-/.exec(f.u || ""))) return (m[1] ? 50 : 0) + +m[2];
+    return 0; }
+  function lesName(n){ return n > 50 ? "行こう " + (n - 50) + "課" : "第" + n + "課"; }
+  function labOf(f){ var n = lesOf(f); if(n) return lesName(n);
+    if(f.a === "dokkai") return "読解 story"; return String(f.l || "").split(" ・ ")[0] || "その他 other"; }
+  function lessonLink(f){ if(f.a === "bunkei") return null;
+    var n = lesOf(f), id = f.k === "gram" ? B_GRAM[String(f.id).slice(9)] : f.k === "drill" ? B_DRILL[n + "|" + f.tag] : null;
+    return id ? { u:"bunkei-no-ito.html?b=" + id, t:"文型", e:"lesson" }
+      : n ? { u:"bunkei-no-ito.html?l=" + n, t:lesName(n), e:"文型" } : null; }
+  var CATS = [ { id:"g", t:"文法", e:"grammar", k:["bite","gram"] }, { id:"w", t:"ことば", e:"words", k:["word","verb","rw"] },
+               { id:"s", t:"文", e:"sentences & phrases", k:["sent","drill","rs","rp"] } ];
+  function blockOf(f){ if(MY.sort === "new"){ var d = (Date.now() - (f.at || 0)) / 864e5; return d < 7 ? "d1" : d < 30 ? "d2" : "d3"; }
+    var n = lesOf(f); return n > 50 ? "b3" : n > 25 ? "b2" : n ? "b1" : f.l === "くらべる" ? "b0" : /^マイカード/.test(f.l || "") ? "b5" : "b4"; }
+  var BLK = { b1:["初級 I","lessons 1–25"], b2:["初級 II","lessons 26–50"], b3:["中級へ行こう","lessons 1–10"], b0:["くらべる","contrast lessons"],
+              b4:["JLPT・中級・その他","no lesson number"], b5:["マイカード","my cards"], d1:["今週","last 7 days"], d2:["今月","last 30 days"], d3:["もっと前","older"] };
+  var BORD = ["b1","b2","b3","b0","b4","b5","d1","d2","d3"];
+  function lesNum(f){ var n = lesOf(f), m; return n || ((m = /N(\d)/.exec(f.l || "")) ? 200 - m[1] : 999); }
   function escH(t){ return String(t == null ? "" : t).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
   function itemHTML(f, i){
-    var kn = KINDS[f.k] || [f.k, ""];
+    var kn = KINDS[f.k] || [f.k, ""], les = lessonLink(f), where = f.a === "dokkai" ? labOf(f) : f.l;
     return '<div class="myi' + (MY.open === f.id ? ' open' : '') + '" data-i="' + i + '">' +
-      '<div class="mt"><span class="mk">' + kn[0] + '</span>' + escH(f.t) + '</div>' +
+      '<div class="mt">' + escH(f.t) + '</div>' +
       (f.r ? '<div class="mr">' + escH(f.r) + '</div>' : '') +
       '<div class="mm">' + escH(f.m) + '</div>' +
       '<div class="mx">' + (f.n ? '<div>' + escH(f.n) + '</div>' : '') +
         (f.x ? '<div style="margin-top:6px"><div class="xj">' + escH(f.x) + '</div>' + (f.xe ? '<div class="xe">' + escH(f.xe) + '</div>' : '') + '</div>' : '') +
-        '<div class="xe" style="margin-top:6px">' + escH(APPN[f.a] || f.a) + (f.l ? ' ・ ' + escH(f.l) : '') + (f.tag ? ' ・ ' + escH(f.tag) : '') + '</div>' +
-        '<div class="acts"><a href="' + escH(f.u) + '">開く →<span style="color:var(--dim)"> open</span></a><button data-rm="' + i + '">✕ はずす<span style="color:var(--dim)"> remove</span></button></div></div></div>';
+        '<div class="xe" style="margin-top:6px"><span class="mk">' + kn[0] + '</span>' + escH(APPN[f.a] || f.a) + (where ? ' ・ ' + escH(where) : '') + (f.tag ? ' ・ ' + escH(f.tag) : '') + '</div>' +
+        '<div class="acts"><a href="' + escH(f.u) + '">開く<span style="color:var(--dim)"> open</span></a>' +
+        (les ? '<a class="les" href="' + escH(les.u) + '">📖 ' + escH(les.t) + '<span style="color:var(--dim)"> ' + les.e + '</span></a>' : '') +
+        '<button data-rm="' + i + '">✕ はずす<span style="color:var(--dim)"> remove</span></button></div></div></div>';
   }
-  var VIEW = [];
+  function foldHead(key, open, t, e, n){ return '<button class="fh" data-f="' + key + '" aria-expanded="' + open + '"><span class="ar">▶</span><span>' + t + ' <small>' + e + '</small></span><span class="n">' + n + '</span></button>'; }
+  var VIEW = [], CATV = {};
   function paintMy(){
     var all = myItems(); document.getElementById("mycount").textContent = all.length;
     var box = document.getElementById("mybox"); if(box.style.display === "none") return;
-    var have = {}; all.forEach(function(f){ have[f.k] = (have[f.k] || 0) + 1; });
-    document.getElementById("mykinds").innerHTML = '<button class="chip2 ' + (MY.kind === "all" ? "on" : "") + '" data-k="all">ぜんぶ ' + all.length + '</button>' +
-      Object.keys(KINDS).filter(function(k){ return have[k]; }).map(function(k){
-        return '<button class="chip2 ' + (MY.kind === k ? "on" : "") + '" data-k="' + k + '">' + KINDS[k][0] + ' ' + have[k] + '</button>'; }).join("");
+    document.getElementById("mysort").value = MY.sort;
     var M = makeQ(MY.q);
-    VIEW = all.filter(function(f){ return (MY.kind === "all" || f.k === MY.kind) && (!M || M([f.t, f.r, f.x], [f.r, f.t], [f.m, f.n || "", f.xe || "", f.tag || ""])); });
-    VIEW.sort(MY.sort === "les" ? function(a, b){ return lesNum(a.l) - lesNum(b.l) || (b.at - a.at); }
-            : MY.sort === "kind" ? function(a, b){ return Object.keys(KINDS).indexOf(a.k) - Object.keys(KINDS).indexOf(b.k) || (b.at - a.at); }
-            : function(a, b){ return (b.at || 0) - (a.at || 0); });
-    var L = document.getElementById("mylist");
-    L.innerHTML = all.length ? (VIEW.length ? VIEW.map(itemHTML).join("") : '<div class="note">Nothing matches.</div>')
-      : '<div class="note"><b>Your list is empty.</b> Tap ★ on anything you keep forgetting — a 試験の糸 grammar card or 口ドリル sentence, a 語彙の糸 word or example sentence, a word in a 読解の糸 story — or ⚑ on a 文型の糸 lesson. It all lands here, searchable.</div>';
-    document.querySelectorAll("#mykinds .chip2").forEach(function(b){ b.onclick = function(){ MY.kind = b.dataset.k; paintMy(); }; });
+    VIEW = all.filter(function(f){ return !M || M([f.t, f.r, f.x], [f.r, f.t], [f.m, f.n || "", f.xe || "", f.tag || ""]); });
+    VIEW.sort(MY.sort === "les" ? function(a, b){ return lesNum(a) - lesNum(b) || ((b.at || 0) - (a.at || 0)); } : function(a, b){ return (b.at || 0) - (a.at || 0); });
+    VIEW.forEach(function(f, i){ f.i = i; });
+    /* searching opens every fold; a short list starts open; otherwise folds stay as the learner left them */
+    var small = all.length <= 12, state = {};
+    function isOpen(key, dflt){ return state[key] = M ? true : key in MY.folds ? MY.folds[key] : dflt; }
+    var L = document.getElementById("mylist"); CATV = {};
+    L.innerHTML = !all.length ? '<div class="note"><b>Your list is empty.</b> Tap ★ on anything you keep forgetting — a 試験の糸 grammar card or 口ドリル sentence, a 語彙の糸 word or example sentence, a word in a 読解の糸 story — or ⚑ on a 文型の糸 lesson. It all lands here, searchable.</div>'
+      : !VIEW.length ? '<div class="note">Nothing matches.</div>' : CATS.map(function(c, ci){
+        var inCat = VIEW.filter(function(f){ return c.k.indexOf(f.k) >= 0 || (ci === 2 && !KINDS[f.k]); }); if(!inCat.length) return "";
+        var kinds = c.k.filter(function(k){ return inCat.some(function(f){ return f.k === k; }); });
+        var kind = kinds.indexOf(MY.kind[c.id]) >= 0 ? MY.kind[c.id] : "all";
+        var its = kind === "all" ? inCat : inCat.filter(function(f){ return f.k === kind; }); CATV[c.id] = its;
+        var open = isOpen(c.id, small), h = '<div class="mycat">' + foldHead(c.id, open, c.t, c.e, inCat.length); if(!open) return h + '</div>';
+        h += '<div class="bd"><div class="mytools">' + (kinds.length > 1 ? '<button class="chip2 ' + (kind === "all" ? "on" : "") + '" data-c="' + c.id + '" data-k="all">ぜんぶ all</button>' +
+          kinds.map(function(k){ return '<button class="chip2 ' + (kind === k ? "on" : "") + '" data-c="' + c.id + '" data-k="' + k + '">' + KINDS[k][0] + ' ' + inCat.filter(function(f){ return f.k === k; }).length + '</button>'; }).join("") : '') +
+          '<button class="chip2" data-rv="' + c.id + '">🔀 ふりかえり <span style="color:var(--dim)">quiz these</span></button></div>';
+        var by = {}; its.forEach(function(f){ var b = blockOf(f); (by[b] = by[b] || []).push(f); });
+        var bs = BORD.filter(function(b){ return by[b]; });
+        h += bs.map(function(b){ var key = c.id + "." + b, one = bs.length === 1, op = isOpen(key, one || its.length <= 12), last = null;
+          return '<div class="myblk">' + foldHead(key, op, BLK[b][0], BLK[b][1], by[b].length) + (op ? by[b].map(function(f){
+            var lab = MY.sort === "les" ? labOf(f) : null, d = lab && lab !== last && lab !== BLK[b][0] ? '<div class="myles">' + escH(lab) + '</div>' : ''; last = lab;
+            return d + itemHTML(f, f.i); }).join("") : '') + '</div>'; }).join("");
+        return h + '</div></div>'; }).join("");
+    L.querySelectorAll(".fh").forEach(function(b){ b.onclick = function(){ if(M) return; MY.folds[b.dataset.f] = !state[b.dataset.f]; keepUI(); paintMy(); }; });
+    L.querySelectorAll("[data-k]").forEach(function(b){ b.onclick = function(){ MY.kind[b.dataset.c] = b.dataset.k; paintMy(); }; });
+    L.querySelectorAll("[data-rv]").forEach(function(b){ b.onclick = function(){ rvStart(CATV[b.dataset.rv]); }; });
     L.querySelectorAll(".myi").forEach(function(d){ d.onclick = function(e){ if(e.target.closest("a,button")) return;
       var f = VIEW[+d.dataset.i]; MY.open = MY.open === f.id ? null : f.id; paintMy(); }; });
     L.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(){ var f = VIEW[+b.dataset.rm]; if(!f) return;
@@ -328,7 +392,7 @@ function makeQ(raw){
     this.classList.toggle("on", show); document.getElementById("newbie").classList.remove("on"); paintMy();
   };
   document.getElementById("myq").oninput = function(e){ MY.q = e.target.value.trim(); paintMy(); };
-  document.getElementById("mysort").onchange = function(e){ MY.sort = e.target.value; paintMy(); };
+  document.getElementById("mysort").onchange = function(e){ MY.sort = e.target.value; keepUI(); paintMy(); };
   /* 🔀 ふりかえり: flip through what's showing, one at a time — tap to see the answer */
   var RV = [], RI = 0, RS = false;
   function rvPaint(){ var f = RV[RI]; if(!f) return; var kn = KINDS[f.k] || [f.k];
@@ -338,9 +402,10 @@ function makeQ(raw){
         (f.n ? '<div style="margin-top:8px;font-size:13px;color:#c4c9d2;line-height:1.7">' + escH(f.n) + '</div>' : '') +
         (f.x ? '<div style="margin-top:10px;font-family:\'Shippori Mincho B1\',serif">' + escH(f.x) + '</div><div style="font-size:12px;color:var(--dim)">' + escH(f.xe || "") + '</div>' : '')
         : '<div style="color:var(--dim);font-size:13px;margin-top:20px">tap to see the answer</div>'); }
-  document.getElementById("myrv").onclick = function(){ RV = VIEW.slice(); if(!RV.length) return;
+  function rvStart(list){ RV = (list || []).slice(); if(!RV.length) return;
     for(var i = RV.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = RV[i]; RV[i] = RV[j]; RV[j] = t; }
-    RI = 0; RS = false; document.getElementById("rv").style.display = "flex"; rvPaint(); };
+    RI = 0; RS = false; document.getElementById("rv").style.display = "flex"; rvPaint(); }
+  document.getElementById("myrv").onclick = function(){ rvStart(VIEW); };
   document.getElementById("rvcard").onclick = function(){ RS = !RS; rvPaint(); };
   document.getElementById("rvnext").onclick = function(){ if(RI < RV.length - 1){ RI++; RS = false; rvPaint(); } else document.getElementById("rv").style.display = "none"; };
   document.getElementById("rvx").onclick = function(){ document.getElementById("rv").style.display = "none"; };
@@ -541,7 +606,7 @@ function makeQ(raw){
    We navigate rather than document.write(): document.open() keeps the SAME
    window, so top-level declarations from the outgoing copy survive and the
    incoming copy dies on "already been declared" — a blank page. Bump APPV. */
-(function(){var APPV="2026.12.30-1";
+(function(){var APPV="2026.12.31-1";
 try{if(sessionStorage.getItem("itoUpdIndex")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})

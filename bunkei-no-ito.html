@@ -128,6 +128,24 @@ details.lfold[open] summary::before{content:"▾"}
 .crow .cm{font-size:13px;color:var(--dim)}
 .crow .cx{font-family:'Shippori Mincho B1',serif;font-size:17px;line-height:1.9;margin-top:2px}
 .crow .cx b{color:var(--akane)}
+/* 会話 (2026-12-31) */
+.lrow.kw{background:var(--card2)}
+.kseg{display:flex;gap:6px;margin-top:8px}
+.kseg button{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:15px;line-height:1.6;padding:9px 6px;border-radius:10px}
+.kseg button.on{border-color:var(--akane);color:var(--akane)}
+.kl{display:flex;margin-top:12px}
+.kl.r{justify-content:flex-end}
+.kb{max-width:88%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px 10px;cursor:pointer}
+.kl.r .kb{background:var(--card2)}
+.kl.me .kb{border-color:var(--ai)}
+.kl.cur .kb{border-color:var(--akane);box-shadow:0 0 0 1px var(--akane)}
+.kn{font-size:12px;color:var(--dim)}.kl.me .kn{color:var(--ai)}
+.kb .j{font-family:'Shippori Mincho B1',serif;font-size:19px;line-height:1.95}
+.kb .e{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.5}
+.kb .kh{font-size:13px;color:var(--akane);margin-top:4px}
+.kbar{position:sticky;bottom:0;background:var(--ink);border-top:1px solid var(--line);margin:18px -16px 0;padding:10px 16px 14px}
+.kbar .hint{margin-bottom:6px}
+.kbar .bnav{margin-top:0}
 .bsearch{width:100%;background:var(--card);border:1px solid var(--line);color:var(--thread);font-family:inherit;font-size:16px;padding:12px 14px;border-radius:10px;margin-top:4px}
 </style>
 </head>
@@ -2990,6 +3008,919 @@ const BITES=[
     {k:"build",en:"It's gotten warmer.",tiles:["{暖|あたた}かく","なって","きました。"]},
     {k:"say",en:"The cat came running toward me.",ja:"{猫|ねこ}が {走|はし}って きました。"}]}
 ];
+
+/* =====================================================================
+   ==================  KAIWA — one conversation per lesson  =============
+   2026-12-31. {id,l,t,en,p:[[name,"m"|"f"],[name,"m"|"f"]],sc:scene,s:[[0|1 = who speaks, ja with {漢字|かな}, en],…]}
+   ids are PERMANENT ("c"+lesson; progress keys on them inside bunkei_les.done). l 51–60 = 中級へ行こう 1–10.
+   Speakers take turns; grammar + vocabulary stay at or below the lesson; every line is original.
+   Source: kaiwa/kaiwa.txt → kaiwa/kaiwabuild.py. */
+const KAIWA=[
+{id:"c1",l:1,t:"はじめまして",en:"Nice to meet you",p:[["ミラー", "m"], ["{山田|やまだ}", "f"]],
+ sc:"A welcome party. You're meeting for the first time.",
+ s:[
+  [0, "{初|はじ}めまして。 ミラーです。 アメリカから {来|き}ました。", "Nice to meet you. I'm Miller. I'm from America."],
+  [1, "{初|はじ}めまして。 {山田|やまだ}です。 ミラーさんは {学生|がくせい}ですか。", "Nice to meet you. I'm Yamada. Are you a student, Mr. Miller?"],
+  [0, "いいえ、{学生|がくせい}じゃ ありません。 IMCの {社員|しゃいん}です。", "No, I'm not a student. I'm an IMC employee."],
+  [1, "そうですか。 {私|わたし}も {会社員|かいしゃいん}です。", "I see. I'm a company employee too."],
+  [0, "{山田|やまだ}さんも IMCの {社員|しゃいん}ですか。", "Are you an IMC employee too, Ms. Yamada?"],
+  [1, "いいえ、IMCの {社員|しゃいん}じゃ ありません。 ABCの {社員|しゃいん}です。", "No, I'm not with IMC. I'm an ABC employee."],
+  [0, "そうですか。 あの {人|ひと}は だれですか。", "I see. Who is that person over there?"],
+  [1, "サントスさんです。 ブラジル{人|じん}です。", "That's Mr. Santos. He's Brazilian."],
+  [0, "サントスさんも {会社員|かいしゃいん}ですか。", "Is Mr. Santos a company employee too?"],
+  [1, "はい、{会社員|かいしゃいん}です。", "Yes, he is."],
+  [0, "{山田|やまだ}さん、どうぞ よろしく お{願|ねが}いします。", "Ms. Yamada, I look forward to knowing you."],
+  [1, "よろしく お{願|ねが}いします。", "Likewise."]]},
+{id:"c2",l:2,t:"{誰|だれ}の {傘|かさ}ですか",en:"Whose umbrella is this?",p:[["{田中|たなか}", "m"], ["マリア", "f"]],
+ sc:"After a meeting. A few things got left on the desk.",
+ s:[
+  [0, "あのう、これは マリアさんの {傘|かさ}ですか。", "Um, is this your umbrella, Maria?"],
+  [1, "いいえ、{私|わたし}のじゃ ありません。", "No, it's not mine."],
+  [0, "そうですか。 じゃ、この {本|ほん}は マリアさんのですか。", "I see. Then is this book yours?"],
+  [1, "はい、{私|わたし}のです。 ありがとう ございます。", "Yes, it's mine. Thank you."],
+  [0, "それは {何|なん}の {本|ほん}ですか。", "What's that book about?"],
+  [1, "{日本語|にほんご}の {本|ほん}です。", "It's a Japanese-language book."],
+  [0, "これは {辞書|じしょ}ですか、{手帳|てちょう}ですか。", "Is this a dictionary or a planner?"],
+  [1, "それは {手帳|てちょう}です。 ミラーさんの {手帳|てちょう}です。", "That's a planner. It's Mr. Miller's planner."],
+  [0, "あ、そうですか。 じゃ、あの {鞄|かばん}は {誰|だれ}のですか。", "Oh, I see. Then whose is that bag over there?"],
+  [1, "あの {鞄|かばん}ですか。 あれは {田中|たなか}さんのです。", "That bag? That one's yours, Mr. Tanaka."],
+  [0, "あ、{私|わたし}の {鞄|かばん}です！", "Oh, it IS my bag!"],
+  [1, "そうです。 {田中|たなか}さんの {鞄|かばん}です。", "That's right. It's your bag."]]},
+{id:"c3",l:3,t:"いくらですか",en:"How much is it?",p:[["マリア", "f"], ["{店|みせ}の {人|ひと}", "m"]],
+ sc:"A department store: first the information desk, then the wine counter.",
+ s:[
+  [0, "すみません。 ワイン{売|う}り{場|ば}は どこですか。", "Excuse me. Where is the wine section?"],
+  [1, "{地下|ちか}です。 エレベーターは あちらです。", "It's in the basement. The elevator is that way."],
+  [0, "どうも。 トイレも {地下|ちか}ですか。", "Thanks. Is the restroom in the basement too?"],
+  [1, "いいえ、トイレは {二階|にかい}です。", "No, the restroom is on the second floor."],
+  [0, "そうですか。 ありがとう ございます。", "I see. Thank you."],
+  [1, "いらっしゃいませ。 ワイン{売|う}り{場|ば}は こちらです。", "Welcome. The wine section is right here."],
+  [0, "すみません。 その ワインを {見|み}せて ください。", "Excuse me. Please show me that wine."],
+  [1, "はい、どうぞ。", "Yes, here you are."],
+  [0, "これは どこの ワインですか。", "Where is this wine from?"],
+  [1, "イタリアの ワインです。", "It's Italian wine."],
+  [0, "いくらですか。", "How much is it?"],
+  [1, "{二千五百円|にせんごひゃくえん}です。", "It's 2,500 yen."],
+  [0, "じゃ、これを ください。", "Then I'll take this one."],
+  [1, "ありがとう ございます。", "Thank you very much."]]},
+{id:"c4",l:4,t:"{何時|なんじ}までですか",en:"Until what time?",p:[["ワット", "m"], ["{図書館|としょかん}の {人|ひと}", "f"]],
+ sc:"Mr. Watt calls the library, then ends up chatting a little.",
+ s:[
+  [0, "すみません。 そちらは {何時|なんじ}から {何時|なんじ}までですか。", "Excuse me. What time are you open from and until?"],
+  [1, "{九時|くじ}から {六時|ろくじ}までです。", "From nine until six."],
+  [0, "{休|やす}みは {何曜日|なんようび}ですか。", "What day are you closed?"],
+  [1, "{月曜日|げつようび}です。", "Monday."],
+  [0, "{日曜日|にちようび}も {六時|ろくじ}に {終|お}わりますか。", "Do you finish at six on Sundays too?"],
+  [1, "いいえ、{日曜日|にちようび}は {五時|ごじ}に {終|お}わります。", "No, on Sundays we finish at five."],
+  [0, "わかりました。 {土曜日|どようび}と {日曜日|にちようび}は {働|はたら}きますか。", "I understand. Do you work Saturdays and Sundays?"],
+  [1, "はい、{働|はたら}きます。 {月曜日|げつようび}は {働|はたら}きません。", "Yes, I do. I don't work Mondays."],
+  [0, "そうですか。 {昨日|きのう}も {働|はたら}きましたか。", "I see. Did you work yesterday too?"],
+  [1, "はい。 {昨日|きのう}は {晩|ばん} {八時|はちじ}まで {働|はたら}きました。", "Yes. Yesterday I worked until eight at night."],
+  [0, "{大変|たいへん}ですね。 どうも ありがとう ございました。", "That's tough, isn't it. Thank you very much."],
+  [1, "いいえ、どういたしまして。", "Not at all, you're welcome."]]},
+{id:"c5",l:5,t:"{京都|きょうと}へ {行|い}きます",en:"I'm going to Kyoto",p:[["{木村|きむら}", "f"], ["サントス", "m"]],
+ sc:"Chatting at lunch about a trip.",
+ s:[
+  [0, "サントスさん、{日曜日|にちようび} どこへ {行|い}きますか。", "Mr. Santos, where are you going on Sunday?"],
+  [1, "{京都|きょうと}へ {行|い}きます。", "I'm going to Kyoto."],
+  [0, "いいですね。 {誰|だれ}と {行|い}きますか。", "Nice. Who are you going with?"],
+  [1, "{家族|かぞく}と {行|い}きます。", "I'm going with my family."],
+  [0, "{何|なん}で {行|い}きますか。 {新幹線|しんかんせん}ですか。", "How are you going? By bullet train?"],
+  [1, "いいえ、バスで {行|い}きます。 {木村|きむら}さんは どこへ {行|い}きますか。", "No, we're going by bus. Where are you going, Ms. Kimura?"],
+  [0, "どこも {行|い}きません。 {先週|せんしゅう} {一人|ひとり}で {大阪|おおさか}へ {行|い}きました。", "I'm not going anywhere. Last week I went to Osaka on my own."],
+  [1, "そうですか。 いつ {帰|かえ}りましたか。", "Is that so? When did you get back?"],
+  [0, "{七日|なのか}に {帰|かえ}りました。 サントスさんは いつ {日本|にほん}へ {来|き}ましたか。", "I got back on the 7th. When did you come to Japan, Mr. Santos?"],
+  [1, "{去年|きょねん}の {四月|しがつ}に {来|き}ました。", "I came in April of last year."],
+  [0, "そうですか。 {誕生日|たんじょうび}は いつですか。", "I see. When's your birthday?"],
+  [1, "{五月|ごがつ} {二十日|はつか}です。", "May 20th."]]},
+{id:"c6",l:6,t:"お{花見|はなみ}を しませんか",en:"Shall we go see the blossoms?",p:[["ミラー", "m"], ["{佐藤|さとう}", "f"]],
+ sc:"Friday afternoon at the office.",
+ s:[
+  [0, "{佐藤|さとう}さん、{明日|あした} {何|なに}を しますか。", "Ms. Sato, what are you doing tomorrow?"],
+  [1, "{図書館|としょかん}で {本|ほん}を {読|よ}みます。 それから、{宿題|しゅくだい}を します。 ミラーさんは？", "I'm going to read at the library. And then do my homework. How about you?"],
+  [0, "{私|わたし}は {大阪城公園|おおさかじょうこうえん}で お{花見|はなみ}を します。 {一緒|いっしょ}に {行|い}きませんか。", "I'm going cherry-blossom viewing at Osaka Castle Park. Won't you come along?"],
+  [1, "いいですね。 {行|い}きましょう。", "Sounds good. Let's go."],
+  [0, "どこで {会|あ}いましょうか。", "Where shall we meet?"],
+  [1, "{駅|えき}で {会|あ}いませんか。", "How about we meet at the station?"],
+  [0, "わかりました。 {何時|なんじ}ですか。", "Got it. What time?"],
+  [1, "{十時|じゅうじ}に {会|あ}いましょう。", "Let's meet at ten."],
+  [0, "{昼|ひる}ごはんは {大阪城公園|おおさかじょうこうえん}で {食|た}べましょう。", "Let's have lunch in the park."],
+  [1, "ええ。 {私|わたし}は {駅|えき}で お{茶|ちゃ}を {買|か}います。", "Yes. I'll buy tea at the station."],
+  [0, "じゃ、{私|わたし}は パンと {果物|くだもの}を {買|か}います。", "Then I'll buy bread and fruit."],
+  [1, "じゃ、また {明日|あした}。", "See you tomorrow, then."]]},
+{id:"c7",l:7,t:"プレゼントを もらいました",en:"I got a present",p:[["{山田|やまだ}", "f"], ["ワット", "m"]],
+ sc:"Visiting Mr. Watt at home. A pretty shirt is lying on the chair.",
+ s:[
+  [0, "ごめんください。", "Hello, anybody home?"],
+  [1, "いらっしゃい。 どうぞ お{上|あ}がり ください。", "Welcome. Please come in."],
+  [0, "{失礼|しつれい}します。 すてきな シャツですね。", "Thank you. That's a lovely shirt."],
+  [1, "ありがとう ございます。 {誕生日|たんじょうび}に {家族|かぞく}に もらいました。", "Thank you. I got it from my family for my birthday."],
+  [0, "いいですね。 クリスマスに {家族|かぞく}に {何|なに}を あげますか。", "How nice. What will you give your family for Christmas?"],
+  [1, "{本|ほん}と {花|はな}を あげます。 もう プレゼントを {送|おく}りました。", "I'm giving books and flowers. I've already sent the presents."],
+  [0, "そうですか。 {私|わたし}は まだです。", "I see. I haven't yet."],
+  [1, "{山田|やまだ}さんは もう {年賀状|ねんがじょう}を {書|か}きましたか。", "Have you written your New Year's cards already, Ms. Yamada?"],
+  [0, "いいえ、まだです。 {今晩|こんばん} {書|か}きます。 パソコンで {書|か}きます。", "No, not yet. I'll write them tonight. I'll do them on the computer."],
+  [1, "{年賀状|ねんがじょう}は {英語|えいご}で {何|なん}ですか。", "How do you say \"nengajo\" in English?"],
+  [0, "「New Year's card」です。", "It's \"New Year's card\"."],
+  [1, "そうですか。 じゃ、{私|わたし}も {書|か}きます。", "I see. Then I'll write some too."]]},
+{id:"c8",l:8,t:"{日本|にほん}の {生活|せいかつ}は どうですか",en:"How's life in Japan?",p:[["{田中|たなか}", "m"], ["マリア", "f"]],
+ sc:"Over coffee.",
+ s:[
+  [0, "マリアさん、{日本|にほん}の {生活|せいかつ}は どうですか。", "Maria, how is life in Japan?"],
+  [1, "とても {楽|たの}しいです。 でも、{毎日|まいにち} {忙|いそが}しいです。", "It's a lot of fun. But I'm busy every day."],
+  [0, "{日本語|にほんご}の {勉強|べんきょう}は どうですか。", "How are your Japanese studies?"],
+  [1, "{難|むずか}しいですが、おもしろいです。", "It's hard, but interesting."],
+  [0, "{日本|にほん}の {食|た}べ{物|もの}は どうですか。", "How about Japanese food?"],
+  [1, "おいしいです。 でも、あまり {安|やす}くないです。", "It's delicious. But it isn't very cheap."],
+  [0, "そうですね。 マリアさんの {町|まち}は どんな {町|まち}ですか。", "True. What kind of town is yours, Maria?"],
+  [1, "きれいな {町|まち}です。 {山|やま}が {有名|ゆうめい}です。", "It's a beautiful town. The mountains are famous."],
+  [0, "にぎやかですか。", "Is it lively?"],
+  [1, "いいえ、あまり にぎやかじゃ ありません。 とても {静|しず}かです。", "No, it's not very lively. It's very quiet."],
+  [0, "いいですね。 コーヒー、もう {一杯|いっぱい} いかがですか。", "Sounds nice. How about another cup of coffee?"],
+  [1, "ありがとう ございます。 でも、そろそろ {失礼|しつれい}します。", "Thank you, but I should be going soon."]]},
+{id:"c9",l:9,t:"どうして {来|き}ませんでしたか",en:"Why didn't you come?",p:[["{木村|きむら}", "f"], ["ワット", "m"]],
+ sc:"Ms. Kimura is holding two concert tickets.",
+ s:[
+  [0, "ワットさんは どんな {音楽|おんがく}が {好|す}きですか。", "What kind of music do you like, Mr. Watt?"],
+  [1, "ジャズが {好|す}きです。 {木村|きむら}さんは？", "I like jazz. How about you, Ms. Kimura?"],
+  [0, "{私|わたし}は クラシックが {好|す}きです。 {日本|にほん}の {歌|うた}は わかりますか。", "I like classical. Do you understand Japanese songs?"],
+  [1, "{少|すこ}し わかります。 でも、カラオケは {全然|ぜんぜん} {上手|じょうず}じゃ ありません。", "I understand a little. But I'm no good at karaoke at all."],
+  [0, "{私|わたし}も {下手|へた}です。 {金曜日|きんようび}の {晩|ばん}、ジャズの コンサートへ {行|い}きませんか。 チケットが ありますから。", "I'm bad at it too. Won't you come to a jazz concert Friday night? I have tickets, so…"],
+  [1, "{金曜日|きんようび}の {晩|ばん}ですか。 {残念|ざんねん}ですが、{約束|やくそく}が あります。", "Friday night? I'm sorry, but I have plans."],
+  [0, "そうですか。 {木曜日|もくようび}は どうですか。 {木曜日|もくようび}も コンサートが あります。", "I see. How about Thursday? There's a concert on Thursday too."],
+  [1, "{木曜日|もくようび}は {時間|じかん}が ありますから、{行|い}きます。", "I have time on Thursday, so I'll come."],
+  [0, "いいですね。 ワットさん、{先週|せんしゅう}は どうして {早|はや}く {帰|かえ}りましたか。", "Great. By the way, why did you go home early last week?"],
+  [1, "{妻|つま}と {約束|やくそく}が ありましたから。", "Because I had plans with my wife."],
+  [0, "ああ、そうですか。 じゃ、{木曜日|もくようび}に。", "Oh, I see. Well then, see you Thursday."],
+  [1, "はい。 ありがとう ございます。", "Yes. Thank you."]]},
+{id:"c10",l:10,t:"{近|ちか}くに {銀行|ぎんこう}が ありますか",en:"Is there a bank nearby?",p:[["サントス", "m"], ["{女|おんな}の {人|ひと}", "f"]],
+ sc:"On the street in front of the station.",
+ s:[
+  [0, "すみません。 この {近|ちか}くに {銀行|ぎんこう}が ありますか。", "Excuse me. Is there a bank around here?"],
+  [1, "ええ。 あそこに {白|しろ}い ビルが ありますね。", "Yes. There's a white building over there, right?"],
+  [0, "はい、あります。", "Yes, there is."],
+  [1, "{銀行|ぎんこう}は あの ビルの {中|なか}に あります。", "The bank is inside that building."],
+  [0, "あ、{本屋|ほんや}の {隣|となり}ですね。", "Oh, next to the bookstore."],
+  [1, "いいえ、{本屋|ほんや}と {喫茶店|きっさてん}の {間|あいだ}です。", "No, it's between the bookstore and the café."],
+  [0, "わかりました。 あの ビルに {何|なに}が ありますか。", "I see. What's in that building?"],
+  [1, "{一階|いっかい}に {銀行|ぎんこう}や {花屋|はなや}が あります。 {二階|にかい}に レストランが あります。", "On the first floor there's a bank, a flower shop and so on. On the second floor there's a restaurant."],
+  [0, "ありがとう ございます。 あ、{木|き}の {下|した}に {猫|ねこ}が いますよ。", "Thank you. Oh, there's a cat under the tree."],
+  [1, "え、どこですか。", "Oh, where?"],
+  [0, "あの {車|くるま}の {後|うし}ろです。 {黒|くろ}い {猫|ねこ}です。", "Behind that car. It's a black cat."],
+  [1, "あ、いました。 {私|わたし}の {猫|ねこ}です！ ありがとう ございます。", "Oh, there it is. That's my cat! Thank you!"]]},
+{id:"c11",l:11,t:"{郵便局|ゆうびんきょく}で",en:"At the post office",p:[["ワット", "m"], ["{郵便局|ゆうびんきょく}の {人|ひと}", "f"]],
+ sc:"Mr. Watt wants to send a parcel home.",
+ s:[
+  [0, "すみません。 この {荷物|にもつ}を イギリスまで お{願|ねが}いします。", "Excuse me. I'd like to send this parcel to the UK."],
+  [1, "はい。 {船便|ふなびん}ですか、{航空便|こうくうびん}ですか。", "Certainly. Sea mail or airmail?"],
+  [0, "{航空便|こうくうびん}は いくらですか。", "How much is airmail?"],
+  [1, "{四千六百円|よんせんろっぴゃくえん}です。", "It's 4,600 yen."],
+  [0, "{船便|ふなびん}は？", "And sea mail?"],
+  [1, "{二千五百円|にせんごひゃくえん}です。", "2,500 yen."],
+  [0, "どのくらい かかりますか。", "How long does it take?"],
+  [1, "{航空便|こうくうびん}は {一週間|いっしゅうかん}、{船便|ふなびん}は {二|に}か{月|げつ}ぐらい かかります。", "Airmail takes a week, and sea mail takes about two months."],
+  [0, "じゃ、{航空便|こうくうびん}で お{願|ねが}いします。 それから、{八十円|はちじゅうえん}の {切手|きって}を {五枚|ごまい} ください。", "Airmail, then, please. And five 80-yen stamps, please."],
+  [1, "{五枚|ごまい}ですね。 {封筒|ふうとう}は いかがですか。", "Five, right. How about envelopes?"],
+  [0, "{封筒|ふうとう}は {一枚|いちまい}だけ お{願|ねが}いします。 {月|つき}に {一回|いっかい} {手紙|てがみ}を {書|か}きますから。", "Just one envelope, please. I write a letter once a month."],
+  [1, "はい。 {全部|ぜんぶ}で {五千五十円|ごせんごじゅうえん}です。", "Of course. That's 5,050 yen altogether."]]},
+{id:"c12",l:12,t:"お{祭|まつ}りは どうでしたか",en:"How was the festival?",p:[["ミラー", "m"], ["{管理人|かんりにん}", "f"]],
+ sc:"Mr. Miller gets home from Kyoto and meets the building manager.",
+ s:[
+  [0, "ただいま。", "I'm home."],
+  [1, "お{帰|かえ}りなさい。", "Welcome back."],
+  [0, "これ、{京都|きょうと}の お{土産|みやげ}です。", "This is a souvenir from Kyoto."],
+  [1, "どうも すみません。 {京都|きょうと}は どうでしたか。", "Thank you so much. How was Kyoto?"],
+  [0, "とても {楽|たの}しかったです。 でも、{人|ひと}が {多|おお}かったです。 お{祭|まつ}りでしたから。", "It was really fun. But it was crowded, because there was a festival."],
+  [1, "{天気|てんき}は よかったですか。", "Was the weather good?"],
+  [0, "いいえ、{雨|あめ}でした。 でも、あまり {寒|さむ}くなかったです。", "No, it rained. But it wasn't very cold."],
+  [1, "ここも {雨|あめ}でした。 {京都|きょうと}と {東京|とうきょう}と どちらが {好|す}きですか。", "It rained here too. Which do you like better, Kyoto or Tokyo?"],
+  [0, "{京都|きょうと}の ほうが {好|す}きです。 {東京|とうきょう}より {静|しず}かですから。", "I like Kyoto better. Because it's quieter than Tokyo."],
+  [1, "そうですね。 {一年|いちねん}で いつが いちばん {好|す}きですか。", "That's true. What time of year do you like best?"],
+  [0, "{秋|あき}が いちばん {好|す}きです。 {紅葉|もみじ}が きれいですから。", "I like autumn best. Because the autumn leaves are beautiful."],
+  [1, "{私|わたし}も {秋|あき}が いちばん {好|す}きです。", "I like autumn best too."]]},
+{id:"c13",l:13,t:"{別々|べつべつ}に お{願|ねが}いします",en:"Separate checks, please",p:[["{山田|やまだ}", "f"], ["{田中|たなか}", "m"]],
+ sc:"Lunch break. Both of you are starving.",
+ s:[
+  [0, "もう {十二時|じゅうにじ}ですね。 {昼|ひる}ごはんを {食|た}べに {行|い}きませんか。", "It's twelve already. Shall we go and get some lunch?"],
+  [1, "ええ。 どこへ {行|い}きますか。", "Sure. Where shall we go?"],
+  [0, "そうですね。 {今日|きょう}は {日本|にほん}{料理|りょうり}が {食|た}べたいです。", "Let's see. I feel like Japanese food today."],
+  [1, "じゃ、「つるや」へ {行|い}きましょう。 {何|なに}を {食|た}べますか。", "Then let's go to Tsuruya. What will you have?"],
+  [0, "{私|わたし}は {天|てん}ぷら{定食|ていしょく}。", "I'll have the tempura set."],
+  [1, "{私|わたし}も {天|てん}ぷら{定食|ていしょく}。 {冷|つめ}たい ビールが {欲|ほ}しいですね。", "I'll have the tempura set too. I'd love a cold beer."],
+  [0, "{田中|たなか}さん、まだ {昼|ひる}ですよ。 {週末|しゅうまつ}は どこか {行|い}きますか。", "Mr. Tanaka, it's only noon. Are you going anywhere this weekend?"],
+  [1, "{神戸|こうべ}へ {靴|くつ}を {買|か}いに {行|い}きます。 {新|あたら}しい {靴|くつ}が {欲|ほ}しいですから。", "I'm going to Kobe to buy shoes. I want new shoes."],
+  [0, "いいですね。 {私|わたし}は どこも {行|い}きたくないです。 {疲|つか}れましたから。", "Nice. I don't want to go anywhere. I'm tired."],
+  [1, "じゃ、{土曜日|どようび}に うちへ ごはんを {食|た}べに {来|き}ませんか。", "Then why don't you come to our place for a meal on Saturday?"],
+  [0, "ありがとう ございます。 …… すみません、{別々|べつべつ}に お{願|ねが}いします。", "Thank you. … Excuse me, separate checks, please."],
+  [1, "{私|わたし}は {九百八十円|きゅうひゃくはちじゅうえん}ですね。 はい。", "Mine's 980 yen. Here you go."]]},
+{id:"c14",l:14,t:"{梅田|うめだ}まで お{願|ねが}いします",en:"To Umeda, please",p:[["カリナ", "f"], ["{運転手|うんてんしゅ}", "m"]],
+ sc:"In a taxi. It's raining.",
+ s:[
+  [0, "{梅田|うめだ}まで お{願|ねが}いします。", "To Umeda, please."],
+  [1, "はい。 {荷物|にもつ}を {持|も}ちましょうか。", "Yes. Shall I take your luggage?"],
+  [0, "いいえ、けっこうです。 {急|いそ}いで ください。 {友達|ともだち}が {駅|えき}で {待|ま}って いますから。", "No, thank you. Please hurry. My friend is waiting at the station."],
+  [1, "わかりました。 {今|いま} {雨|あめ}が {降|ふ}って いますから、ゆっくり {行|い}きます。", "All right. It's raining now, so I'll go slowly."],
+  [0, "すみません。 あの {信号|しんごう}を {右|みぎ}へ {曲|ま}がって ください。", "Excuse me. Please turn right at that light."],
+  [1, "{右|みぎ}ですね。", "Right, yes?"],
+  [0, "はい。 それから、まっすぐ {行|い}って ください。", "Yes. Then please go straight."],
+  [1, "エアコンを つけましょうか。", "Shall I turn on the air conditioner?"],
+  [0, "ええ、お{願|ねが}いします。 …… あ、あの {花屋|はなや}の {前|まえ}で {止|と}めて ください。", "Yes, please. … Oh, please stop in front of that flower shop."],
+  [1, "はい。 {千八百円|せんはっぴゃくえん}です。", "Okay. That's 1,800 yen."],
+  [0, "これで お{願|ねが}いします。", "Here you go."],
+  [1, "{二百円|にひゃくえん}の お{釣|つ}りです。 {傘|かさ}も どうぞ。", "200 yen change. And here's your umbrella."]]},
+{id:"c15",l:15,t:"ご{家族|かぞく}は？",en:"Tell me about your family",p:[["{木村|きむら}", "f"], ["ミラー", "m"]],
+ sc:"A film has just finished. You sit down in the lobby.",
+ s:[
+  [0, "ここに {座|すわ}っても いいですか。", "May I sit here?"],
+  [1, "ええ、どうぞ。 {木村|きむら}さん、{映画|えいが}は どうでしたか。", "Yes, please. Ms. Kimura, how was the film?"],
+  [0, "よかったです。 {家族|かぞく}を {思|おも}い{出|だ}しました。", "It was good. It made me think of my family."],
+  [1, "そうですか。 ご{家族|かぞく}は どちらに {住|す}んで いますか。", "I see. Where does your family live?"],
+  [0, "{両親|りょうしん}は {大阪|おおさか}に {住|す}んで います。 {姉|あね}は ロンドンで {働|はたら}いて います。 ミラーさんは？", "My parents live in Osaka. My older sister works in London. What about you?"],
+  [1, "{両親|りょうしん}は ニューヨークに います。 {父|ちち}は {大学|だいがく}で {経済|けいざい}を {教|おし}えて います。", "My parents are in New York. My father teaches economics at a university."],
+  [0, "お{兄|にい}さんは いますか。", "Do you have an older brother?"],
+  [1, "いいえ、{妹|いもうと}が {一人|ひとり} います。 {妹|いもうと}は {結婚|けっこん}して います。", "No, I have one younger sister. She's married."],
+  [0, "そうですか。 …… あ、ここで {写真|しゃしん}を {撮|と}っても いいですか。", "I see. … Oh, may I take a photo here?"],
+  [1, "いいえ、ここで {撮|と}っては いけません。", "No, you mustn't take photos here."],
+  [0, "{外|そと}は いいですか。", "Is outside okay?"],
+  [1, "ええ、{外|そと}は いいです。 {行|い}きましょう。", "Yes, outside is fine. Let's go."]]},
+{id:"c16",l:16,t:"{使|つか}い{方|かた}を {教|おし}えて ください",en:"Please show me how to use this",p:[["マリア", "f"], ["{銀行員|ぎんこういん}", "m"]],
+ sc:"At the ATM.",
+ s:[
+  [0, "すみませんが、ちょっと {使|つか}い{方|かた}を {教|おし}えて ください。", "Excuse me, could you show me how to use this?"],
+  [1, "お{引|ひ}き{出|だ}しですか。", "A withdrawal?"],
+  [0, "そうです。", "That's right."],
+  [1, "じゃ、まず ここを {押|お}して ください。 カードを {入|い}れて、{暗証番号|あんしょうばんごう}を {押|お}します。", "First, please press here. Insert your card and enter your PIN."],
+  [0, "カードを {入|い}れて…… はい、{押|お}しました。", "Insert the card… okay, I've pressed it."],
+  [1, "{次|つぎ}に {金額|きんがく}を {押|お}して ください。", "Next, please enter the amount."],
+  [0, "{五万円|ごまんえん}です。", "It's 50,000 yen."],
+  [1, "じゃ、「{五|ご}」「{万|まん}」「{円|えん}」を {押|お}します。 {金額|きんがく}を {確認|かくにん}してから、この {緑|みどり}の ボタンを {押|お}して ください。", "Then press \"5\", \"ten thousand\" and \"yen\". After checking the amount, press this green button."],
+  [0, "はい。 どうも ありがとう ございました。 この {銀行|ぎんこう}は {大|おお}きくて、{便利|べんり}ですね。", "Okay. Thank you very much. This bank is big and convenient."],
+  [1, "ええ、{新|あたら}しくて、きれいですよ。 これから お{出|で}かけですか。", "Yes, it's new and clean. Are you off somewhere now?"],
+  [0, "はい。 {電車|でんしゃ}に {乗|の}って、{梅田|うめだ}へ {行|い}って、{買|か}い{物|もの}します。 {梅田|うめだ}は お{店|みせ}が {多|おお}いですから。", "Yes. I'll take the train, go to Umeda and shop. Umeda has a lot of shops."],
+  [1, "いいですね。 {行|い}ってらっしゃい。", "Nice. Have a good time."]]},
+{id:"c17",l:17,t:"どう しましたか",en:"What seems to be the matter?",p:[["{医者|いしゃ}", "f"], ["{松本|まつもと}", "m"]],
+ sc:"At a clinic.",
+ s:[
+  [0, "どう しましたか。", "What seems to be the matter?"],
+  [1, "{昨日|きのう}から のどが {痛|いた}くて、{熱|ねつ}も {少|すこ}し あります。", "My throat has hurt since yesterday, and I have a slight fever too."],
+  [0, "そうですか。 ちょっと {口|くち}を {開|あ}けて ください。 …… {風邪|かぜ}ですね。", "I see. Please open your mouth. … It's a cold."],
+  [1, "{会社|かいしゃ}を {休|やす}まなければ なりませんか。", "Do I have to take time off work?"],
+  [0, "ええ。 {二|に}、{三日|さんにち} {休|やす}んで ください。", "Yes. Please rest for two or three days."],
+  [1, "{薬|くすり}を {飲|の}まなければ なりませんか。", "Do I have to take medicine?"],
+  [0, "はい。 {一日|いちにち}に {三回|さんかい} {飲|の}んで ください。", "Yes. Please take it three times a day."],
+  [1, "わかりました。 {水曜日|すいようび}までに {東京|とうきょう}へ {行|い}かなければ なりませんが……。", "I see. I have to be in Tokyo by Wednesday, though…"],
+  [0, "じゃ、{今日|きょう}は {早|はや}く {寝|ね}て ください。 お{酒|さけ}は {飲|の}まないで ください。", "Then go to bed early today. Please don't drink alcohol."],
+  [1, "はい。 おふろは……。", "Okay. And baths…?"],
+  [0, "{今晩|こんばん}は {入|はい}らないで ください。 でも、{心配|しんぱい}しなくても いいですよ。 お{大事|だいじ}に。", "Please don't take one tonight. But you don't need to worry. Take care."],
+  [1, "ありがとう ございました。", "Thank you very much."]]},
+{id:"c18",l:18,t:"{趣味|しゅみ}は {何|なん}ですか",en:"What are your hobbies?",p:[["{高橋|たかはし}", "m"], ["サントス", "m"]],
+ sc:"Getting to know each other at a party.",
+ s:[
+  [0, "サントスさんの {趣味|しゅみ}は {何|なん}ですか。", "What's your hobby, Mr. Santos?"],
+  [1, "{写真|しゃしん}です。", "Photography."],
+  [0, "どんな {写真|しゃしん}を {撮|と}りますか。", "What kind of photos do you take?"],
+  [1, "{動物|どうぶつ}の {写真|しゃしん}です。 {特|とく}に {馬|うま}が {好|す}きです。 {高橋|たかはし}さんは？", "Animal photos. I especially like horses. And you, Mr. Takahashi?"],
+  [0, "{私|わたし}の {趣味|しゅみ}は {日本|にほん}の {歌|うた}を {歌|うた}うことです。 ピアノも {弾|ひ}くことが できます。", "My hobby is singing Japanese songs. I can play the piano too."],
+  [1, "それは おもしろいですね。 {毎日|まいにち} {歌|うた}いますか。", "That's interesting. Do you sing every day?"],
+  [0, "ええ、{寝|ね}る {前|まえ}に、{歌|うた}います。", "Yes, I sing before I go to bed."],
+  [1, "いいですね。 {日本|にほん}で {馬|うま}を {見|み}ることが できますか。", "Nice. Can you see horses in Japan?"],
+  [0, "{北海道|ほっかいどう}で {見|み}ることが できますよ。 {夏休|なつやす}みに {行|い}きませんか。", "You can see them in Hokkaido. Why don't we go in the summer holidays?"],
+  [1, "{行|い}きたいです！ {飛行機|ひこうき}は インターネットで {予約|よやく}することが できますか。", "I'd love to! Can we book the flights online?"],
+  [0, "はい、できます。 {行|い}く {前|まえ}に、ホテルも {予約|よやく}しましょう。", "Yes, we can. Before we go, let's book a hotel too."],
+  [1, "じゃ、{私|わたし}は {新|あたら}しい カメラを {買|か}います。", "Then I'll buy a new camera."]]},
+{id:"c19",l:19,t:"ダイエットは {明日|あした}から",en:"The diet starts tomorrow",p:[["マリア", "f"], ["{松本|まつもと}", "m"]],
+ sc:"At a home party, in front of some very good chocolate.",
+ s:[
+  [0, "{皆|みな}さん、{乾杯|かんぱい}！", "Everyone, cheers!"],
+  [1, "{乾杯|かんぱい}！ マリアさん、あまり {食|た}べませんね。", "Cheers! Maria, you're not eating much."],
+  [0, "ええ、{昨日|きのう}から ダイエットを して います。", "No, I've been on a diet since yesterday."],
+  [1, "そうですか。 {私|わたし}も ダイエットを したことが あります。", "I see. I've been on a diet before too."],
+  [0, "どんな ダイエットですか。", "What kind of diet?"],
+  [1, "{毎日|まいにち} りんごだけ {食|た}べたり、{水|みず}を たくさん {飲|の}んだり しました。", "Every day I did things like eat only apples and drink a lot of water."],
+  [0, "{無理|むり}な ダイエットは {体|からだ}に よくないですよ。", "An extreme diet isn't good for you."],
+  [1, "そうですね。 {全然|ぜんぜん} {軽|かる}く なりませんでした。", "You're right. I didn't get any lighter at all."],
+  [0, "{私|わたし}は {休|やす}みの {日|ひ}、{泳|およ}いだり、{山|やま}に {登|のぼ}ったり して います。", "On my days off I swim, climb mountains and so on."],
+  [1, "いいですね。 {元気|げんき}に なりますね。 …… この チョコレート、おいしいですよ。", "Good for you. That'll make you healthy. … This chocolate is delicious, you know."],
+  [0, "……ダイエットは {明日|あした}から します。", "…I'll do the diet from tomorrow."],
+  [1, "はい、どうぞ。", "Here you go."]]},
+{id:"c20",l:20,t:"{夏休|なつやす}みは どう する？",en:"What are you doing for the summer?",p:[["{小林|こばやし}", "m"], ["タワポン", "m"]],
+ sc:"Two friends after class, talking casually.",
+ s:[
+  [0, "{夏休|なつやす}みは {国|くに}へ {帰|かえ}る？", "Are you going home for the summer?"],
+  [1, "ううん、{帰|かえ}らない。 {帰|かえ}りたいけど……。", "No, I'm not. I want to, but…"],
+  [0, "そう。 {旅行|りょこう}は？ どこか {行|い}く？", "I see. How about a trip? Going anywhere?"],
+  [1, "まだ わからない。 {小林|こばやし}{君|くん}は？", "Don't know yet. You, Kobayashi?"],
+  [0, "{僕|ぼく}は {富士山|ふじさん}に {登|のぼ}りたい。 タワポン{君|くん}は {登|のぼ}ったこと ある？", "I want to climb Mt. Fuji. Have you ever climbed it?"],
+  [1, "ううん、{一度|いちど}も ない。 {大変|たいへん}？", "No, never. Is it hard?"],
+  [0, "うん、ちょっと {大変|たいへん}。 でも、とても きれいだよ。", "Yeah, a little. But it's really beautiful."],
+  [1, "いいね。 ビザは {要|い}る？", "Sounds good. Do I need a visa?"],
+  [0, "ビザ？ {要|い}らない、{要|い}らない。 {日本|にほん}の {山|やま}だよ。", "A visa? No, no. It's a mountain in Japan."],
+  [1, "そうか。 じゃ、{一緒|いっしょ}に {行|い}っても いい？", "Oh, right. Then can I come with you?"],
+  [0, "もちろん。 {来週|らいしゅう} {行|い}かない？", "Of course. Want to go next week?"],
+  [1, "うん、{行|い}く！ {何|なに}が {要|い}る？", "Yeah, I'm in! What do I need?"],
+  [0, "{何|なに}も {買|か}わなくても いいよ。 {兄|あに}が {全部|ぜんぶ} {持|も}って いる。", "You don't have to buy anything. My brother has it all."]]},
+{id:"c21",l:21,t:"{私|わたし}も そう {思|おも}います",en:"I think so too",p:[["{松本|まつもと}", "m"], ["サントス", "m"]],
+ sc:"You bump into each other after a long time.",
+ s:[
+  [0, "あ、サントスさん、{久|ひさ}しぶりですね。 ビールでも {飲|の}みませんか。", "Oh, Mr. Santos, it's been a while. How about a beer or something?"],
+  [1, "いいですね。 {今晩|こんばん} {日本|にほん}と ブラジルの サッカーの {試合|しあい}が ありますね。", "Sounds good. There's a Japan–Brazil soccer match tonight, isn't there?"],
+  [0, "ああ、そうですね。 どちらが {勝|か}つと {思|おも}いますか。", "Oh, that's right. Which do you think will win?"],
+  [1, "ブラジルが {勝|か}つと {思|おも}います。", "I think Brazil will win."],
+  [0, "そうですか。 でも、{最近|さいきん} {日本|にほん}も {強|つよ}く なりましたよ。", "Is that so? But Japan has gotten strong lately too, you know."],
+  [1, "{私|わたし}も そう {思|おも}います。 {友達|ともだち}も「{日本|にほん}は {強|つよ}い」と {言|い}いました。", "I think so too. My friend also said, \"Japan is strong.\""],
+  [0, "この {店|みせ}で {試合|しあい}を {見|み}ることが できるでしょう？", "You can watch the match in this bar, right?"],
+  [1, "ええ、テレビが ありますね。 …… あ、もう {十時|じゅうじ}です。", "Yes, there's a TV. … Oh, it's already ten."],
+  [0, "もう {帰|かえ}らないと……。 {妻|つま}に {九時|くじ}に {帰|かえ}ると {言|い}いました。", "I have to go… I told my wife I'd be home at nine."],
+  [1, "え、{試合|しあい}は {今|いま}からですよ。", "What? The match is only just about to start."],
+  [0, "じゃ、{妻|つま}に {仕事|しごと}が {忙|いそが}しいと {言|い}います。", "Then I'll tell my wife that work is busy."],
+  [1, "それは よくないと {思|おも}いますよ。", "I don't think that's a good idea."]]},
+{id:"c22",l:22,t:"どんな {部屋|へや}が いいですか",en:"What kind of place would you like?",p:[["{不動産屋|ふどうさんや}", "m"], ["ワン", "f"]],
+ sc:"Flat-hunting. Ms. Wang is at the estate agent's.",
+ s:[
+  [0, "どんな {部屋|へや}を お{探|さが}しですか。", "What kind of place are you looking for?"],
+  [1, "{駅|えき}から {近|ちか}くて、{家賃|やちん}が {安|やす}い {部屋|へや}が いいです。", "I'd like somewhere near the station with a low rent."],
+  [0, "じゃ、こちらは いかがですか。 {家賃|やちん}は {八万円|はちまんえん}です。", "Then how about this one? The rent is 80,000 yen."],
+  [1, "うーん……。 これは {何|なに}を する {部屋|へや}ですか。", "Hmm… What's this room used for?"],
+  [0, "{和室|わしつ}です。 {布団|ふとん}で {寝|ね}る {部屋|へや}です。", "It's a Japanese-style room. It's a room where you sleep on a futon."],
+  [1, "ここは {何|なん}ですか。", "And what's this here?"],
+  [0, "{布団|ふとん}を {入|い}れる {所|ところ}です。 「{押|お}し{入|い}れ」です。", "That's where you put the futon. It's an \"oshiire\"."],
+  [1, "{私|わたし}が {日本|にほん}で {買|か}った ベッドも {置|お}くことが できますか。", "Can I put the bed I bought in Japan in here too?"],
+  [0, "ええ、できますよ。 {今日|きょう} {見|み}に {行|い}く {時間|じかん}が ありますか。", "Yes, you can. Do you have time to go and see it today?"],
+  [1, "すみません。 {今日|きょう}は {友達|ともだち}に {会|あ}う {約束|やくそく}が あります。 {明日|あした}は どうですか。", "I'm sorry. I've arranged to meet a friend today. How about tomorrow?"],
+  [0, "{大丈夫|だいじょうぶ}です。 あそこに いる、{眼鏡|めがね}を かけて いる {人|ひと}が {一緒|いっしょ}に {行|い}きます。", "That's fine. The person over there with the glasses will go with you."],
+  [1, "わかりました。 よろしく お{願|ねが}いします。", "Understood. Thank you for your help."]]},
+{id:"c23",l:23,t:"どうやって {行|い}きますか",en:"Finding the library",p:[["カリナ", "f"], ["{図書館|としょかん}の {人|ひと}", "m"]],
+ sc:"Karina phones for directions.",
+ s:[
+  [0, "すみません。 {今|いま} {本田駅|ほんだえき}に いますが、そちらまで どうやって {行|い}きますか。", "Excuse me. I'm at Honda Station now. How do I get to you?"],
+  [1, "{十二番|じゅうにばん}の バスに {乗|の}って、{図書館前|としょかんまえ}で {降|お}りて ください。 {三|みっ}つ{目|め}です。", "Take the number 12 bus and get off at Toshokan-mae. It's the third stop."],
+  [0, "{三|みっ}つ{目|め}ですね。", "The third stop, right."],
+  [1, "ええ。 バスを {降|お}りると、{前|まえ}に {公園|こうえん}が あります。", "Yes. When you get off the bus, there's a park in front of you."],
+  [0, "はい。", "Okay."],
+  [1, "{図書館|としょかん}は その {公園|こうえん}の {中|なか}の {白|しろ}い {建物|たてもの}です。", "The library is the white building in that park."],
+  [0, "わかりました。 {本|ほん}を {借|か}りる とき、{何|なに}か {要|い}りますか。", "I see. When I borrow books, do I need anything?"],
+  [1, "{初|はじ}めて {借|か}りる とき、{名前|なまえ}と {住所|じゅうしょ}が わかる {物|もの}を {持|も}って {来|き}て ください。", "When you borrow for the first time, please bring something that shows your name and address."],
+  [0, "はい。 {道|みち}が わからない とき、また {電話|でんわ}しても いいですか。", "Okay. When I don't know the way, may I call again?"],
+  [1, "ええ、どうぞ。 {公園|こうえん}に {入|はい}って、まっすぐ {行|い}くと、すぐ わかりますよ。", "Yes, please do. If you go into the park and walk straight on, you'll see it right away."],
+  [0, "ありがとう ございました。", "Thank you very much."],
+  [1, "お{気|き}を つけて。", "Take care on the way."]]},
+{id:"c24",l:24,t:"{手伝|てつだ}って くれますか",en:"Will you help me?",p:[["カリナ", "f"], ["タワポン", "m"]],
+ sc:"Karina's moving house on Sunday.",
+ s:[
+  [0, "タワポンさん、{日曜日|にちようび} {引|ひ}っ{越|こ}しします。", "Thawaphon, I'm moving on Sunday."],
+  [1, "そうですか。 {誰|だれ}か {手伝|てつだ}って くれますか。", "Is that so? Is someone helping you?"],
+  [0, "ええ、{山田|やまだ}さんが {車|くるま}を {貸|か}して くれます。", "Yes, Ms. Yamada is lending me her car."],
+  [1, "{私|わたし}も {手伝|てつだ}いに {行|い}きますよ。 お{昼|ひる}ごはんは どう しますか。", "I'll come and help too. What about lunch?"],
+  [0, "{佐藤|さとう}さんが お{弁当|べんとう}を {作|つく}って くれます。", "Ms. Sato is making lunch boxes for us."],
+  [1, "いいですね。 それ、きれいな {時計|とけい}ですね。", "Great. That's a pretty clock."],
+  [0, "ありがとう ございます。 {誕生日|たんじょうび}に {姉|あね}が くれました。", "Thank you. My older sister gave it to me for my birthday."],
+  [1, "{大切|たいせつ}な {物|もの}ですね。 {私|わたし}が {持|も}って {行|い}きましょうか。", "It's precious, then. Shall I carry it over?"],
+  [0, "ありがとう。 {引|ひ}っ{越|こ}しの {準備|じゅんび}は {大変|たいへん}ですが、{皆|みな}さんに {手伝|てつだ}って もらいますから、{大丈夫|だいじょうぶ}です。", "Thank you. Getting ready to move is hard work, but everyone's helping me, so it'll be fine."],
+  [1, "{私|わたし}も {去年|きょねん}、{友達|ともだち}に {引|ひ}っ{越|こ}しを {手伝|てつだ}って もらいました。", "Last year friends helped me move too."],
+  [0, "じゃ、{次|つぎ}は {私|わたし}が タワポンさんを {手伝|てつだ}います。", "Then next time I'll help you."],
+  [1, "じゃ、{日曜日|にちようび}の {朝|あさ} {行|い}きますね。", "Okay, I'll be there Sunday morning."]]},
+{id:"c25",l:25,t:"{元気|げんき}で いて ください",en:"Take care of yourself",p:[["{木村|きむら}", "f"], ["ミラー", "m"]],
+ sc:"Mr. Miller is being transferred. It's his farewell party.",
+ s:[
+  [0, "{転勤|てんきん}、おめでとう ございます。", "Congratulations on your transfer."],
+  [1, "ありがとう ございます。", "Thank you."],
+  [0, "ミラーさんが {東京|とうきょう}へ {行|い}ったら、{寂|さび}しく なりますね。", "When you go to Tokyo, we'll miss you."],
+  [1, "{私|わたし}も {寂|さび}しいです。", "I'll miss you too."],
+  [0, "{東京|とうきょう}へ {行|い}っても、{大阪|おおさか}の ことを {忘|わす}れないで くださいね。", "Even when you're in Tokyo, please don't forget Osaka."],
+  [1, "もちろん。 {木村|きむら}さん、{暇|ひま}が あったら、ぜひ {東京|とうきょう}へ {遊|あそ}びに {来|き}て ください。", "Of course. Ms. Kimura, if you have some free time, please do come and visit Tokyo."],
+  [0, "はい、{行|い}きます。 {東京|とうきょう}に {着|つ}いたら、{電話|でんわ}して くださいね。", "I will. Call me when you arrive in Tokyo, okay?"],
+  [1, "ええ、きっと {電話|でんわ}します。 {仕事|しごと}が {忙|いそが}しくても、{日本語|にほんご}の {勉強|べんきょう}を {頑張|がんば}ります。", "Yes, I'll call for sure. Even if work is busy, I'll do my best with my Japanese."],
+  [0, "ミラーさんは {大丈夫|だいじょうぶ}です。 お{酒|さけ}を {飲|の}んだら、{早|はや}く {寝|ね}て くださいね。", "You'll be fine. If you drink, go to bed early, okay?"],
+  [1, "はい。 {皆|みな}さん、{本当|ほんとう}に お{世話|せわ}に なりました。", "I will. Everyone, thank you so much for everything."],
+  [0, "どうぞ お{元気|げんき}で。", "Take care of yourself."],
+  [1, "{木村|きむら}さんも お{元気|げんき}で。", "You too, Ms. Kimura."]]},
+{id:"c26",l:26,t:"どこに {出|だ}したら いいですか",en:"Where should I put this?",p:[["ミラー", "m"], ["{管理人|かんりにん}", "f"]],
+ sc:"Mr. Miller has just moved in, and rubbish is complicated.",
+ s:[
+  [0, "あのう、すみません。 ごみを {出|だ}したいんですが……。", "Um, excuse me. I'd like to put my rubbish out…"],
+  [1, "{燃|も}える ごみですか。 {月|げつ}・{水|すい}・{金|きん}の {朝|あさ} {出|だ}して ください。", "Burnable rubbish? Please put it out on Monday, Wednesday and Friday mornings."],
+  [0, "{置|お}き{場|ば}は どこですか。", "Where's the collection point?"],
+  [1, "{駐車場|ちゅうしゃじょう}の {横|よこ}です。", "Next to the parking lot."],
+  [0, "{瓶|びん}や {缶|かん}は いつ {出|だ}したら いいですか。", "When should I put out bottles and cans?"],
+  [1, "{土曜日|どようび}です。 どうしたんですか。 {疲|つか}れて いるんですか。", "Saturday. What's wrong? Are you tired?"],
+  [0, "ええ、{昨日|きのう} {引|ひ}っ{越|こ}ししたんです。 それで、お{湯|ゆ}が {出|で}ないんですが、どう したら いいですか。", "Yes, I moved in yesterday. And there's no hot water. What should I do?"],
+  [1, "ガス{会社|がいしゃ}に {連絡|れんらく}したら いいですよ。", "You should contact the gas company."],
+  [0, "{電話番号|でんわばんごう}が わからないんです。 すみませんが、{教|おし}えて いただけませんか。", "I don't know the phone number. I'm sorry, but could you tell me?"],
+  [1, "ええ、いいですよ。 ちょっと {待|ま}って くださいね。", "Sure. Just a moment."],
+  [0, "{本当|ほんとう}に ありがとう ございます。", "Thank you so much."],
+  [1, "いいえ。 また {何|なに}か あったら、{言|い}って ください。", "Not at all. If anything else comes up, just tell me."]]},
+{id:"c27",l:27,t:"{何|なん}でも {作|つく}れるんですね",en:"You can make anything!",p:[["{鈴木|すずき}", "f"], ["ミラー", "m"]],
+ sc:"Visiting Mr. Miller's new flat.",
+ s:[
+  [0, "{明|あか}るくて、いい {部屋|へや}ですね。", "What a nice, bright flat."],
+  [1, "ええ。 {天気|てんき}が いい {日|ひ}には {海|うみ}が {見|み}えるんですよ。", "Yes. On clear days you can see the sea."],
+  [0, "すごい。 {波|なみ}の {音|おと}も {聞|き}こえますか。", "Wow. Can you hear the waves too?"],
+  [1, "いいえ、{車|くるま}の {音|おと}しか {聞|き}こえません。", "No, you can only hear cars."],
+  [0, "この テーブルは おもしろい デザインですね。 どこで {買|か}ったんですか。", "This table has an interesting design. Where did you buy it?"],
+  [1, "これは {私|わたし}が {作|つく}ったんです。", "I made it myself."],
+  [0, "えっ、{本当|ほんとう}ですか。 ミラーさんは {家具|かぐ}が {作|つく}れるんですか。", "What, really? You can make furniture?"],
+  [1, "ええ、{簡単|かんたん}な {物|もの}しか {作|つく}れませんが。", "Yes, only simple things, though."],
+  [0, "じゃ、あの {本棚|ほんだな}も {自分|じぶん}で {作|つく}ったんですか。", "Then did you make that bookshelf yourself too?"],
+  [1, "ええ。 でも、{料理|りょうり}は {全然|ぜんぜん} できないんです。 {鈴木|すずき}さんは？", "Yes. But I can't cook at all. How about you?"],
+  [0, "{私|わたし}は {何|なん}でも {作|つく}れますよ。 カレーでも すしでも。", "I can make anything. Curry, sushi, whatever."],
+  [1, "じゃ、{私|わたし}が {鈴木|すずき}さんの {本棚|ほんだな}を {作|つく}りますから、{晩|ばん}ごはんを……。", "Then I'll make you a bookshelf, and dinner…?"]]},
+{id:"c28",l:28,t:"お{茶|ちゃ}でも {飲|の}みながら……",en:"Over a cup of tea",p:[["{小川|おがわ}", "f"], ["ミラー", "m"]],
+ sc:"Mrs. Ogawa has a favour to ask. Mr. Miller can guess what kind.",
+ s:[
+  [0, "ミラーさん、ちょっと お{願|ねが}いが あるんですが。", "Mr. Miller, I have a small favor to ask."],
+  [1, "はい、{何|なん}ですか。", "Yes, what is it?"],
+  [0, "お{茶|ちゃ}でも {飲|の}みながら {話|はな}しませんか。", "Shall we talk over a cup of tea?"],
+  [1, "ええ、いいですよ。 …… この {喫茶店|きっさてん}、いいですね。 {静|しず}かだし、コーヒーも おいしいし。", "Sure. … This café is nice. It's quiet, and the coffee's good too."],
+  [0, "ええ、{値段|ねだん}も {安|やす}いし、いつも ここへ {来|き}て いるんです。", "Yes, and it's cheap too, so I always come here."],
+  [1, "それで、お{願|ねが}いは {何|なん}ですか。", "So, what's the favor?"],
+  [0, "{実|じつ}は {息子|むすこ}に {英会話|えいかいわ}を {教|おし}えて いただけませんか。", "Actually, could you teach my son English conversation?"],
+  [1, "{英会話|えいかいわ}ですか。 {教|おし}えたいんですが、ちょっと {時間|じかん}が……。", "English conversation? I'd like to, but I don't really have the time…"],
+  [0, "ミラーさんは {熱心|ねっしん}だし、まじめだし、それに {経験|けいけん}も あるし……。", "You're enthusiastic, and serious, and you have experience too…"],
+  [1, "うーん、{出張|しゅっちょう}も {多|おお}いし、もうすぐ {日本語|にほんご}の {試験|しけん}も あるし……。", "Hmm, I have a lot of business trips, and I have a Japanese exam soon as well…"],
+  [0, "じゃ、{晩|ばん}ごはんを {食|た}べながら {英語|えいご}で {話|はな}して いただけませんか。", "Then could you just chat with him in English over dinner?"],
+  [1, "{晩|ばん}ごはんですか。 …… じゃ、{土曜日|どようび}に。", "Dinner, you say? … Saturday, then."]]},
+{id:"c29",l:29,t:"{電車|でんしゃ}に {忘|わす}れて しまったんです",en:"I left it on the train",p:[["イー", "f"], ["{駅員|えきいん}", "m"]],
+ sc:"At the station office, slightly panicked.",
+ s:[
+  [0, "すみません。 {今|いま}の {電車|でんしゃ}に {忘|わす}れ{物|もの}を して しまったんですが……。", "Excuse me. I've left something on that train…"],
+  [1, "{何|なに}を {忘|わす}れたんですか。", "What did you leave?"],
+  [0, "{青|あお}い かばんです。 このくらいの。", "A blue bag. About this big."],
+  [1, "{外|そと}に ポケットが ついて いますか。", "Does it have a pocket on the outside?"],
+  [0, "ええ、{大|おお}きい ポケットが ついて います。", "Yes, it has a big pocket."],
+  [1, "どの {辺|へん}に {置|お}きましたか。", "Whereabouts did you put it?"],
+  [0, "よく {覚|おぼ}えて いません。 でも、{網棚|あみだな}の {上|うえ}だと {思|おも}います。", "I don't remember well. But I think it was on the luggage rack."],
+  [1, "{中|なか}に {何|なに}が {入|はい}って いますか。", "What's in it?"],
+  [0, "{書類|しょるい}と {傘|かさ}です。 {確|たし}か {財布|さいふ}も {入|はい}って います。", "Some documents and an umbrella. I believe my wallet's in there too."],
+  [1, "じゃ、すぐ {連絡|れんらく}しますから、ちょっと {待|ま}って いて ください。 …… ありましたよ。 {今|いま} {新宿駅|しんじゅくえき}に あります。", "I'll contact them right away, so please wait a moment. … Found it. It's at Shinjuku Station now."],
+  [0, "ああ、よかった。 かばん、{開|あ}いて いませんでしたか。", "Oh, thank goodness. It wasn't open, was it?"],
+  [1, "{大丈夫|だいじょうぶ}です。 {閉|し}まって いますよ。", "It's fine. It's closed."]]},
+{id:"c30",l:30,t:"チケットは {予約|よやく}して あります",en:"The tickets are booked",p:[["{中村課長|なかむらかちょう}", "f"], ["ミラー", "m"]],
+ sc:"The section chief checks everything before a business trip.",
+ s:[
+  [0, "ミラーさん、{出張|しゅっちょう}の {準備|じゅんび}は もう できましたか。", "Mr. Miller, are you ready for the business trip?"],
+  [1, "はい。 {新幹線|しんかんせん}の {切符|きっぷ}は もう {買|か}って あります。", "Yes. The bullet train tickets are already bought."],
+  [0, "ホテルは？", "And the hotel?"],
+  [1, "{予約|よやく}して あります。", "It's booked."],
+  [0, "{会議|かいぎ}の {資料|しりょう}は どこですか。", "Where are the documents for the meeting?"],
+  [1, "{机|つくえ}の {上|うえ}に {置|お}いて あります。 コピーも して おきました。", "They're on the desk. I've made copies too."],
+  [0, "ありがとう。 {出張|しゅっちょう}の {前|まえ}に {資料|しりょう}を よく {読|よ}んで おいて ください。", "Thank you. Please read the documents carefully before the trip."],
+  [1, "はい、{読|よ}んで おきます。 この {地図|ちず}、{片|かた}づけましょうか。", "Yes, I'll do that. Shall I put this map away?"],
+  [0, "いいえ、まだ {使|つか}って いますから、そのままに して おいて ください。", "No, I'm still using it, so please leave it as it is."],
+  [1, "はい。 …… {課長|かちょう}、カレンダーに {明日|あした}の {予定|よてい}が {書|か}いて ありますよ。", "Okay. … Ma'am, tomorrow's plans are written on the calendar."],
+  [0, "え、{何|なに}？ 「{夫|おっと}の {誕生日|たんじょうび}」……。", "Huh, what? \"Husband's birthday\"…"],
+  [1, "{早|はや}く プレゼントを {買|か}って おいて ください！", "You'd better buy a present, quickly!"]]},
+{id:"c31",l:31,t:"{料理|りょうり}を {習|なら}おうと {思|おも}って います",en:"I'm thinking of learning to cook",p:[["{小川|おがわ}", "m"], ["ミラー", "m"]],
+ sc:"Mr. Ogawa has become a bachelor… temporarily.",
+ s:[
+  [0, "{来月|らいげつ}から {一人|ひとり}で {生活|せいかつ}するんです。", "From next month I'll be living on my own."],
+  [1, "えっ、どうしてですか。", "What, how come?"],
+  [0, "{実|じつ}は {大阪|おおさか}の {支店|してん}に {転勤|てんきん}なんです。", "Actually, I'm being transferred to the Osaka branch."],
+  [1, "ご{家族|かぞく}も {一緒|いっしょ}に {行|い}く {予定|よてい}ですか。", "Is your family scheduled to go too?"],
+  [0, "いいえ、{一緒|いっしょ}に {来|こ}ないんです。 {息子|むすこ}の {入学試験|にゅうがくしけん}が ありますから。", "No, they're not coming, because of my son's entrance exam."],
+  [1, "そうですか。 {料理|りょうり}は どう する つもりですか。", "I see. What do you intend to do about cooking?"],
+  [0, "{料理|りょうり}を {習|なら}おうと {思|おも}って います。", "I'm thinking of learning to cook."],
+  [1, "いいですね。 {週末|しゅうまつ}は いつも {帰|かえ}る つもりですか。", "Good idea. Do you intend to go home every weekend?"],
+  [0, "いいえ、{月|つき}に {二|に}、{三回|さんかい} {帰|かえ}ろうと {思|おも}って います。 ミラーさんは {連休|れんきゅう}に どこか {行|い}きますか。", "No, I'm thinking of going home two or three times a month. Are you going anywhere over the long weekend?"],
+  [1, "{温泉|おんせん}へ {行|い}く つもりです。 まだ {予約|よやく}して いませんが。", "I intend to go to a hot spring. I haven't booked yet, though."],
+  [0, "いいですね。 {何日|なんにち}に {行|い}く {予定|よてい}ですか。", "Nice. What day are you planning to go?"],
+  [1, "{三日|みっか}です。 {小川|おがわ}さんも {一緒|いっしょ}に {行|い}きませんか。 みんなで {行|い}こう！", "The 3rd. Won't you come too, Mr. Ogawa? Let's all go!"]]},
+{id:"c32",l:32,t:"{病気|びょうき}かも しれませんね",en:"You might be coming down with something",p:[["{渡辺|わたなべ}", "f"], ["シュミット", "m"]],
+ sc:"Mr. Schmidt doesn't look well.",
+ s:[
+  [0, "シュミットさん、{元気|げんき}が ありませんね。 どうしたんですか。", "Mr. Schmidt, you don't seem well. What's wrong?"],
+  [1, "{最近|さいきん} {体|からだ}の {調子|ちょうし}が よくないんです。 {時々|ときどき} {頭|あたま}や {胃|い}が {痛|いた}く なるんです。", "I haven't been feeling well lately. Sometimes my head or stomach starts hurting."],
+  [0, "それは いけませんね。 {仕事|しごと}が {忙|いそが}しいんですか。", "That's not good. Is work busy?"],
+  [1, "ええ。 {残業|ざんぎょう}が {多|おお}いんです。", "Yes. I have a lot of overtime."],
+  [0, "ストレスかも しれませんね。 {一度|いちど} {病院|びょういん}で {診|み}て もらった ほうが いいですよ。", "It might be stress. You'd better get checked at a hospital."],
+  [1, "ええ、そうですね。 {明日|あした}も {休|やす}めないかも しれませんが……。", "Yes, you're right. I might not be able to take tomorrow off, though…"],
+  [0, "{無理|むり}を しない ほうが いいですよ。 {明日|あした}は {仕事|しごと}が {少|すく}ないでしょう。", "You'd better not push yourself. Tomorrow there'll probably be less work."],
+  [1, "そうでしょうか。", "Do you think so?"],
+  [0, "ええ。 {今夜|こんや}は お{酒|さけ}を {飲|の}まない ほうが いいですね。", "Yes. And you'd better not drink tonight."],
+  [1, "わかりました。 {早|はや}く {帰|かえ}って {寝|ね}ます。", "Okay. I'll go home early and sleep."],
+  [0, "{来週|らいしゅう}は きっと {元気|げんき}に なるでしょう。", "You'll surely be better next week."],
+  [1, "ありがとう ございます。 {渡辺|わたなべ}さん、お{医者|いしゃ}さんに なった ほうが いいかも しれませんね。", "Thank you. Maybe you should become a doctor, Ms. Watanabe."]]},
+{id:"c33",l:33,t:"これは どういう {意味|いみ}ですか",en:"What does this mean?",p:[["ワット", "m"], ["{大学|だいがく}の {職員|しょくいん}", "f"]],
+ sc:"Mr. Watt finds a piece of paper on his car.",
+ s:[
+  [0, "すみません。 {私|わたし}の {車|くるま}に こんな {紙|かみ}が はって あったんですが、この {漢字|かんじ}は {何|なん}と {読|よ}むんですか。", "Excuse me. This paper was stuck on my car. How do you read these kanji?"],
+  [1, "「ちゅうしゃいはん」と {読|よ}みます。", "It's read \"chūsha ihan\"."],
+  [0, "ちゅうしゃいはん……。 どういう {意味|いみ}ですか。", "Chūsha ihan… What does that mean?"],
+  [1, "{車|くるま}を {止|と}めては いけない {所|ところ}に {止|と}めたという {意味|いみ}です。 どこに {止|と}めたんですか。", "It means you parked where you mustn't park. Where did you park?"],
+  [0, "{駅|えき}の {前|まえ}です。 {雑誌|ざっし}を {買|か}いに {行|い}って、{十分|じゅっぷん}だけ……。", "In front of the station. I went to buy a magazine, just ten minutes…"],
+  [1, "{駅|えき}の {前|まえ}は {十分|じゅっぷん}でも だめですよ。 「{止|と}めるな」と {書|か}いて ありませんでしたか。", "In front of the station, even ten minutes is no good. Didn't it say \"Do not park\"?"],
+  [0, "あれは「{止|と}まれ」という {意味|いみ}だと {思|おも}いました。 これは {罰金|ばっきん}ですか。", "I thought that meant \"Stop\". Is this a fine?"],
+  [1, "ええ、{一万五千円|いちまんごせんえん} {払|はら}わなければ なりません。", "Yes, you have to pay 15,000 yen."],
+  [0, "えっ、{一万五千円|いちまんごせんえん}ですか。 {雑誌|ざっし}は {三百円|さんびゃくえん}だったんですけど……。", "What, 15,000 yen? The magazine was only 300 yen…"],
+  [1, "すぐ {警察|けいさつ}へ {行|い}けと、{紙|かみ}に {書|か}いて ありますよ。", "The paper says \"Go to the police at once.\""],
+  [0, "わかりました。 {田中|たなか}さんに {会議|かいぎ}に {遅|おく}れると {伝|つた}えて いただけませんか。", "I see. Could you tell Mr. Tanaka that I'll be late for the meeting?"],
+  [1, "はい、{伝|つた}えて おきます。", "Yes, I'll let him know."]]},
+{id:"c34",l:34,t:"{私|わたし}が {言|い}う とおりに",en:"Do just as I say",p:[["クララ", "f"], ["{先生|せんせい}", "f"]],
+ sc:"Clara asks about the tea ceremony. Then Saturday comes.",
+ s:[
+  [0, "{一度|いちど} {茶道|さどう}を {見|み}たいんですが……。", "I'd like to see a tea ceremony once…"],
+  [1, "じゃ、{来週|らいしゅう}の {土曜日|どようび}、{一緒|いっしょ}に {行|い}きましょう。", "Then let's go together next Saturday."],
+  [0, "ありがとう ございます。 …… {先生|せんせい}、{初|はじ}めてですから、{教|おし}えて ください。", "Thank you. … Teacher, it's my first time, so please teach me."],
+  [1, "はい。 {私|わたし}が する とおりに、して ください。 まず、お{菓子|かし}を {取|と}ります。", "Yes. Please do just as I do. First, take a sweet."],
+  [0, "お{茶|ちゃ}を {飲|の}む {前|まえ}に、お{菓子|かし}を {食|た}べるんですか。", "You eat the sweet before drinking the tea?"],
+  [1, "ええ。 {甘|あま}い お{菓子|かし}を {食|た}べた あとで、お{茶|ちゃ}を {飲|の}むと、おいしいんですよ。", "Yes. If you drink the tea after eating something sweet, it tastes good."],
+  [0, "あ、{苦|にが}い お{茶|ちゃ}ですからね。", "Ah, because the tea is bitter."],
+  [1, "では、お{茶|ちゃ}を {飲|の}みましょう。 {右手|みぎて}で お{茶|ちゃ}わんを {取|と}って、{左手|ひだりて}に {載|の}せます。", "Now let's drink the tea. Take the bowl with your right hand and place it on your left."],
+  [0, "{先生|せんせい}が {言|い}った とおりに しました。 これで いいですか。", "I did just as you said. Is this right?"],
+  [1, "ええ。 {次|つぎ}に、お{茶|ちゃ}わんを {回|まわ}して、それから {飲|の}みます。 {回|まわ}さないで {飲|の}んでは いけませんよ。", "Yes. Next, turn the bowl, and then drink. You mustn't drink without turning it."],
+  [0, "{少|すこ}し {苦|にが}いですが、おいしいです。 でも、{足|あし}が……。", "It's a little bitter, but delicious. My legs, though…"],
+  [1, "{授業|じゅぎょう}の あとで、{歩|ある}けないかも しれませんね。", "You may not be able to walk after class!"]]},
+{id:"c35",l:35,t:"{旅行社|りょこうしゃ}へ {行|い}けば わかりますよ",en:"Ask the travel agency",p:[["タワポン", "m"], ["{鈴木|すずき}", "f"]],
+ sc:"Planning a winter trip.",
+ s:[
+  [0, "{鈴木|すずき}さん、{冬休|ふゆやす}みに {友達|ともだち}と スキーに {行|い}きたいんですが、どこか いい {所|ところ}は ありませんか。", "Ms. Suzuki, I want to go skiing with friends in the winter break. Do you know anywhere good?"],
+  [1, "スキーなら、{志賀高原|しがこうげん}が いいと {思|おも}いますよ。", "For skiing, I think Shiga Kogen is good."],
+  [0, "どうやって {行|い}けば いいですか。", "How should I get there?"],
+  [1, "{夜行|やこう}バスで {行|い}けば、{朝|あさ} {着|つ}きますよ。", "If you go by night bus, you arrive in the morning."],
+  [0, "バスと {電車|でんしゃ}と どちらが {安|やす}いですか。", "Which is cheaper, the bus or the train?"],
+  [1, "さあ……。 {旅行社|りょこうしゃ}へ {行|い}けば、{詳|くわ}しい ことが わかりますよ。", "I'm not sure… If you go to a travel agency, you'll get the details."],
+  [0, "それから、スキーの {道具|どうぐ}や {服|ふく}が ないんですが……。", "Also, I don't have any ski gear or clothes…"],
+  [1, "{全部|ぜんぶ} スキー{場|じょう}で {借|か}りられますよ。 {心配|しんぱい}なら、{旅行社|りょこうしゃ}で {予約|よやく}も できるし。", "You can rent it all at the ski resort. If you're worried, you can book it at the travel agency too."],
+  [0, "{雪|ゆき}が なければ、どう すれば いいですか。", "What should we do if there's no snow?"],
+  [1, "{雪|ゆき}が なければ、{温泉|おんせん}に {入|はい}れば いいですよ。", "If there's no snow, just go in the hot springs."],
+  [0, "それは いいですね。 {鈴木|すずき}さんも {行|い}きませんか。", "That's a good idea. Won't you come too?"],
+  [1, "{温泉|おんせん}なら、{行|い}きます！", "If it's hot springs, I'm in!"]]},
+{id:"c36",l:36,t:"{毎日|まいにち} {運動|うんどう}するように して います",en:"I try to exercise every day",p:[["アナウンサー", "f"], ["{小川|おがわ}", "m"]],
+ sc:"A TV interview with 80-year-old Mr. Ogawa.",
+ s:[
+  [0, "{皆|みな}さん、こんにちは。 {今日|きょう}の お{客様|きゃくさま}は {今年|ことし} {八十歳|はちじゅっさい}の {小川|おがわ}さんです。", "Hello, everyone. Today's guest is Mr. Ogawa, who is 80 this year."],
+  [1, "こんにちは。", "Hello."],
+  [0, "お{元気|げんき}ですね。 {何|なに}か {特別|とくべつ}な ことを して いらっしゃいますか。", "You look so well. Do you do anything special?"],
+  [1, "{毎日|まいにち} {運動|うんどう}するように して います。", "I make a point of exercising every day."],
+  [0, "どんな {運動|うんどう}ですか。", "What kind of exercise?"],
+  [1, "ダンスとか、{水泳|すいえい}とか……。 {最近|さいきん} {五百|ごひゃく}メートル {泳|およ}げるように なりました。", "Dancing, swimming… Recently I've become able to swim 500 meters."],
+  [0, "すごいですね。 {食|た}べ{物|もの}は？", "That's amazing. How about food?"],
+  [1, "{何|なん}でも {食|た}べますが、{特|とく}に {野菜|やさい}を たくさん {食|た}べるように して います。 {甘|あま}い {物|もの}は あまり {食|た}べないように して います。", "I eat anything, but I especially try to eat plenty of vegetables. I try not to eat many sweets."],
+  [0, "{今|いま} {何|なに}か {新|あたら}しい ことを して いますか。", "Are you doing anything new at the moment?"],
+  [1, "ピアノです。 {早|はや}く {一曲|いっきょく} {弾|ひ}けるように、{毎日|まいにち} {練習|れんしゅう}して います。", "Piano. I practice every day so I can play a piece soon."],
+  [0, "いつか ぜひ {聞|き}きたいです。", "I'd love to hear it someday."],
+  [1, "じゃ、{間違|まちが}えないように、{頑張|がんば}ります。", "Then I'll work hard so that I don't make mistakes."]]},
+{id:"c37",l:37,t:"いつ {建|た}てられたんですか",en:"When was it built?",p:[["マリア", "f"], ["ガイド", "m"]],
+ sc:"On a tour of a famous old temple.",
+ s:[
+  [0, "きれいな お{寺|てら}ですね。 いつ {建|た}てられたんですか。", "What a beautiful temple. When was it built?"],
+  [1, "{六百年前|ろっぴゃくねんまえ}に {建|た}てられました。", "It was built six hundred years ago."],
+  [0, "これは {本物|ほんもの}の {金|きん}ですか。", "Is this real gold?"],
+  [1, "ええ。 {金|きん}が たくさん {使|つか}われて います。 でも、これは {新|あたら}しい {建物|たてもの}なんです。", "Yes. A lot of gold is used. But this is actually a new building."],
+  [0, "え、{新|あたら}しいんですか。", "What, it's new?"],
+  [1, "{前|まえ}の {建物|たてもの}は {一度|いちど} {焼|や}けました。 その{後|ご}、もう {一度|いちど} {建|た}てられたんです。", "The previous building burned down once. After that, it was built again."],
+  [0, "そうですか。 この {絵|え}は {誰|だれ}によって かかれたんですか。", "I see. Who was this picture painted by?"],
+  [1, "{有名|ゆうめい}な {人|ひと}によって かかれたと {言|い}われて います。 {名前|なまえ}は わかりません。", "It's said to have been painted by someone famous. The name isn't known."],
+  [0, "{写真|しゃしん}を {撮|と}っても いいですか。", "May I take a photo?"],
+  [1, "{外|そと}は いいですが、{中|なか}では {撮|と}らないで ください。 {私|わたし}が {注意|ちゅうい}されますから。", "Outside is fine, but please don't take any inside. I'll get told off."],
+  [0, "あっ、{痛|いた}い！ {足|あし}を {踏|ふ}まれました。", "Ow! Someone stepped on my foot."],
+  [1, "{大丈夫|だいじょうぶ}ですか。 ここは {世界中|せかいじゅう}の {人|ひと}に {知|し}られて いますから、いつも {込|こ}んで いるんです。", "Are you all right? People all over the world know this place, so it's always crowded."]]},
+{id:"c38",l:38,t:"{片|かた}づけるのが {好|す}きなんです",en:"I like tidying up",p:[["ミラー", "m"], ["{佐藤|さとう}", "f"]],
+ sc:"Ms. Sato's desk is always spotless. Mr. Miller's isn't.",
+ s:[
+  [0, "{佐藤|さとう}さんの {机|つくえ}は いつも きれいですね。", "Your desk is always tidy, Ms. Sato."],
+  [1, "{片|かた}づけるのが {好|す}きなんです。", "I like tidying up."],
+  [0, "{私|わたし}は {物|もの}を {捨|す}てるのが {下手|へた}で……。", "I'm bad at throwing things away…"],
+  [1, "いちばん {大切|たいせつ}なのは、{使|つか}わない {物|もの}を {捨|す}てる ことですよ。", "The most important thing is throwing away what you don't use."],
+  [0, "そうですね。 この {赤|あか}い はんこは {何|なん}ですか。", "True. What's this red stamp?"],
+  [1, "{大切|たいせつ}な {書類|しょるい}に {押|お}すんです。 {押|お}すのを {忘|わす}れないで くださいね。", "You stamp it on important documents. Don't forget to stamp them."],
+  [0, "はい。 あ、{山田|やまだ}さんが {結婚|けっこん}するのを {知|し}って いますか。", "Okay. Oh, did you know that Ms. Yamada is getting married?"],
+  [1, "ええ、{知|し}って います。 {私|わたし}が {聞|き}いたのは {先週|せんしゅう}です。", "Yes, I know. I heard last week."],
+  [0, "{結婚式|けっこんしき}が あるのは いつですか。", "When is the wedding?"],
+  [1, "{来月|らいげつ}の {十日|とおか}です。 {皆|みんな}で {歌|うた}を {歌|うた}うのは どうですか。", "The 10th of next month. How about we all sing a song?"],
+  [0, "いいですね。 {大勢|おおぜい}で {歌|うた}うのは {楽|たの}しいですから。", "Good idea. Singing in a big group is fun."],
+  [1, "じゃ、ミラーさん、その {前|まえ}に {机|つくえ}を {片|かた}づけましょう。", "Then, Mr. Miller, let's tidy your desk first."]]},
+{id:"c39",l:39,t:"{遅|おく}れて すみません",en:"Sorry I'm late",p:[["ミラー", "m"], ["{中村課長|なかむらかちょう}", "f"]],
+ sc:"The meeting has already started.",
+ s:[
+  [0, "{課長|かちょう}、{遅|おく}れて すみません。", "I'm sorry I'm late, ma'am."],
+  [1, "ミラーさん、どうしたんですか。", "Mr. Miller, what happened?"],
+  [0, "{実|じつ}は {来|く}る {途中|とちゅう}で {事故|じこ}が あって、バスが {遅|おく}れて しまったんです。", "Actually, there was an accident on the way, and the bus was delayed."],
+  [1, "バスの {事故|じこ}ですか。", "A bus accident?"],
+  [0, "いいえ、{交差点|こうさてん}で トラックと {車|くるま}が ぶつかって、バスが {動|うご}かなかったんです。", "No, a truck and a car collided at the intersection, and the bus couldn't move."],
+  [1, "それは {大変|たいへん}でしたね。 {連絡|れんらく}が ないので、みんな {心配|しんぱい}して いたんですよ。", "That must have been awful. There was no word from you, so everyone was worried."],
+  [0, "{電話|でんわ}したかったんですが、{携帯|けいたい}を {忘|わす}れて しまって……。 すみませんでした。", "I wanted to call, but I'd forgotten my phone… I'm sorry."],
+  [1, "わかりました。 {元気|げんき}な {顔|かお}を {見|み}て、{安心|あんしん}しました。", "I understand. I'm relieved to see you're all right."],
+  [0, "ありがとう ございます。 {会議|かいぎ}の {資料|しりょう}は できて いるので、すぐ コピーします。", "Thank you. The meeting documents are ready, so I'll copy them right away."],
+  [1, "お{願|ねが}いします。 {部長|ぶちょう}は {用事|ようじ}が あるので、{先|さき}に {帰|かえ}りました。", "Please do. The department manager had something to do, so he left early."],
+  [0, "そうですか。 {説明|せつめい}できなくて、{残念|ざんねん}です。", "I see. It's a shame I couldn't explain it to him."],
+  [1, "{大丈夫|だいじょうぶ}。 じゃ、{会議|かいぎ}を {始|はじ}めましょう。", "It's all right. Now, let's start the meeting."]]},
+{id:"c40",l:40,t:"{友達|ともだち}が できたか どうか、{心配|しんぱい}です",en:"I wonder if he's made friends",p:[["クララ", "f"], ["{伊藤先生|いとうせんせい}", "f"]],
+ sc:"A parent–teacher chat about Clara's son, Hans.",
+ s:[
+  [0, "{先生|せんせい}、ハンスは {学校|がっこう}で どうでしょうか。 {友達|ともだち}が できたか どうか、{心配|しんぱい}なんですが……。", "How is Hans doing at school? I'm worried whether he's made friends…"],
+  [1, "{大丈夫|だいじょうぶ}ですよ。 ハンス{君|くん}は クラスで とても {人気|にんき}が ありますよ。", "He's fine. Hans is very popular in class."],
+  [0, "そうですか。 {安心|あんしん}しました。 {勉強|べんきょう}は どうですか。 {漢字|かんじ}が {大変|たいへん}だと {言|い}って いますが……。", "I see. That's a relief. How about his studies? He says kanji are hard…"],
+  [1, "{毎日|まいにち} {漢字|かんじ}の テストを して いますが、いい {成績|せいせき}ですよ。", "We do a kanji test every day, but his marks are good."],
+  [0, "よかった。 {家|うち}では {宿題|しゅくだい}が {何|なに}か、{教|おし}えて くれないんです。", "Good. At home he doesn't tell me what his homework is."],
+  [1, "じゃ、{来週|らいしゅう}の {運動会|うんどうかい}の ことは？", "Then what about next week's sports day?"],
+  [0, "{知|し}りませんでした。 {何時|なんじ}に {始|はじ}まるか、{教|おし}えて いただけませんか。", "I didn't know. Could you tell me what time it starts?"],
+  [1, "{九時|くじ}です。 ぜひ {見|み}に {来|き}て みて ください。", "Nine o'clock. Please do come and see."],
+  [0, "ええ、{行|い}って みます。 お{弁当|べんとう}が {要|い}るか どうか、わかりますか。", "Yes, I'll come. Do you know whether he needs a packed lunch?"],
+  [1, "{要|い}ります。 {日本|にほん}の お{弁当|べんとう}を {作|つく}って みませんか。", "He does. Why not try making a Japanese bento?"],
+  [0, "おいしく できるか どうか、わかりませんが、{作|つく}って みます。", "I don't know whether it'll turn out well, but I'll try."],
+  [1, "ハンス{君|くん}は きっと {楽|たの}しみに {待|ま}って いますよ。", "I'm sure Hans will be looking forward to it."]]},
+{id:"c41",l:41,t:"{貸|か}して くださいませんか",en:"Would you kindly lend it to me?",p:[["シュミット", "m"], ["{部長|ぶちょう}", "f"]],
+ sc:"Mr. Schmidt visits his boss with a slightly unusual request.",
+ s:[
+  [0, "{部長|ぶちょう}、{結婚|けっこん}の お{祝|いわ}いを いただいて、ありがとう ございました。", "Thank you very much for the wedding gift, ma'am."],
+  [1, "いいえ。 {使|つか}って くれて いますか。", "Not at all. Are you using it?"],
+  [0, "はい、{毎日|まいにち} {使|つか}って います。 {妻|つま}も とても {好|す}きだと {言|い}って います。", "Yes, we use it every day. My wife says she loves it too."],
+  [1, "よかった。 {今日|きょう}は {何|なに}か？", "Good. What brings you here today?"],
+  [0, "{実|じつ}は、お{願|ねが}いが あるんですが……。", "Actually, I have a favor to ask…"],
+  [1, "{何|なん}ですか。", "What is it?"],
+  [0, "{先週|せんしゅう} {部長|ぶちょう}が {見|み}せて くださった {歴史|れきし}の {本|ほん}を {貸|か}して くださいませんか。", "Would you kindly lend me the history book you showed me last week?"],
+  [1, "いいですよ。 {歴史|れきし}に {興味|きょうみ}が あるんですか。", "Sure. Are you interested in history?"],
+  [0, "ええ。 {先生|せんせい}に {古|ふる}い お{寺|てら}の {話|はなし}を {教|おし}えて いただいて、{興味|きょうみ}を {持|も}ちました。", "Yes. My teacher told me about old temples, and I got interested."],
+  [1, "そうですか。 {私|わたし}は {孫|まご}に よく {昔話|むかしばなし}の {本|ほん}を {読|よ}んで やるんですよ。 その {本|ほん}も {貸|か}しましょうか。", "I see. I often read books of old tales to my grandchild. Shall I lend you those too?"],
+  [0, "ありがとう ございます。 {日本語|にほんご}の {勉強|べんきょう}に なります。", "Thank you. It'll be good Japanese practice."],
+  [1, "じゃ、{明日|あした} {持|も}って {来|き}ますね。", "Then I'll bring them tomorrow."]]},
+{id:"c42",l:42,t:"ボーナスは {何|なに}に {使|つか}いますか",en:"What's your bonus for?",p:[["{渡辺|わたなべ}", "f"], ["{林|はやし}", "m"]],
+ sc:"It's bonus season at the office.",
+ s:[
+  [0, "{林|はやし}さん、ボーナスは {何|なに}に {使|つか}いますか。", "Mr. Hayashi, what will you use your bonus for?"],
+  [1, "{半分|はんぶん}は {貯金|ちょきん}します。 {家|いえ}を {買|か}う ために、{貯金|ちょきん}して いるんです。", "I'll save half. I'm saving up to buy a house."],
+  [0, "すごいですね。 {後|あと}の {半分|はんぶん}は？", "Impressive. And the other half?"],
+  [1, "{旅行|りょこう}に {使|つか}います。 {渡辺|わたなべ}さんは？", "I'll use it for a trip. How about you?"],
+  [0, "{私|わたし}は {留学|りゅうがく}の ために、{全部|ぜんぶ} {貯金|ちょきん}します。", "I'll save it all, for studying abroad."],
+  [1, "{留学|りゅうがく}？ {何|なに}を {勉強|べんきょう}するんですか。", "Studying abroad? What will you study?"],
+  [0, "{法律|ほうりつ}です。 {弁護士|べんごし}に なる ために、{大学院|だいがくいん}で {勉強|べんきょう}したいんです。", "Law. I want to study at graduate school to become a lawyer."],
+  [1, "{留学|りゅうがく}するのに いくらぐらい {必要|ひつよう}ですか。", "How much do you need to study abroad?"],
+  [0, "{一年|いちねん}に {三百万円|さんびゃくまんえん}ぐらい かかると {思|おも}います。 …… それは {何|なん}ですか。", "I think about three million yen a year. … What's that?"],
+  [1, "これですか。 {缶|かん}を {開|あ}けるのに {使|つか}うんです。 {昼|ひる}ごはんは {毎日|まいにち} {缶詰|かんづめ}ですから。", "This? It's for opening cans. I have canned food for lunch every day."],
+  [0, "{毎日|まいにち}ですか！ {家|いえ}の ために？", "Every day? For the house?"],
+  [1, "ええ、{家|いえ}の ために。", "Yes, for the house."]]},
+{id:"c43",l:43,t:"{優|やさ}しそうですね",en:"They look kind",p:[["{渡辺|わたなべ}", "f"], ["シュミット", "m"]],
+ sc:"Looking at a photo on Mr. Schmidt's desk.",
+ s:[
+  [0, "この {写真|しゃしん}、{誰|だれ}ですか。 {優|やさ}しそうな {人|ひと}ですね。", "Who's this in the photo? They look kind."],
+  [1, "{妹|いもうと}です。 {来月|らいげつ} {日本|にほん}へ {来|く}るんですよ。", "It's my younger sister. She's coming to Japan next month."],
+  [0, "そうですか。 この {人|ひと}は？ {頭|あたま}が よさそうですね。", "Really? And this person? He looks smart."],
+  [1, "{妹|いもうと}の {彼|かれ}です。 {来年|らいねん} {結婚|けっこん}しそうですよ。", "My sister's boyfriend. It looks like they'll get married next year."],
+  [0, "{楽|たの}しみですね。 …… あ、{雨|あめ}が {降|ふ}りそうですね。", "How exciting. … Oh, it looks like it's going to rain."],
+  [1, "{本当|ほんとう}ですね。 {空|そら}が {暗|くら}いですね。", "You're right. The sky is dark."],
+  [0, "{傘|かさ}を {持|も}って いないんです。 ちょっと コンビニで {買|か}って きます。", "I don't have an umbrella. I'll just go and buy one at the convenience store."],
+  [1, "じゃ、{私|わたし}は コーヒーを いれて きますね。", "Then I'll go and make some coffee."],
+  [0, "ありがとう。 その ケーキ、おいしそうですね。", "Thanks. That cake looks delicious."],
+  [1, "{渡辺|わたなべ}さんが {帰|かえ}って きてから、{一緒|いっしょ}に {食|た}べましょう。", "Let's eat it together when you get back."],
+  [0, "すぐ {行|い}って きます！ シャツの ボタン、{取|と}れそうですよ。", "I'll be right back! Oh, your shirt button looks about to come off."],
+  [1, "あ、{本当|ほんとう}だ。", "Oh, so it is."]]},
+{id:"c44",l:44,t:"どのくらい {短|みじか}く しますか",en:"How short shall I cut it?",p:[["{美容師|びようし}", "f"], ["イー", "f"]],
+ sc:"Ms. Lee's first Japanese haircut.",
+ s:[
+  [0, "いらっしゃいませ。 {今日|きょう}は どう しましょうか。", "Welcome. What shall we do today?"],
+  [1, "カットを お{願|ねが}いします。 {髪|かみ}が {長|なが}すぎて、{洗|あら}いにくいんです。", "A cut, please. My hair is too long, so it's hard to wash."],
+  [0, "どのくらい {短|みじか}く しましょうか。", "How short shall I make it?"],
+  [1, "この {写真|しゃしん}の {長|なが}さに して ください。", "Please make it the length in this photo."],
+  [0, "かわいいですね。 {前|まえ}は どう しますか。", "That's cute. What about the front?"],
+  [1, "{前|まえ}は もう {少|すこ}し {長|なが}く して ください。", "A little longer in front, please."],
+  [0, "わかりました。 …… これで いかがですか。", "All right. … How's this?"],
+  [1, "いいですね。 {軽|かる}く なって、{動|うご}きやすいです。", "Nice. It's light now and easy to move in."],
+  [0, "{後|うし}ろは {短|みじか}すぎませんか。", "Isn't it too short at the back?"],
+  [1, "いいえ、ちょうど いいです。 {明|あか}るい {色|いろ}に する {人|ひと}も {多|おお}いですか。", "No, it's just right. Do many people make their hair a lighter color too?"],
+  [0, "ええ。 {次|つぎ}は {色|いろ}も {変|か}えて みませんか。", "Yes. Shall we try changing the color next time?"],
+  [1, "そうですね。 {次|つぎ}は {茶色|ちゃいろ}に します。", "Good idea. Next time I'll go for brown."]]},
+{id:"c45",l:45,t:"もしもの {場合|ばあい}は",en:"In case something happens",p:[["{係員|かかりいん}", "f"], ["ミラー", "m"]],
+ sc:"Marathon day. The staff explain the rules.",
+ s:[
+  [0, "{皆|みな}さん、これは {健康|けんこう}マラソンですから、{無理|むり}を しないで ください。", "Everyone, this is a health marathon, so please don't overdo it."],
+  [1, "すみません。 {途中|とちゅう}で {気分|きぶん}が {悪|わる}く なった {場合|ばあい}は、どう したら いいですか。", "Excuse me. What should we do if we start feeling ill on the way?"],
+  [0, "その {場合|ばあい}は、すぐ {近|ちか}くの {係員|かかりいん}に {言|い}って ください。", "In that case, please tell a nearby staff member right away."],
+  [1, "{道|みち}を {間違|まちが}えた {場合|ばあい}は？", "And if we take a wrong turn?"],
+  [0, "{元|もと}の {所|ところ}に {戻|もど}って ください。 {途中|とちゅう}で やめる {場合|ばあい}は、{名前|なまえ}と {番号|ばんごう}を {知|し}らせて ください。", "Please go back to where you were. If you stop partway, please let us know your name and number."],
+  [1, "わかりました。", "I see."],
+  [0, "…… {皆|みな}さん、{残念|ざんねん}ですが、{雨|あめ}が {強|つよ}く なったので、マラソンは {中止|ちゅうし}です。", "… Everyone, I'm sorry, but the rain has gotten heavy, so the marathon is canceled."],
+  [1, "えっ、{中止|ちゅうし}ですか。 {毎日|まいにち} {練習|れんしゅう}したのに……。", "What, canceled? Even though I practiced every day…"],
+  [0, "すみません。 {雨|あめ}の {場合|ばあい}は、{中止|ちゅうし}に なるんです。", "I'm sorry. In case of rain it's canceled."],
+  [1, "{朝|あさ} {五時|ごじ}に {起|お}きたのに、{一|いち}メートルも {走|はし}れませんでした。", "I got up at five in the morning, and yet I couldn't run even one meter."],
+  [0, "{来月|らいげつ}も ありますから、ぜひ {参加|さんか}して ください。", "There's another next month, so please do take part."],
+  [1, "はい。 {次|つぎ}は {晴|は}れると いいですね。", "I will. I hope it's sunny next time."]]},
+{id:"c46",l:46,t:"{今|いま} {調|しら}べて いる ところです",en:"I'm just looking into it",p:[["{係員|かかりいん}", "m"], ["タワポン", "m"]],
+ sc:"The air conditioner has broken down. Again.",
+ s:[
+  [0, "はい、サービスセンターです。", "Hello, this is the service center."],
+  [1, "あのう、エアコンの {調子|ちょうし}が {悪|わる}いんですが……。", "Um, my air conditioner isn't working properly…"],
+  [0, "どんな {具合|ぐあい}ですか。", "What's it doing?"],
+  [1, "{先週|せんしゅう} {直|なお}して もらった ばかりなのに、また {消|き}えて しまうんです。", "It was only just fixed last week, and yet it keeps going out again."],
+  [0, "そうですか。 {大変|たいへん} {申|もう}し{訳|わけ}ありません。 すぐ {係|かかり}の {者|もの}が {行|い}きます。", "I see. I'm terribly sorry. Someone will come right away."],
+  [1, "{何時|なんじ}ごろ {来|き}て いただけますか。", "About what time can you come?"],
+  [0, "{今|いま} {調|しら}べて いる ところです。 ちょっと お{待|ま}ち ください。 …… {一時間|いちじかん}ぐらいで {着|つ}く はずです。", "I'm just checking now. One moment, please. … They should arrive in about an hour."],
+  [1, "わかりました。 これから {出|で}かける ところだったんですが、{待|ま}って います。", "All right. I was just about to go out, but I'll wait."],
+  [0, "{係|かかり}の {者|もの}は さっき {出|で}た ばかりですから、もう {少|すこ}し お{待|ま}ち ください。", "They've only just left, so please wait a little longer."],
+  [1, "はい。 {前|まえ}は {一時間|いちじかん}で {直|なお}ったので、{今日|きょう}も すぐ {直|なお}る はずですね。", "Okay. Last time it was fixed in an hour, so it should be quick today too."],
+  [0, "ええ、その はずです。", "Yes, it should be."],
+  [1, "あれ、エアコンが つきました。 {今|いま} ついた ところです！", "Huh, the air conditioner came on. It's just come on this second!"]]},
+{id:"c47",l:47,t:"{婚約|こんやく}したそうですよ",en:"I hear she got engaged",p:[["{渡辺|わたなべ}", "f"], ["{高橋|たかはし}", "m"]],
+ sc:"Office gossip by the coffee machine.",
+ s:[
+  [0, "ねえ、{聞|き}きましたか。 {木村|きむら}さん、{婚約|こんやく}したそうですよ。", "Hey, did you hear? They say Ms. Kimura got engaged."],
+  [1, "えっ、{本当|ほんとう}ですか。 {相手|あいて}は {誰|だれ}ですか。", "What, really? Who's the lucky person?"],
+  [0, "{小学校|しょうがっこう}で {働|はたら}いて いる {人|ひと}だそうです。", "I hear it's someone who works at an elementary school."],
+  [1, "{知|し}りませんでした。 でも、{最近|さいきん} {木村|きむら}さんは とても {元気|げんき}なようですね。", "I didn't know. But she does seem very cheerful lately."],
+  [0, "ええ、{何|なに}か いい ことが あったようですね。", "Yes, it seems something good happened."],
+  [1, "{結婚式|けっこんしき}は いつですか。", "When's the wedding?"],
+  [0, "{六月|ろくがつ}に ハワイで するそうです。 {課長|かちょう}が {言|い}って いました。", "I hear it's in Hawaii in June. The section chief told me."],
+  [1, "いいですね。 あれ、{会議室|かいぎしつ}に {誰|だれ}か いるようですよ。 {声|こえ}が します。", "How nice. Huh, there seems to be someone in the meeting room. I hear voices."],
+  [0, "{本当|ほんとう}だ。 …… あ、いい においも しますね。", "You're right. … Oh, and something smells good."],
+  [1, "{木村|きむら}さんの お{祝|いわ}いの パーティーを して いるようですよ。", "It seems they're having a party for Ms. Kimura."],
+  [0, "えっ、{私|わたし}たちは {呼|よ}ばれて いませんよ。", "What? We weren't invited!"],
+  [1, "あ、メールが {来|き}て いました。 {四時|よじ}からだそうです。", "Oh, there was an e-mail. It says it starts at four."]]},
+{id:"c48",l:48,t:"{休|やす}ませて いただけませんか",en:"Could I have the day off?",p:[["ミラー", "m"], ["{中村課長|なかむらかちょう}", "f"]],
+ sc:"Mr. Miller needs a favour, and his boss has a plan.",
+ s:[
+  [0, "{課長|かちょう}、{今|いま} お{忙|いそが}しいですか。", "Are you busy at the moment, ma'am?"],
+  [1, "いいえ、どうぞ。", "No, go ahead."],
+  [0, "{来月|らいげつ} {七日|なのか}から {十日間|とおかかん} {休|やす}ませて いただけませんか。", "Could I take ten days off from the 7th of next month?"],
+  [1, "{十日間|とおかかん}ですか。", "Ten days?"],
+  [0, "{実|じつ}は アメリカの {友達|ともだち}が {結婚|けっこん}するんです。", "Actually, a friend in America is getting married."],
+  [1, "そうですか。 …… {来月|らいげつ}の {営業|えいぎょう}{会議|かいぎ}までに {戻|もど}れますか。", "I see. … Will you be back by next month's sales meeting?"],
+  [0, "はい、{戻|もど}れます。 {資料|しりょう}は {行|い}く {前|まえ}に {作|つく}って おきます。", "Yes, I will. I'll prepare the documents before I go."],
+  [1, "じゃ、{会議|かいぎ}の {準備|じゅんび}は {田中|たなか}さんに {手伝|てつだ}わせましょう。", "Then I'll have Mr. Tanaka help with the meeting preparations."],
+  [0, "ありがとう ございます。 {会議|かいぎ}では {私|わたし}に {説明|せつめい}させて いただけませんか。", "Thank you. Could I be the one to present at the meeting?"],
+  [1, "もちろん。 {若|わか}い {人|ひと}には {好|す}きな {仕事|しごと}を させたいですからね。", "Of course. I want to let young people do the work they like."],
+  [0, "{頑張|がんば}ります。 それから、お{土産|みやげ}を {買|か}って きます。", "I'll do my best. And I'll bring back a souvenir."],
+  [1, "{楽|たの}しみに して います。 ゆっくり {休|やす}んで ください。", "I look forward to it. Have a good rest."]]},
+{id:"c49",l:49,t:"よろしく お{伝|つた}え ください",en:"Please pass on the message",p:[["{先生|せんせい}", "f"], ["クララ", "f"]],
+ sc:"Clara calls the school: her son Hans is ill.",
+ s:[
+  [0, "はい、ひまわり{小学校|しょうがっこう}です。", "Hello, Himawari Elementary School."],
+  [1, "おはよう ございます。 {五年二組|ごねんにくみ}の ハンス・シュミットの {母|はは}ですが、{伊藤|いとう}{先生|せんせい}は いらっしゃいますか。", "Good morning. This is Hans Schmidt's mother, class 5-2. Is Ms. Ito in?"],
+  [0, "{伊藤|いとう}は まだですが……。 {何|なに}か {伝|つた}えましょうか。", "She isn't in yet… Shall I give her a message?"],
+  [1, "{実|じつ}は ハンスが {昨日|きのう}の {晩|ばん}から {熱|ねつ}が {出|で}まして、{今日|きょう}は {学校|がっこう}を {休|やす}ませて いただきたいんです。", "Actually, Hans has had a fever since last night, and I'd like to keep him home from school today."],
+  [0, "それは いけませんね。 もう {病院|びょういん}へ {行|い}かれましたか。", "I'm sorry to hear that. Have you been to the hospital yet?"],
+  [1, "これから {行|い}きます。 {先生|せんせい}は {何時|なんじ}ごろ お{戻|もど}りに なりますか。", "We're about to go. About what time will Ms. Ito be back?"],
+  [0, "{九時|くじ}ごろです。 お{電話番号|でんわばんごう}を {教|おし}えて ください。", "Around nine. Please tell me your phone number."],
+  [1, "{伊藤|いとう}{先生|せんせい}は ご{存|ぞん}じです。", "Ms. Ito knows it."],
+  [0, "わかりました。 {昨日|きのう}の お{知|し}らせは もう ご{覧|らん}に なりましたか。 {明日|あした}は {休|やす}みですよ。", "All right. Have you already seen yesterday's notice? There's no school tomorrow."],
+  [1, "はい、{見|み}ました。 {先生|せんせい}に よろしく お{伝|つた}え ください。", "Yes, I saw it. Please give Ms. Ito my regards."],
+  [0, "はい、{伝|つた}えて おきます。 お{大事|だいじ}に なさって ください。", "Yes, I'll tell her. Please look after him."],
+  [1, "ありがとう ございます。 {失礼|しつれい}いたします。", "Thank you. Goodbye."]]},
+{id:"c50",l:50,t:"{心|こころ}から {感謝|かんしゃ}いたします",en:"My heartfelt thanks",p:[["{司会|しかい}の {人|ひと}", "f"], ["ミラー", "m"]],
+ sc:"Mr. Miller has won the speech contest!",
+ s:[
+  [0, "{優勝|ゆうしょう} おめでとう ございます。 {素晴|すば}らしい スピーチでした。", "Congratulations on winning. It was a wonderful speech."],
+  [1, "ありがとう ございます。", "Thank you very much."],
+  [0, "お{名前|なまえ}と お{仕事|しごと}を {教|おし}えて いただけますか。", "Could you tell us your name and what you do?"],
+  [1, "ミラーと {申|もう}します。 アメリカから {参|まい}りました。 IMCに {勤|つと}めて おります。", "My name is Miller. I'm from America. I work at IMC."],
+  [0, "{日本|にほん}に いらっしゃって、どのくらいですか。", "How long have you been in Japan?"],
+  [1, "{一年|いちねん}ぐらいで ございます。", "About one year."],
+  [0, "{緊張|きんちょう}なさいましたか。", "Were you nervous?"],
+  [1, "はい、とても {緊張|きんちょう}いたしました。", "Yes, I was very nervous."],
+  [0, "{賞金|しょうきん}は {何|なに}に お{使|つか}いに なりますか。", "What will you use the prize money for?"],
+  [1, "{動物|どうぶつ}が {好|す}きなので、アフリカへ {行|い}きたいと {思|おも}って おります。", "I love animals, so I'm thinking I'd like to go to Africa."],
+  [0, "{終|お}わりに、{一言|ひとこと} お{願|ねが}いします。", "Lastly, a few words, please."],
+  [1, "{応援|おうえん}して くださった {皆様|みなさま}に、{心|こころ}から {感謝|かんしゃ}いたします。 {明日|あした} {先生|せんせい}にも お{会|あ}いして、お{礼|れい}を {言|い}いたいと {思|おも}って おります。", "I'm sincerely grateful to everyone who supported me. Tomorrow I'll see my teacher too, and I'd like to say thank you."]]},
+{id:"c51",l:51,t:"{日本|にほん}の {食|た}べ{物|もの}といえば",en:"Speaking of Japanese food…",p:[["リサ", "f"], ["{健太|けんた}", "m"]],
+ sc:"Two friends decide where to eat.",
+ s:[
+  [0, "{日本|にほん}の {食|た}べ{物|もの}といえば、{健太|けんた}は {何|なに}だと {思|おも}う？", "Speaking of Japanese food, what do you think of, Kenta?"],
+  [1, "やっぱり すしかな。 リサは？", "Sushi, I guess. And you, Lisa?"],
+  [0, "{私|わたし}は ラーメン。 {先月|せんげつ}から いろいろな {店|みせ}を {食|た}べ{始|はじ}めたの。", "Ramen for me. Last month I started eating at all kinds of places."],
+  [1, "へえ。 ラーメンの いい ところは、{安|やす}くて {早|はや}い ことだね。", "Huh. The good thing about ramen is that it's cheap and quick."],
+  [0, "そう。 それに、{種類|しゅるい}が {多|おお}い ことも いい ところ。", "Right. And having so many kinds is a plus too."],
+  [1, "でも、{体|からだ}に いいかな。 {毎日|まいにち} {食|た}べたら、{生活習慣病|せいかつしゅうかんびょう}に なるかも しれないよ。", "But is it good for you? If you ate it every day, you might end up with a lifestyle disease."],
+  [0, "だから、{週|しゅう}に {一回|いっかい}だけ。 {問題|もんだい}は、スープを {全部|ぜんぶ} {飲|の}んで しまう ことなの。", "That's why it's only once a week. The problem is that I drink all the soup."],
+  [1, "そうだね。 {駅前|えきまえ}の {新|あたら}しい {店|みせ}、{行|い}った？", "Right. Have you been to the new place by the station?"],
+  [0, "まだ。 {行|い}こうよ。 この レポートを {書|か}き{終|お}わったら。", "Not yet. Let's go, once I finish writing this report."],
+  [1, "{何時|なんじ}ごろ {書|か}き{終|お}わる？", "What time will you finish?"],
+  [0, "{一時間|いちじかん}ぐらいかな。 {健太|けんた}は {何|なに}を して いる？", "In about an hour, maybe. What will you do?"],
+  [1, "{先|さき}に {並|なら}び{始|はじ}めて おくよ。", "I'll start queuing ahead of you."]]},
+{id:"c52",l:52,t:"{地震|じしん}の とき、どう すれば いいのでしょうか",en:"What should I do in an earthquake?",p:[["リサ", "f"], ["{大家|おおや}さん", "m"]],
+ sc:"The morning after a big shake. Lisa asks her landlord.",
+ s:[
+  [0, "{昨日|きのう}の {地震|じしん}、{怖|こわ}かったです。 {寝|ね}ようとしても、{眠|ねむ}れませんでした。", "Yesterday's earthquake was scary. Even when I tried to sleep, I couldn't."],
+  [1, "{大|おお}きい {揺|ゆ}れでしたね。 けがは ありませんでしたか。", "It was a big one. You weren't hurt?"],
+  [0, "はい。 でも、{逃|に}げようとしても、ドアが {開|あ}かなかったんです。", "No. But when I tried to get out, the door wouldn't open."],
+  [1, "ああ、それは {危|あぶ}ない。 {揺|ゆ}れたら、すぐ ドアを {開|あ}けて おくのが {大切|たいせつ}です。", "Ah, that's dangerous. When it shakes, it's important to open the door right away and leave it open."],
+  [0, "{地震|じしん}の とき、どこへ {行|い}けば いいのでしょうか。", "Where should I go in an earthquake?"],
+  [1, "この {町|まち}の {避難場所|ひなんばしょ}は {小学校|しょうがっこう}です。 {玄関|げんかん}に {地図|ちず}が はって ありますよ。", "This town's evacuation site is the elementary school. There's a map up in the entrance."],
+  [0, "{何|なに}を {準備|じゅんび}して おけば いいのでしょうか。", "What should I get ready?"],
+  [1, "まず {必要|ひつよう}なのは、{水|みず}と {食料|しょくりょう}です。 {三日分|みっかぶん} {置|お}いて おきましょう。", "What you need first is water and food. Keep three days' worth."],
+  [0, "わかりました。 {家族|かぞく}に {電話|でんわ}しようとしても、できなかったんですが……。", "I see. When I tried to call my family, I couldn't get through…"],
+  [1, "ですから、{連絡方法|れんらくほうほう}を {決|き}めて おく ことも {大切|たいせつ}です。", "That's why it's also important to decide how you'll contact each other."],
+  [0, "{今日|きょう} {家族|かぞく}と {話|はな}して おきます。", "I'll talk to my family about it today."],
+  [1, "それが いいですね。 いちばん {大切|たいせつ}なのは、{慌|あわ}てない ことですよ。", "Good idea. The most important thing is not to panic."]]},
+{id:"c53",l:53,t:"ゲームばかり して いるんです",en:"He does nothing but play games",p:[["{小川|おがわ}", "f"], ["{鈴木|すずき}", "m"]],
+ sc:"Two parents compare notes about their kids.",
+ s:[
+  [0, "うちの {息子|むすこ}は ゲームばかり して いるんです。", "My son does nothing but play games."],
+  [1, "うちの {娘|むすめ}も {携帯電話|けいたいでんわ}を {見|み}て ばかり いますよ。", "My daughter is always looking at her phone too."],
+  [0, "{小学生|しょうがくせい}なのに、もう {携帯電話|けいたいでんわ}を {欲|ほ}しがるんですよ。", "He's only in elementary school, and he already wants a phone."],
+  [1, "みんな {持|も}ちたがりますね。 {友達|ともだち}が {持|も}って いるからでしょう。", "They all want one. It's because their friends have them, I suppose."],
+  [0, "{高価|こうか}な {物|もの}は {買|か}わないと {言|い}ったのに、{誕生日|たんじょうび}に つい {買|か}って しまいました。", "I said I wouldn't buy anything expensive, but I ended up buying one for his birthday."],
+  [1, "わかります。 {娘|むすめ}が {泣|な}くと、{私|わたし}も つい「いいよ」と {言|い}って しまいます。", "I know the feeling. When my daughter cries, I can't help saying \"okay\" too."],
+  [0, "まるで {王様|おうさま}のようですね。", "They're just like kings."],
+  [1, "{本当|ほんとう}に。 でも、{遊|あそ}びたがるのは {元気|げんき}だからですよ。", "Really. But the reason they want to play is that they're healthy."],
+  [0, "そうですね。 {外|そと}で {遊|あそ}べるような {所|ところ}が あれば いいんですが。", "True. If only there were somewhere they could play outside."],
+  [1, "{駅|えき}の {向|む}こうに {広|ひろ}い {公園|こうえん}が ありますよ。 {森|もり}のような {所|ところ}です。", "There's a big park past the station. It's like a forest."],
+  [0, "いいですね。 {家族|かぞく}で {楽|たの}しめるような {所|ところ}を {探|さが}して いたんです。", "Lovely. I was looking for the kind of place the whole family can enjoy."],
+  [1, "じゃ、{日曜日|にちようび}に {一緒|いっしょ}に {行|い}きましょう。 ゲームは {持|も}たないで。", "Then let's go together on Sunday. Without the games."]]},
+{id:"c54",l:54,t:"{旅行者|りょこうしゃ}が {増|ふ}えて きました",en:"Visitors have been increasing",p:[["{先生|せんせい}", "m"], ["リサ", "f"]],
+ sc:"Lisa presents a graph in class.",
+ s:[
+  [0, "リサさん、{発表|はっぴょう}を お{願|ねが}いします。", "Lisa, your presentation, please."],
+  [1, "はい。 この グラフで {見|み}ると、{日本|にほん}を {訪|おとず}れる {人|ひと}が {増|ふ}えて きた ことが わかります。", "Yes. Looking at this graph, you can see that visitors to Japan have been increasing."],
+  [0, "どんな {都市|とし}が {人気|にんき}が ありますか。", "What kind of cities are popular?"],
+  [1, "{京都|きょうと}や {奈良|なら}のような {古|ふる}い {都市|とし}です。", "Old cities such as Kyoto and Nara."],
+  [0, "{東京|とうきょう}は どうですか。", "How about Tokyo?"],
+  [1, "{東京|とうきょう}も {人気|にんき}が ありますが、{古|ふる}い お{寺|てら}は {京都|きょうと}ほど {多|おお}くないです。", "Tokyo is popular too, but it doesn't have as many old temples as Kyoto."],
+  [0, "なるほど。 {日本|にほん}の イメージは {変|か}わって きましたか。", "I see. Has the image of Japan been changing?"],
+  [1, "はい。 {昔|むかし}は {富士山|ふじさん}のような {自然|しぜん}が {有名|ゆうめい}でしたが、{最近|さいきん}は アニメのような {文化|ぶんか}も {人気|にんき}が {出|で}て きました。", "Yes. It used to be known for nature, like Mt. Fuji, but recently culture such as anime has become popular too."],
+  [0, "{今後|こんご}は どう なって いくと {思|おも}いますか。", "How do you think it will go from here?"],
+  [1, "{小|ちい}さい {町|まち}を {訪|おとず}れる {人|ひと}も {増|ふ}えて いくと {思|おも}います。", "I think more people will go on to visit small towns too."],
+  [0, "いい {発表|はっぴょう}でした。 リサさんの {日本語|にほんご}も {上手|じょうず}に なって きましたね。", "That was a good presentation. Your Japanese has been getting better too."],
+  [1, "ありがとう ございます。 まだ {先生|せんせい}ほど {速|はや}く {話|はな}せませんが、{続|つづ}けて いきます。", "Thank you. I can't speak as fast as you yet, but I'll keep at it."]]},
+{id:"c55",l:55,t:"{眠|ねむ}れないんです",en:"I can't sleep",p:[["{医者|いしゃ}", "f"], ["{健太|けんた}", "m"]],
+ sc:"Kenta sees a doctor about his sleep.",
+ s:[
+  [0, "どう しましたか。", "What seems to be the matter?"],
+  [1, "{最近|さいきん} {夜中|よなか}に {目|め}が {覚|さ}めて、{朝|あさ}まで {眠|ねむ}れないんです。", "Lately I wake up in the night and can't sleep until morning."],
+  [0, "{睡眠|すいみん}の {長|なが}さは どのくらいですか。", "How long do you sleep?"],
+  [1, "{四時間|よじかん}ぐらいです。", "About four hours."],
+  [0, "それは {短|みじか}いですね。 {新聞|しんぶん}によると、{日本人|にほんじん}の {睡眠時間|すいみんじかん}は {減少|げんしょう}して いるということです。", "That's short. According to the paper, Japanese people's sleeping hours are decreasing."],
+  [1, "そうですか。 {仕事|しごと}の {忙|いそが}しさも {原因|げんいん}でしょうか。", "I see. Could how busy work is be a cause too?"],
+  [0, "ええ。 {疲|つか}れすぎると、{眠|ねむ}れない ものです。 {昼間|ひるま}は どうですか。", "Yes. When people are too tired, they can't sleep; that's how it is. How are you in the daytime?"],
+  [1, "{眠|ねむ}くて、{会議|かいぎ}で つい {寝|ね}て しまいます。", "I'm so sleepy that I nod off in meetings."],
+  [0, "{寝|ね}る {前|まえ}に {携帯電話|けいたいでんわ}を {見|み}ますか。 {電話|でんわ}の {明|あか}るさも よくないんですよ。", "Do you look at your phone before bed? How bright the phone is isn't good either."],
+  [1, "{毎晩|まいばん} {見|み}て います……。 {大切|たいせつ}さは わかって いるんですが。", "Every night… I do know how important sleep is."],
+  [0, "この {紙|かみ}に「{早|はや}く {起|お}き、{昼間|ひるま}は {運動|うんどう}し、{夜|よる}は {静|しず}かに {休|やす}む」と {書|か}いて おきました。", "I've written it on this paper: \"Rise early, exercise by day, rest quietly by night.\""],
+  [1, "ありがとう ございます。 {健康|けんこう}は なくしてから わかる ものですね。", "Thank you. You only appreciate health once you've lost it, don't you."]]},
+{id:"c56",l:56,t:"{誰|だれ}によって {発明|はつめい}されたんですか",en:"Who invented it?",p:[["{子|こ}ども", "f"], ["{博物館|はくぶつかん}の {人|ひと}", "m"]],
+ sc:"A curious visitor at the invention museum.",
+ s:[
+  [0, "すみません。 この {小|ちい}さい カメラは {何|なん}の ために {使|つか}うんですか。", "Excuse me. What's this tiny camera used for?"],
+  [1, "{体|からだ}の {中|なか}を {見|み}る ために {使|つか}います。 {胃|い}カメラです。", "It's used to see inside the body. It's a stomach camera."],
+  [0, "へえ。 {誰|だれ}によって {発明|はつめい}されたんですか。", "Wow. Who was it invented by?"],
+  [1, "{日本|にほん}の {医者|いしゃ}と {会社|かいしゃ}の {人|ひと}たちによって {作|つく}られました。 {当時|とうじ}、{世界中|せかいじゅう}から {注目|ちゅうもく}されたんですよ。", "It was made by a Japanese doctor and people from a company. At the time it drew attention from all over the world."],
+  [0, "これを {飲|の}むんですか！ {口|くち}を {開|あ}けた ままですか。", "You swallow this?! With your mouth left open?"],
+  [1, "ええ。 ちょっと {大変|たいへん}ですが、{病気|びょうき}を {見|み}つける ために {必要|ひつよう}なんです。", "Yes. It's a bit tough, but it's necessary for finding illnesses."],
+  [0, "あの {乾電池|かんでんち}も {日本|にほん}の {発明|はつめい}ですか。", "Is that dry battery a Japanese invention too?"],
+  [1, "{日本人|にほんじん}も {早|はや}く {作|つく}りましたが、お{金|かね}が なかった ため、すぐ {特許|とっきょ}を {取|と}れなかったと {言|い}われて います。", "A Japanese inventor made one early on too, but it's said he couldn't get a patent right away because he had no money."],
+  [0, "{残念|ざんねん}ですね。 …… あ、{雨|あめ}の ため、バスが {遅|おく}れて いるそうです。", "What a shame. … Oh, they say the buses are late because of the rain."],
+  [1, "じゃ、もう {少|すこ}し {見|み}て いって ください。 {電気|でんき}は つけた ままに して おきますから。", "Then stay and look a little longer. I'll leave the lights on."],
+  [0, "ありがとう！ {私|わたし}も {何|なに}か {発明|はつめい}したいです。 {立|た}った まま {寝|ね}られる ベッドは どうですか。", "Thanks! I want to invent something too. How about a bed that lets you sleep standing up?"],
+  [1, "それは {特許|とっきょ}が {取|と}れるかも しれませんね。", "You might get a patent for that!"]]},
+{id:"c57",l:57,t:"{直|なお}して {使|つか}う ほうが いい",en:"Better to mend it",p:[["{祖母|そぼ}", "f"], ["{健太|けんた}", "m"]],
+ sc:"Kenta is about to throw away an old chair at his grandmother's.",
+ s:[
+  [0, "{健太|けんた}、その いす、{捨|す}てないで ほしいんだけど。", "Kenta, I'd like you not to throw that chair away."],
+  [1, "でも、{壊|こわ}れて いるよ。 {新|あたら}しいのを {買|か}ったら？", "But it's broken. Why not buy a new one?"],
+  [0, "{新|あたら}しいのを {買|か}うより、{直|なお}して {使|つか}う ほうが いいよ。", "It's better to mend it and use it than to buy a new one."],
+  [1, "{直|なお}すと いっても、{簡単|かんたん}じゃ ないよ。", "You say \"mend it\", but it's not that easy."],
+  [0, "{昔|むかし}は、おじいさんが {何|なん}でも {直|なお}して くれた ものだよ。", "In the old days, your grandfather used to fix everything for me."],
+  [1, "おじいさんは {上手|じょうず}だったんだね。 {子|こ}どもの ころ、よく ここで {一緒|いっしょ}に {遊|あそ}んだ ものだね。", "He was good at it. When I was a kid, he and I used to play here a lot."],
+  [0, "そうそう。 その いすは、{机|つくえ}として {使|つか}って いたよ。", "That's right. You used that chair as a desk."],
+  [1, "{覚|おぼ}えて いる。 じゃ、{僕|ぼく}が {直|なお}して みるよ。 {直|なお}せると いっても、{足|あし}だけだけど。", "I remember. Okay, I'll try to fix it. Only the leg, mind you."],
+  [0, "ありがとう。 {最近|さいきん}は リサイクル{運動|うんどう}も あるし、{若|わか}い {人|ひと}の {意識|いしき}も {変|か}わったね。", "Thank you. There are recycling campaigns these days too, and young people's awareness has changed."],
+  [1, "{僕|ぼく}も {大学|だいがく}で ボランティアとして {参加|さんか}して いるんだ。", "I take part as a volunteer at university too."],
+  [0, "えらいね。 {友達|ともだち}にも {呼|よ}びかけて ほしいね。", "Good for you. I'd like you to get your friends involved too."],
+  [1, "うん。 おばあちゃんにも {長生|ながい}きして ほしいな。", "Yeah. And I want you to live a long time, Grandma."]]},
+{id:"c58",l:58,t:"{賛成|さんせい}している わけではないんです",en:"It's not that I agree",p:[["リサ", "f"], ["{課長|かちょう}", "m"]],
+ sc:"After Lisa's first big meeting.",
+ s:[
+  [0, "{課長|かちょう}、{会議|かいぎ}の あいだ、ずっと {黙|だま}って いて、すみません。", "I'm sorry I stayed silent the whole meeting, sir."],
+  [1, "{意見|いけん}が なかったんですか。", "Didn't you have an opinion?"],
+  [0, "いいえ、{意見|いけん}が ない わけではないんです。 {皆|みな}さんの {話|はなし}が {終|お}わるまで、{待|ま}って いました。", "No, it's not that I had none. I was waiting until everyone finished talking."],
+  [1, "そうですか。 {話|はな}して いる あいだに {言|い}っても いいんですよ。", "I see. You can speak up while people are talking, you know."],
+  [0, "{国|くに}によって {違|ちが}うんですね。 それから、{田中|たなか}さんが「はい、はい」と {言|い}って いましたが、{賛成|さんせい}なんですか。", "So it differs by country. Also, Mr. Tanaka kept saying \"yes, yes\". Does he agree?"],
+  [1, "あれは あいづちです。 {賛成|さんせい}して いる わけではありません。 「{聞|き}いて いますよ」という {合図|あいず}です。", "That's aizuchi, listening noises. It's not that he agrees. It's a signal that means \"I'm listening\"."],
+  [0, "そうなんですか。 {時々|ときどき} {誤解|ごかい}する ことが あります。", "Really? I sometimes misunderstand."],
+  [1, "{日本人|にほんじん}でも {誤解|ごかい}する ことが ありますよ。 {人|ひと}によって {使|つか}い{方|かた}が {違|ちが}いますから。", "Even Japanese people sometimes misunderstand. People use it differently."],
+  [0, "{電話|でんわ}の あいだ、{私|わたし}が {黙|だま}って いると、「もしもし？」と {言|い}われる ことも あります。", "When I'm silent during a call, I sometimes get asked, \"Hello?\""],
+  [1, "{相手|あいて}は {不安|ふあん}なんですよ。 {話|はなし}が {終|お}わるまで、{時々|ときどき}「ええ」と {言|い}うと いいです。", "The other person gets uneasy. It helps to say \"ee\" now and then until they finish."],
+  [0, "ええ。", "Ee."],
+  [1, "そう、それです！", "Yes, that's it!"]]},
+{id:"c59",l:59,t:"{残業|ざんぎょう}させられました",en:"I was made to work overtime",p:[["{小川|おがわ}", "f"], ["{健太|けんた}", "m"]],
+ sc:"Kenta's neighbour asks about his new job.",
+ s:[
+  [0, "{健太|けんた}さん、{疲|つか}れた {顔|かお}ですね。", "You look tired, Kenta."],
+  [1, "{昨日|きのう}も {十時|じゅうじ}まで {残業|ざんぎょう}させられたんです。", "I was made to work overtime until ten again yesterday."],
+  [0, "それは {大変|たいへん}。 {家|いえ}では {家事|かじ}も するんでしょう？", "That's rough. And you do housework at home too, right?"],
+  [1, "ええ。 {共働|ともばたら}き、つまり、{妻|つま}も {私|わたし}も {外|そと}で {働|はたら}いて いるので、{分担|ぶんたん}して います。", "Yes. We're a dual-income couple, in other words my wife and I both work, so we share it."],
+  [0, "いいですね。 {社会|しゃかい}の {変化|へんか}に ともなって、{家庭|かてい}も {変|か}わりましたね。", "Good for you. Along with changes in society, home life has changed too."],
+  [1, "ええ。 {妻|つま}は {料理|りょうり}が {好|す}きです。 {一方|いっぽう}、{私|わたし}は {掃除|そうじ}が {好|す}きです。", "Yes. My wife likes cooking. I, on the other hand, like cleaning."],
+  [0, "うちの {夫|おっと}にも して ほしい ものです。 {私|わたし}は {若|わか}い ころ、{全部|ぜんぶ} {一人|ひとり}で させられましたよ。", "I do wish my husband would. When I was young I was made to do it all on my own."],
+  [1, "{新聞|しんぶん}に「{家事|かじ}は {男女|だんじょ}が {分担|ぶんたん}する ものである」と {書|か}いて ありましたよ。", "The paper said, \"Housework is something men and women should share.\""],
+  [0, "それを {夫|おっと}に {読|よ}ませたいですね。", "I'd like to make my husband read that."],
+  [1, "{私|わたし}も {課長|かちょう}に「{残業|ざんぎょう}は よくない ことである」と {言|い}いたいです。", "And I'd like to tell my boss, \"Overtime is a bad thing.\""],
+  [0, "{働|はたら}く {人|ひと}に {優|やさ}しい {社会|しゃかい}に なって ほしい ものですね。", "I do hope society becomes kinder to working people."],
+  [1, "{本当|ほんとう}に。 あ、{妻|つま}に {買|か}い{物|もの}を {頼|たの}まれて いたんでした！", "Really. Oh, my wife asked me to do the shopping!"]]},
+{id:"c60",l:60,t:"{敬語|けいご}を {使|つか}うべきですか",en:"Should I use keigo?",p:[["リサ", "f"], ["{先輩|せんぱい}", "m"]],
+ sc:"Lisa has to stand in for her boss tomorrow.",
+ s:[
+  [0, "{先輩|せんぱい}、{明日|あした} {課長|かちょう}の {代|か}わりに お{客様|きゃくさま}を {訪|たず}ねる ことに なったんです。", "Tomorrow I'm visiting a client in place of the section chief."],
+  [1, "すごいね。 {緊張|きんちょう}して いる？", "Great! Are you nervous?"],
+  [0, "はい。 やはり {敬語|けいご}を {使|つか}う べきですか。", "Yes. I should use keigo, shouldn't I?"],
+  [1, "もちろん。 {敬語|けいご}によって、{相手|あいて}を {大切|たいせつ}に {思|おも}う {気持|きも}ちを {表|あらわ}す ことが できるからね。", "Of course. Through keigo you can show that you value the other person."],
+  [0, "でも、{間違|まちが}えたら……。", "But what if I make a mistake…"],
+  [1, "{間違|まちが}いを {気|き}に しすぎる べきではないよ。 {黙|だま}って しまうほうが よくない。", "You shouldn't worry too much about mistakes. Going silent is worse."],
+  [0, "わかりました。 {約束|やくそく}の {時間|じかん}に {遅|おく}れずに {着|つ}くには、{何時|なんじ}に {出|で}る べきでしょうか。", "I see. To arrive without being late, what time should I leave?"],
+  [1, "{九時|くじ}かな。 {急|いそ}がずに {歩|ある}いて いけるよ。", "Nine, maybe. You can walk there without hurrying."],
+  [0, "メモを {見|み}ずに {話|はな}した ほうが いいですか。", "Is it better to talk without looking at notes?"],
+  [1, "{見|み}ても いいよ。 あ、{課長|かちょう}が こっちへ {歩|ある}いて くるよ。 {聞|き}いて みたら？", "You can look. Oh, the chief is walking this way. Why not ask her?"],
+  [0, "いえ、この {機会|きかい}に {自分|じぶん}で {考|かんが}えて みます。 お{土産|みやげ}に お{菓子|かし}を {持|も}って いきますね。", "No, I'll take this chance to think it through myself. I'll take some sweets along as a gift."],
+  [1, "いいね。 ご{飯|はん}の {代|か}わりに {食|た}べないでね。", "Nice. Just don't eat them instead of lunch."]]}
+];
+/* ===================== END KAIWA ==================================== */
 /* ===================== END LESSONS ================================= */
 
 /* romaji-aware search (same helper as the other apps) */
@@ -3134,7 +4065,7 @@ function unlock(){if(unlocked)return;
    when something is actually spoken: speak() runs inside the tap; drill/reader starts call unlock(). */
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")unlocked=false;});
 window.addEventListener("pageshow",e=>{if(e.persisted)unlocked=false;});
-function speak(text,jp=true,rate=0.92,_retry=false){
+function speak(text,jp=true,rate=0.92,_retry=false,opt={}){   /* opt {pitch, voice} = 会話 speakers (2026-12-31) */
   const myToken=++speakToken;
   return new Promise(async res=>{
     try{
@@ -3147,12 +4078,12 @@ function speak(text,jp=true,rate=0.92,_retry=false){
         const u=new SpeechSynthesisUtterance(text);
         currentU=u;                                    // guard against Chrome GC-silence bug
         u.lang=jp?"ja-JP":"en-US";
-        let v=jp?JV:EV, r=jp?rate:1.0;
+        let v=(jp&&opt.voice)||(jp?JV:EV), r=jp?rate:1.0;
         if(_retry){r=1.0;
           if(jp){const alt=allVoices().find(x=>x.lang.replace("_","-").startsWith("ja")&&v&&x.localService!==v.localService);
                  if(alt)v=alt;else if(IOS)v=null;}}                       // fallback: try the other voice type
         if(v)u.voice=v;
-        u.rate=Math.max(0.7,r); u.pitch=1;
+        u.rate=Math.max(0.7,r); u.pitch=opt.pitch||1;
         let done=false,started=false;
         const finish=()=>{if(done)return;done=true;clearInterval(kick);res();};
         u.onstart=()=>{started=true;ttsNote("▶ "+(u.voice?u.voice.name:"default voice"));};
@@ -3160,9 +4091,9 @@ function speak(text,jp=true,rate=0.92,_retry=false){
         const est=600+text.length*(jp?185:75)/u.rate;
         setTimeout(finish,est+1500);                   // never hang
         setTimeout(()=>{                               // engine silently dropped it → retry once, safe mode
-          if(!started&&!done&&!_retry&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry");done=true;clearInterval(kick);
+          if(!started&&!done&&!_retry&&myToken===speakToken&&!(IOS&&speechSynthesis.speaking)){ttsNote("no start → retry");done=true;clearInterval(kick);
             try{speechSynthesis.cancel()}catch(e){}
-            setTimeout(()=>speak(text,jp,1.0,true).then(res),IOS?400:160);}
+            setTimeout(()=>speak(text,jp,1.0,true,opt).then(res),IOS?400:160);}
         },IOS?2600:1400);
         const kick=setInterval(()=>{try{speechSynthesis.resume()}catch(e){}},2500);
         audioSessionPlayback();unlocked=true;   /* only now: real speech */
@@ -3185,7 +4116,7 @@ function paintEn(){document.body.classList.toggle("noen",!enOn());}
 const TAGEN={"基本":"basics (初級 I)","問答":"answer → ask the question","初級II":"初級 II","中級":"intermediate","会話":"casual talk","役所":"city hall","決まり文句":"set phrases","中級へ行こう":"the bridge textbook"};
 function slotHTML(ja){return ja.replace(/【(.*?)】/,'<span class="slot">$1</span>')}
 function enHTML(en){return en.replace(/\*(.*?)\*/,'<b>$1</b>')}
-function setTab(t){if(t=="rev")t="les";["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
+function setTab(t){kLeave();if(t=="rev")t="les";["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x==t));
   drilling=false; try{speechSynthesis.cancel()}catch(e){}
   if(t=="les")renderLessons(); if(t=="drill")renderDrill(); if(t=="browse")renderBrowse(); if(t=="set")renderSettings();}
 $("#tab-les").onclick=()=>setTab("les");$("#tab-drill").onclick=()=>setTab("drill");$("#tab-browse").onclick=()=>setTab("browse");$("#tab-set").onclick=()=>setTab("set");
@@ -3208,11 +4139,11 @@ const spk=t=>kanaOf(t).replace(/―/g,"、").replace(/[「」【】]/g,"");
 function romaWord(w){const parts=w.split("ー").map(kanaToRomaji);
   return parts.reduce((s,p,i)=>i?s+((s.match(/[aeiou]$/)||[""])[0])+p:p,"");}
 /* beginner romaji: particle は → wa (only when it ends a word chunk), ー doubles the vowel */
-function romaLine(t){return kanaOf(t).replace(/[「」【】]/g,"").split(/(\s+|、|。|―|？|＿)/).map(ch=>{
+function romaLine(t){return kanaOf(t).replace(/「/g," ").replace(/[」【】]/g,"").split(/(\s+|、|。|―|？|＿)/).map(ch=>{
   if(!/[\u3040-\u30ff]/.test(ch))return ch==="。"?".":ch==="、"?",":ch==="―"?" — ":ch==="？"?"?":ch;
-  let w=ch,tail="";if(w.length>1&&/は$/.test(w)){w=w.slice(0,-1);tail=" wa";}
+  let w=ch,tail="";if(w.length>1&&/は$/.test(w)){w=w.slice(0,-1);tail=" wa";}else if(w.length>1&&/へ$/.test(w)){w=w.slice(0,-1);tail=" e";}
   return romaWord(w)+tail;}).join("")
-  .replace(/([a-z])(desu|deshita)/g,"$1 $2").replace(/desuka/g,"desu ka").replace(/([a-z])san\b/g,"$1-san")
+  .replace(/([a-z])(desu|deshita)/g,"$1 $2").replace(/desuka/g,"desu ka").replace(/([a-z])san\b/g,"$1-san").replace(/\btaku-san/g,"takusan")
   .replace(/([a-z])(ja|dewa) arimasen/g,"$1 $2 arimasen").replace(/,(\S)/g,", $1").replace(/\s+/g," ").trim();}
 const jline=(t,cls="j")=>`<div class="${cls}">${ru(t)}</div>${romaOn()?`<div class="roma">${romaLine(t)}</div>`:""}`;
 function sayB(t,rate=0.85){return speak(spk(t),true,rate);}
@@ -3231,7 +4162,7 @@ function renderLessons(){B=null;pill();const m=$("#main");const nx=nextBite();
   const les=[...new Set(BITES.filter(b=>showB(b)&&!b.x).map(b=>b.l))];
   const xs=BITES.filter(b=>b.x&&showB(b)).sort((a,b)=>a.l-b.l);
   const resuming=nx&&L.last&&L.last.id===nx.id&&L.last.step>0;
-  m.innerHTML=`<p class="hint">One grammar point per bite, about 3 minutes: read it → hear it → try it. Tap ⚑ on anything still fuzzy — it lands in マイ糸 on the hub.</p>`
+  m.innerHTML=`<p class="hint">One grammar point per bite, about 3 minutes: read it → hear it → try it. Each lesson ends with an optional 会話 (a conversation you act out). Tap ⚑ on anything still fuzzy — it lands in マイ糸 on the hub.</p>`
   +(nx?`<button class="resume" id="l-next">${resuming?"▶ 続ける":"▶ 次のバイト"}${ES(resuming?"pick up where you left off":"next bite")}<span class="rt">${bLab(nx)} ・ ${ru(nx.t)}</span><span class="rs">${nx.en}</span></button>`
       :`<div class="note">🎉 全部できました — every bite so far is done. More lessons are on the way; meanwhile 型ドリル → レッスンの例文 runs them hands-free.</div>`)
     +les.map(l=>{const bs=BITES.filter(b=>b.l===l&&!b.x),dn=bs.filter(b=>L.done[b.id]).length;
@@ -3239,20 +4170,21 @@ function renderLessons(){B=null;pill();const m=$("#main");const nx=nextBite();
     const head=l===1?`<div class="sec">初級 I${ES("Minna 1–25")}</div>`:l===26?`<div class="sec">初級 II${ES("Minna 26–50")}</div>`:l===51?`<div class="sec">中級へ行こう${ES("the bridge textbook, 1–10")}</div>`:"";
     return head+`<details class="lfold" data-l="${l}" ${open?"open":""}><summary>${lesLab(l)}<span class="lc">${dn}/${bs.length} ✓</span></summary>`
       +bs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")
-      +`</details>`;}).join("")
+      +kRow(l)+`</details>`;}).join("")
   +(xs.length?`<div class="sec">くらべる${ES("contrast lessons — look-alike grammar side by side")}</div><details class="lfold" data-l="x" ${LO.has("x")||(nx&&nx.x)?"open":""}><summary>くらべる<span class="lc">${xs.filter(b=>L.done[b.id]).length}/${xs.length} ✓</span></summary>`
       +xs.map(b=>`<div class="lrow" data-b="${b.id}"><span class="lst">${L.done[b.id]?"✓":"○"}</span><span class="lt"><b>${ru(b.t)}</b><small>${b.en} ・ after ${lesLab(b.l)}</small></span>${L.flag[b.id]?'<span class="lfl">⚑</span>':""}</div>`).join("")+`</details>`:"")
   +`<div class="lchips"><button class="chip ${furiOn()?"onchip":""}" id="l-furi">ふりがな ${furiOn()?"ON":"OFF"}</button><button class="chip ${romaOn()?"onchip":""}" id="l-roma">ローマ字 ${romaOn()?"ON":"OFF"}${ES("romaji")}</button></div>`
   +`<div class="note">More practice: 一覧 has 181 sentence patterns from 初級 I/II and 中級へ行こう, 型ドリル runs them hands-free, and <a href="shiken-no-ito.html?tab=gram" style="color:var(--akane)">試験の糸 → 文法</a> has a quick reference for every lesson.</div>${storeNote()}`;
   const n=$("#l-next");if(n)n.onclick=()=>openBite(nx.id,resuming?L.last.step:0);
   document.querySelectorAll(".lfold").forEach(d=>d.ontoggle=()=>{const l=d.dataset.l==="x"?"x":+d.dataset.l;d.open?LO.add(l):LO.delete(l);});
-  document.querySelectorAll(".lrow").forEach(r=>r.onclick=()=>{const id=r.dataset.b;openBite(id,L.last&&L.last.id===id&&!L.done[id]?L.last.step:0);});
+  document.querySelectorAll(".lrow[data-c]").forEach(r=>r.onclick=()=>openKaiwa(r.dataset.c));
+  document.querySelectorAll(".lrow[data-b]").forEach(r=>r.onclick=()=>{const id=r.dataset.b;openBite(id,L.last&&L.last.id===id&&!L.done[id]?L.last.step:0);});
   $("#l-furi").onclick=()=>{L.cfg.furi=!furiOn();saveL();renderLessons();};
   $("#l-roma").onclick=()=>{L.cfg.roma=!romaOn();saveL();renderLessons();};}
 
 /* ---- one bite: 0 explain ・ 1 examples ・ 2… tasks ・ last = done ---- */
 let B=null;
-function openBite(id,step){const b=biteById(id);if(!b){setTab("les");return;}
+function openBite(id,step){kLeave();const b=biteById(id);if(!b){setTab("les");return;}
   ["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x=="les"));
   drilling=false;try{speechSynthesis.cancel()}catch(e){}
   B={b,step:Math.min(step||0,b.q.length+2),first:0,miss:0,st:{},ok:false};enterStep();}
@@ -3292,11 +4224,11 @@ function bitePaint(){const b=B.b,m=$("#main"),nq=b.q.length,tot=nq+3,st=B.step,f
     nav=`<button class="go" id="b-go">やってみる →${ES("try it — "+nq+" quick ones")}</button>`;}
   else if(st<nq+2){h+=taskHTML(b.q[st-2]);
     nav=B.ok?`<button class="go" id="b-go">次へ →${ES("next")}</button>`:`<button class="go skip" id="b-go">とばす →${ES("skip")}</button>`;}
-  else{const nb=BITES.slice(BITES.indexOf(b)+1).find(sameKind(b));
+  else{const nb=BITES.slice(BITES.indexOf(b)+1).find(sameKind(b)),kc=kAfter(b,nb);
     h+=`<div class="done" style="margin-top:34px">できた！<small>${ru(b.t)}<br>${B.first}/${ng} right first time</small></div>
       ${B.miss>=2?`<div class="note" style="border-color:var(--akane)">A couple slipped — ⚑ keeps this one in マイ糸 so you can come back to it.</div>`:""}
       <div class="bnav"><button class="go ok2" id="b-got">✓ わかった${ES("got it")}</button><button class="go ${B.miss>=2?"":"skip"}" id="b-fuzzy">⚑ まだ難しい${ES("still fuzzy")}</button></div>
-      <p class="hint" style="text-align:center;margin-top:10px">${nb?`Next: ${bLab(nb)} ・ ${ru(nb.t)}`:"That's the last bite for now."}</p>`;}
+      <p class="hint" style="text-align:center;margin-top:10px">${kc?`Next: 会話 ・ ${ru(kc.t)} — optional, but recommended`:nb?`Next: ${bLab(nb)} ・ ${ru(nb.t)}`:"That's the last bite for now."}</p>`;}
   if(nav)h+=`<div class="bnav">${st>0?`<button id="b-prev" aria-label="back">‹</button>`:""}${nav}</div>`;
   m.innerHTML=h;
   $("#b-back").onclick=()=>setTab("les");
@@ -3317,10 +4249,80 @@ function bitePaint(){const b=B.b,m=$("#main"),nq=b.q.length,tot=nq+3,st=B.step,f
   const sh=$("#b-show");if(sh)sh.onclick=()=>{B.st.placed=t.tiles.map((_,i)=>i);B.st.res="shown";B.ok=true;sayB(t.tiles.join(" "));bitePaint();};
   const rv=$("#b-reveal");if(rv)rv.onclick=()=>{B.st.shown=true;B.ok=true;sayB(t.ja);bitePaint();};
   const fin=fz=>{L.done[b.id]={at:now()};if(fz)L.flag[b.id]={at:now()};L.last=null;saveL();
-    const nb=BITES.slice(BITES.indexOf(b)+1).find(sameKind(b));if(nb)openBite(nb.id,0);else setTab("les");};
+    const nb=BITES.slice(BITES.indexOf(b)+1).find(sameKind(b));const kc=kAfter(b,nb);
+    if(kc)openKaiwa(kc.id,nb&&nb.id);else if(nb)openBite(nb.id,0);else setTab("les");};
   const gt=$("#b-got");if(gt)gt.onclick=()=>fin(false);
   const fz=$("#b-fuzzy");if(fz)fz.onclick=()=>fin(true);
   pill();}
+
+/* ================= 会話 (2026-12-31) =================
+   One conversation per lesson, whole script visible. Listen to both, or BE one person: the app speaks the
+   other part and waits on your lines; then swap. Optional — never counted in the bite totals.
+   Finished ones are stored as L.done["c<lesson>"]={at}, so backup / restore / the hub merge carry them unchanged. */
+let K=null;
+const kById=id=>KAIWA.find(c=>c.id===id), kOf=l=>KAIWA.find(c=>c.l===l);
+function kAfter(b,nb){if(b.x||(nb&&nb.l===b.l))return null;const c=kOf(b.l);return c&&!L.done[c.id]?c:null;}
+function kRow(l){const c=kOf(l);return c?`<div class="lrow kw" data-c="${c.id}"><span class="lst">${L.done[c.id]?"✓":"○"}</span><span class="lt"><b>会話 ・ ${ru(c.t)}</b><small>conversation: ${c.en} ・ optional, recommended</small></span></div>`:"";}
+function kLeave(){if(!K)return;K=null;try{speechSynthesis.cancel()}catch(e){}speakToken++;}
+/* same idea as 読解の糸: men get a male Japanese voice if the device has one, otherwise pitch tells the two apart */
+function kVoice(c,w){const g=c.p[w][1],twin=c.p[0][1]===c.p[1][1]&&w===1;
+  const male=allVoices().find(v=>v.lang.replace("_","-").startsWith("ja")&&/Otoya|Hattori|Ichiro|Keita|Daichi|Naoki/i.test(v.name));
+  if(g==="m"&&male&&(!JV||male.voiceURI!==JV.voiceURI))return{voice:male,pitch:twin?0.88:1};
+  return{pitch:g==="m"?(twin?0.95:0.8):(twin?1.25:1.05)};}
+const kSay=(c,i)=>speak(spk(c.s[i][1]).replace(/^…+\s*/,"").replace(/…+/g,"、"),true,0.88,false,kVoice(c,c.s[i][0]));
+function openKaiwa(id,next){const c=kById(id);if(!c){setTab("les");return;}
+  kLeave();B=null;drilling=false;try{speechSynthesis.cancel()}catch(e){}
+  ["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x=="les"));
+  /* me: -1 = listen to both, 0/1 = I am that person ・ i: current line (-1 = not started) ・ run: bumped to cancel playback */
+  K={c,next:next||null,me:-1,i:-1,run:0,end:false,peek:{}};kPaint();try{window.scrollTo(0,0)}catch(e){}}
+function kPaint(){const k=K,c=k.c,m=$("#main"),n=c.s.length,on=k.i>=0,mine=on&&c.s[k.i][0]===k.me;
+  const hide=!!L.cfg.khide&&k.me>=0,en=L.cfg.ken!==false;
+  const nm=w=>ru(c.p[w][0]);
+  let h=`<div class="bhead"><button id="k-back">← レッスン${ES("lessons")}</button><span class="hint">会話 ・ ${lesLab(c.l)}</span></div>
+    <div class="btitle">${ru(c.t)}</div><div class="bgist">${c.en}</div><p class="hint" style="margin-top:8px">${c.sc}</p>
+    <div class="sec">だれに なりますか${ES("who do you want to be?")}</div>
+    <div class="kseg"><button data-me="-1" class="${k.me<0?"on":""}">聞くだけ${E("just listen")}</button>${[0,1].map(w=>`<button data-me="${w}" class="${k.me===w?"on":""}">${nm(w)}${E(k.me===w?"you":"be this person")}</button>`).join("")}</div>
+    <div class="lchips"><button class="chip ${furiOn()?"onchip":""}" data-t="furi">ふりがな</button><button class="chip ${romaOn()?"onchip":""}" data-t="roma">ローマ字${ES("romaji")}</button><button class="chip ${en?"onchip":""}" data-t="ken">英語${ES("English")}</button>${k.me>=0?`<button class="chip ${hide?"onchip":""}" data-t="khide">自分の文を かくす${ES("hide my lines")}</button>`:""}</div>`;
+  h+=c.s.map((x,i)=>{const me=x[0]===k.me,right=k.me<0?x[0]===1:me,cov=hide&&me&&!k.peek[i];
+    return `<div class="kl ${right?"r":""} ${me?"me":""} ${i===k.i?"cur":""}" data-i="${i}"><div class="kb"><div class="kn">${nm(x[0])}${me?ES("you"):""}</div>${cov?`<div class="ten" style="font-size:15px;margin-top:4px">${x[2]}</div><div class="kh">タップで 見る${ES("say it in Japanese, tap to check")}</div>`:`${jline(x[1])}${en?`<div class="e">${x[2]}</div>`:""}`}</div></div>`;}).join("");
+  const swap=k.me>=0?1-k.me:0;
+  let msg,btn;
+  if(k.end){msg=k.me<0?"Heard it. Now try being one of them.":`できた！ You were ${nm(k.me)}. Now swap and play the other side.`;
+    btn=`<button class="go" id="k-swap">${nm(swap)}に なる${ES(k.me<0?"be this person":"swap roles")}</button><button id="k-next">${k.next?"次のバイト →":"レッスン"}${ES(k.next?"next bite":"lessons")}</button>`;}
+  else if(!on){msg=k.me<0?"Tap any line to hear it, or play the whole conversation.":`You are ${nm(k.me)}. Read your lines out loud; the app plays ${nm(1-k.me)}.`;
+    btn=`<button class="go" id="k-go">▶ ${k.me<0?"全部 聞く":"スタート"}${ES(k.me<0?"play it all":"start")}</button>${k.next?`<button id="k-next">あとで →${ES("later")}</button>`:""}`;}
+  else if(mine){msg=`あなたの番${ES("your turn — say it out loud")}`;
+    btn=`<button id="k-hear">▶ お手本${ES("hear it")}</button><button class="go" id="k-go">言った → 次へ${ES("said it")}</button>`;}
+  else{msg=`${nm(c.s[k.i][0])} … ${k.i+1}/${n}`;
+    btn=`<button id="k-stop">■ 止める${ES("stop")}</button><button class="go skip" id="k-go">次へ →${ES("skip ahead")}</button>`;}
+  h+=`<div class="kbar"><div class="hint">${msg}</div><div class="bnav">${btn}</div></div>`;
+  m.innerHTML=h;
+  $("#k-back").onclick=()=>setTab("les");
+  document.querySelectorAll(".kseg button").forEach(b=>b.onclick=()=>kRole(+b.dataset.me));
+  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
+    if(t==="furi")L.cfg.furi=!furiOn();else if(t==="roma")L.cfg.roma=!romaOn();else if(t==="ken")L.cfg.ken=!en;else{L.cfg.khide=!L.cfg.khide;k.peek={};}
+    saveL();kPaint();});
+  document.querySelectorAll(".kl").forEach(d=>d.onclick=()=>{const i=+d.dataset.i;
+    if(hide&&c.s[i][0]===k.me)k.peek[i]=true;
+    /* a tapped line interrupts the run; on your own turn it is just a model to copy */
+    if(k.i>=0&&!(mine&&i===k.i)){k.run++;k.i=-1;}
+    kSay(c,i);kPaint();});
+  const at=(s,f)=>{const e=$(s);if(e)e.onclick=f;};
+  at("#k-go",()=>kStep(k.i+1));
+  at("#k-stop",()=>{k.run++;k.i=-1;speakToken++;try{speechSynthesis.cancel()}catch(e){}kPaint();});
+  at("#k-hear",()=>{k.peek[k.i]=true;kSay(c,k.i);kPaint();});
+  at("#k-swap",()=>{kRole(swap);try{window.scrollTo(0,0)}catch(e){}});
+  at("#k-next",()=>k.next?openBite(k.next,0):setTab("les"));
+  pill();}
+function kRole(w){const k=K;k.run++;k.me=w;k.i=-1;k.end=false;k.peek={};speakToken++;try{speechSynthesis.cancel()}catch(e){}kPaint();}
+/* go to line i: the other person's line is spoken and moves on by itself; yours waits for a tap */
+function kStep(i){const k=K,c=k.c,run=++k.run;
+  if(i>=c.s.length){k.i=-1;k.end=true;if(k.me>=0){L.done[c.id]={at:now()};saveL();}kPaint();return;}
+  k.end=false;k.i=i;if(i===0)k.peek={};
+  const theirs=c.s[i][0]!==k.me;
+  if(theirs)kSay(c,i).then(()=>setTimeout(()=>{if(K===k&&k.run===run)kStep(i+1);},350));   /* first call stays inside the tap (iOS) */
+  else{speakToken++;try{speechSynthesis.cancel()}catch(e){}}
+  kPaint();const el=document.querySelector(".kl.cur");if(el)try{el.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}}
 
 /* マイ糸 on the hub reads this snapshot — not progress, rebuilt from L.flag every time */
 let flagT=0;function flagSoon(){clearTimeout(flagT);flagT=setTimeout(syncFlags,300);}
@@ -3478,11 +4480,14 @@ function paintBrowse(q){const M=makeQ(q);const box=$("#blist");
   const bs=BITES.filter(b=>!M||M([kanjiOf(b.t),kanjiOf(b.f)].concat(b.ex.map(e=>kanjiOf(e[0]))),[kanaOf(b.t)].concat(b.ex.map(e=>kanaOf(e[0]))),[b.en].concat(b.ex.map(e=>e[1]),b.why)));
   const cards=DECK.filter(c=>shown(c)&&(!M||M([plain(c.ja),c.t],[plain(c.ja)],[c.en.replace(/\*/g,""),TAGEN[c.t]||""].concat(c.sw.map(x=>x[1])))));
   const tags=[...new Set(cards.map(c=>c.t))];
+  const ks=!M?[]:KAIWA.filter(c=>showB(c)&&M([kanjiOf(c.t)].concat(c.s.map(x=>kanjiOf(x[1]))),[kanaOf(c.t)].concat(c.s.map(x=>kanaOf(x[1]))),[c.en].concat(c.s.map(x=>x[2]))));
   box.innerHTML=(bs.length?`<div class="sec">レッスン${ES("lessons — tap to open")}</div>`+bs.map(b=>`<div class="brow" data-b="${b.id}"><span class="jj">${ru(b.t)}</span><span class="meta">${bLab(b)} ${L.done[b.id]?"✓":""}</span></div>`).join(""):"")
     +tags.map(t=>`<div class="sec">${t}${ES(TAGEN[t]||"")}</div>`+cards.filter(c=>c.t==t).map(c=>`<div class="brow" data-id="${c.id}"><span class="jj">${slotHTML(c.ja)}<small style="display:block;font-family:'Noto Sans JP';font-size:12px;color:var(--dim)">${enHTML(c.en)}</small></span><span class="meta">▶</span></div>`).join("")).join("")
-    +(q&&!bs.length&&!cards.length?`<div class="note">Nothing matches “${q.replace(/</g,"&lt;")}”.</div>`:"")
-    +`<div class="note">${q?`🔎 ${bs.length+cards.length} found`:`Tap a pattern to hear it ・ ${DECK.length} patterns`}${S.cfg.iko===false?" ・ 中級へ行こう hidden (設定)":""}</div>`;
+    +(ks.length?`<div class="sec">会話${ES("conversations — tap to open")}</div>`+ks.map(c=>`<div class="brow" data-c="${c.id}"><span class="jj">${ru(c.t)}</span><span class="meta">${lesLab(c.l)} ${L.done[c.id]?"✓":""}</span></div>`).join(""):"")
+    +(q&&!bs.length&&!cards.length&&!ks.length?`<div class="note">Nothing matches “${q.replace(/</g,"&lt;")}”.</div>`:"")
+    +`<div class="note">${q?`🔎 ${bs.length+cards.length+ks.length} found`:`Tap a pattern to hear it ・ ${DECK.length} patterns`}${S.cfg.iko===false?" ・ 中級へ行こう hidden (設定)":""}</div>`;
   box.querySelectorAll(".brow[data-id]").forEach(b=>b.onclick=()=>speak(plain(byId(b.dataset.id).ja)));
+  box.querySelectorAll(".brow[data-c]").forEach(b=>b.onclick=()=>openKaiwa(b.dataset.c));
   box.querySelectorAll(".brow[data-b]").forEach(b=>b.onclick=()=>openBite(b.dataset.b,0));}
 
 /* ================= SETTINGS ================= */
@@ -3541,12 +4546,15 @@ function backupNote(){
 
 /* one deliberate window property, for debugging and for the 糸。 hub's
    backup screen to sanity-check against. Nothing reads it at runtime. */
-window.__bunkei = { DECK, BITES, get S(){ return S; }, get L(){ return L; }, stateOf, dueIds, maturity, openBite, romaLine };
+window.__bunkei = { DECK, BITES, KAIWA, openKaiwa, get K(){ return K; }, get S(){ return S; }, get L(){ return L; }, stateOf, dueIds, maturity, openBite, romaLine };
 paintEn();
-/* deep links (2026-12-19): ?b=<bite id> opens a lesson bite (マイ糸 "open"), ?q=… opens 一覧 searched (hub search) */
+/* deep links (2026-12-19): ?b=<bite id> opens a lesson bite (マイ糸 "open"), ?q=… opens 一覧 searched (hub search)
+   2026-12-31: ?l=<1–60> opens the lesson list at that lesson, ?c=<1–60> opens its conversation */
 (function(){let P;try{P=new URLSearchParams(location.search)}catch(e){P=null}
-  const b=P&&P.get("b"),q=P&&P.get("q");
+  const b=P&&P.get("b"),q=P&&P.get("q"),l=P?+P.get("l"):0,c=P&&P.get("c");
   if(b&&biteById(b))openBite(b,0);
+  else if(c&&kById("c"+c))openKaiwa("c"+c);
+  else if(l>=1&&l<=60){LO.add(l);setTab("les");const f=document.querySelector(`.lfold[data-l="${l}"]`);if(f)setTimeout(()=>{try{f.scrollIntoView({block:"start"})}catch(e){}},60);}
   else if(q){["les","drill","browse","set"].forEach(x=>$("#tab-"+x).classList.toggle("on",x=="browse"));renderBrowse(q);}
   else setTab("les");})();
 setTimeout(syncFlags,400);
@@ -3560,7 +4568,7 @@ setTimeout(syncFlags,400);
    dies on "already been declared". Own sessionStorage key so a version string
    set by a sibling app can never mask an update here.
    Same origin either way, so localStorage/SRS progress is untouched. */
-(function(){var APPV="2026.12.19-6";
+(function(){var APPV="2026.12.31-1";
 try{if(sessionStorage.getItem("itoUpdBunkei")===APPV)return;}catch(e){}
 fetch(location.pathname+"?vc="+Date.now(),{cache:"no-store"})
  .then(function(r){return r.ok?r.text():""})
